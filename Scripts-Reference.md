@@ -100,18 +100,61 @@ advancing `alembic_version` — this script reconciles both phases.
 
 ## `import_vanilla_db.sh`
 
-Full database migration from vanilla DFIR-IRIS to iris-ng.
+Full database migration from vanilla DFIR-IRIS to iris-ng. Two commands: one on the
+old host to export, one on the new host to import.
+
+**Step 1 — on the source (vanilla DFIR-IRIS) host:**
 
 ```bash
-# On the source host (vanilla DFIR-IRIS):
-bash scripts/import_vanilla_db.sh export
-
-# On the destination host (iris-ng):
-bash scripts/import_vanilla_db.sh import <path-to-export-bundle>
+# Run from the root of the vanilla iris-web checkout.
+# --out is optional; omit it for an auto-named directory.
+bash scripts/import_vanilla_db.sh export --out ./iris-export
 ```
 
-Steps: Postgres dump + restore, named-volume copy (uploaded evidence, report templates),
-secret carry-over, post-restore schema sanity check.
+This creates a **directory** containing up to five files:
+
+```
+iris-export/
+├── iris.dump              ← Postgres dump (required)
+├── server_data.tar.gz     ← uploaded evidence files
+├── user_templates.tar.gz  ← uploaded .docx report templates
+├── iris-downloads.tar.gz  ← generated reports
+└── secrets.env            ← IRIS_SECRET_KEY + IRIS_SECURITY_PASSWORD_SALT
+```
+
+Copy the **entire directory** to the new iris-ng host.
+
+**Step 2 — on the destination (iris-ng) host:**
+
+```bash
+# Run from the root of the iris-ng checkout.
+# --from is REQUIRED and must be the path to the exported directory.
+bash scripts/import_vanilla_db.sh import --from /path/to/iris-export
+```
+
+Example with a timestamped bundle name:
+
+```bash
+bash scripts/import_vanilla_db.sh import --from /root/iris-ng/iris-export-20260629-184838
+```
+
+The script asks for confirmation, then: stops app/worker/ai_worker, drops+restores
+`iris_db`, sanity-checks the schema, restores named volumes, carries secrets into
+`.env`, reconciles any columns vanilla's broken `alembic/env.py` left uncommitted,
+brings the app back up (Alembic adds iris-ng tables on startup), and runs a
+post-Alembic table-presence check.
+
+**Flags:**
+
+| Flag | Mode | Description |
+|---|---|---|
+| `--out <dir>` | export | write bundle to this path (default: auto-named) |
+| `--project <name>` | export | compose project name on the source host (default: cwd basename) |
+| `--db-container <name>` | export | override DB container name (default: `iriswebapp_db`) |
+| `--from <dir>` | import | **required** — path to the exported bundle directory |
+| `--skip-volumes` | import | do not restore evidence/template volumes |
+| `--skip-secrets` | import | do not carry over `IRIS_SECRET_KEY` / `IRIS_SECURITY_PASSWORD_SALT` |
+| `-f` / `--force` | both | skip confirmation prompts |
 
 Supports vanilla DFIR-IRIS v2.4.x and v2.5.0-beta.1.
 
