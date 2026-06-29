@@ -50,20 +50,79 @@ IRIS-NG is **purely additive** over v2.5.0-beta.1 (new tables and columns only �
 no renames, no removals), but vanilla DFIR-IRIS cannot connect to an iris-ng
 database without the schema additions in place.
 
-`scripts/import_vanilla_db.sh` handles the full migration:
+`scripts/import_vanilla_db.sh` handles the full migration in two phases — one
+command on the old host, one command on the new host.
 
-1. Exports a Postgres dump from the old host
-2. Copies named volumes (uploaded evidence, report templates)
-3. Carries over secrets
-4. Restores on the new host and runs a post-restore schema sanity check
+### Step 1 — Export from the old host
+
+Run this from the root of your vanilla DFIR-IRIS checkout on the **source server**:
 
 ```bash
-# On the source host (vanilla DFIR-IRIS):
-bash scripts/import_vanilla_db.sh export
-
-# On the destination host (iris-ng):
-bash scripts/import_vanilla_db.sh import <path-to-export-bundle>
+bash scripts/import_vanilla_db.sh export --out ./iris-export
 ```
+
+`--out` is optional; if omitted the script auto-names the directory
+`./iris-export-YYYYMMDD-HHMMSS`. The export creates a **directory** (not a
+single file) containing up to five files:
+
+```
+iris-export/
+├── iris.dump              ← Postgres dump (required — migration aborts without this)
+├── server_data.tar.gz     ← uploaded evidence files and datastore
+├── user_templates.tar.gz  ← uploaded .docx report templates
+├── iris-downloads.tar.gz  ← previously generated reports
+└── secrets.env            ← IRIS_SECRET_KEY + IRIS_SECURITY_PASSWORD_SALT
+```
+
+> **Important:** copy the **entire directory** (all files) to the new host.
+> If you only copy `iris.dump`, the script will still run but user passwords
+> and uploaded files will not carry over.
+
+### Step 2 — Import on the new host
+
+Run this from the root of your iris-ng checkout on the **destination server**.
+The `--from` flag is **required** and must point to the directory you copied over:
+
+```bash
+bash scripts/import_vanilla_db.sh import --from /path/to/iris-export
+```
+
+For example, if you copied the bundle to `/root/iris-ng/iris-export-20260629-184838`:
+
+```bash
+bash scripts/import_vanilla_db.sh import --from /root/iris-ng/iris-export-20260629-184838
+```
+
+The script will print a migration plan and ask for confirmation before wiping
+the existing iris-ng database. It then:
+
+1. Stops the app, worker, and ai_worker containers (leaves db running)
+2. Drops and recreates `iris_db`, restores the Postgres dump
+3. Runs a pre-Alembic schema sanity check
+4. Restores the named volumes (evidence, templates, generated reports)
+5. Carries `IRIS_SECRET_KEY` + `IRIS_SECURITY_PASSWORD_SALT` into iris-ng's `.env`
+6. Reconciles any columns that vanilla's broken `alembic/env.py` left uncommitted
+7. Brings the app back up — Alembic adds iris-ng's new tables on startup
+8. Runs a post-Alembic check confirming all iris-ng tables exist
+
+### Additional flags
+
+| Flag | What it does |
+|---|---|
+| `--out <dir>` | (export) write bundle to this directory (default: auto-named) |
+| `--from <dir>` | (import) **required** — path to the exported bundle directory |
+| `--skip-volumes` | (import) do not restore evidence/template volumes |
+| `--skip-secrets` | (import) do not carry over IRIS_SECRET_KEY / IRIS_SECURITY_PASSWORD_SALT |
+| `-f` / `--force` | skip the confirmation prompt |
+
+### After import
+
+- Login with your existing credentials at `https://localhost/login`
+- If secrets were not carried over, find the generated admin password with:
+  `docker compose logs app | grep "Administrator password"`
+- Reconfigure MISP sync under `/manage/modules` — the old upstream
+  `iris_misp_module` config does **not** carry over (iris-ng uses a different
+  module, `iris_misp_sync_module`)
 
 The script supports vanilla DFIR-IRIS v2.4.x and v2.5.0-beta.1.
 
