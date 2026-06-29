@@ -161,6 +161,12 @@ Supports vanilla DFIR-IRIS v2.4.x and v2.5.0-beta.1.
 `IRIS_NG_NEW_TABLES` in the script lists all iris-ng-specific tables; the post-import
 sanity check verifies they exist. When adding a new iris-ng table, add it to that array.
 
+**Common post-migration issue — login fails with valid credentials:**
+`IRIS_SECURITY_PASSWORD_SALT` was not applied to the destination `.env` (or the wrong
+value was applied). Diagnose with `diff` on the two secrets files; apply manually with
+Python `re.sub`; restart with `--force-recreate` (not `docker restart`).
+See [Getting Started → Troubleshooting](Getting-Started#troubleshooting----post-migration-login-failure) for the full procedure.
+
 ---
 
 ## Private / internal helpers (prefixed `_`)

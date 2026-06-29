@@ -126,6 +126,47 @@ the existing iris-ng database. It then:
 
 The script supports vanilla DFIR-IRIS v2.4.x and v2.5.0-beta.1.
 
+### Troubleshooting — post-migration login failure
+
+**Symptom:** migration completes without errors but no account can log in.
+
+The most common cause is `IRIS_SECURITY_PASSWORD_SALT` not matching the value that was used to hash passwords in the source database.  When the salt is wrong, every password verification fails regardless of whether the password is correct.
+
+**Diagnose:**
+
+```bash
+diff \
+  <(grep -E 'IRIS_SECRET_KEY|IRIS_SECURITY_PASSWORD_SALT' /path/to/bundle/secrets.env) \
+  <(grep -E 'IRIS_SECRET_KEY|IRIS_SECURITY_PASSWORD_SALT' .env)
+```
+
+No output = secrets match (not this issue).  Any diff = secrets were not applied.
+
+**Fix — apply the source secrets manually:**
+
+```bash
+python3 - /path/to/bundle/secrets.env /path/to/iris-ng/.env <<'EOF'
+import sys, re
+secrets_file, env_file = sys.argv[1], sys.argv[2]
+with open(secrets_file) as f:
+    pairs = {l.split('=',1)[0]: l.rstrip() for l in f if l.strip() and not l.startswith('#')}
+with open(env_file) as f:
+    content = f.read()
+for key, line in pairs.items():
+    pat = re.compile(f'^{re.escape(key)}=.*$', re.MULTILINE)
+    content = pat.sub(line, content) if pat.search(content) else content + '\n' + line
+with open(env_file, 'w') as f:
+    f.write(content)
+print("Done")
+EOF
+```
+
+Then restart the stack so the new env vars take effect — `docker restart` alone is **not** sufficient:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --force-recreate --no-deps app worker ai_worker
+```
+
 ## Upgrading iris-ng
 
 Always use `--build --force-recreate` together:
