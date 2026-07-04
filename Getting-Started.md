@@ -29,7 +29,7 @@ Default admin credentials are whatever you set in `.env`.
 | `iriswebapp_app` | Flask/gunicorn web + REST API |
 | `iriswebapp_worker` | Celery default queue (hooks, modules) |
 | `iriswebapp_ai_worker` | Celery `ai_queue` (AI jobs, concurrency=1) |
-| `iriswebapp_db` | PostgreSQL 15 |
+| `iriswebapp_db` | PostgreSQL 17 |
 | `iriswebapp_nginx` | TLS termination + reverse proxy |
 | `iriswebapp_rabbitmq` | RabbitMQ broker |
 | `iriswebapp_claude_proxy` | Claude HTTP sidecar (optional, port 7440) |
