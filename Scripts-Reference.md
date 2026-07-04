@@ -169,6 +169,60 @@ See [Getting Started → Troubleshooting](Getting-Started#troubleshooting----pos
 
 ---
 
+## `migrate_postgres_17.sh`
+
+One-time upgrade of the iris-ng database from PostgreSQL 12 to PostgreSQL 17.
+Run in two phases — dump while pg12 is still running, then restore after the
+image swap.
+
+**Phase 1 — with the pg12 stack running:**
+
+```bash
+bash scripts/migrate_postgres_17.sh dump
+```
+
+This writes a timestamped `iris-pg12-backup-YYYYMMDD-HHMMSS.sql` to the
+working directory and prints the exact next steps.
+
+**Between phases — follow the printed instructions:**
+
+1. Edit `docker/db/Dockerfile`: `FROM postgres:12-alpine` → `FROM postgres:17-alpine`
+2. `docker compose -f docker-compose.dev.yml down`
+3. `docker volume rm <project>_db_data` (run `docker volume ls | grep db_data` if unsure of the name)
+4. `docker compose -f docker-compose.dev.yml up -d --build --no-deps db`
+5. Wait ~10s for pg17 to initialize.
+
+**Phase 2 — restore into pg17:**
+
+```bash
+bash scripts/migrate_postgres_17.sh restore
+```
+
+Auto-finds the most recent `iris-pg12-backup-*.sql` in the working directory,
+or pass the filename explicitly: `restore <file>`.
+
+After restore, bring up the rest of the stack:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --force-recreate
+```
+
+`--force-recreate` is required — without it, `worker` and `ai_worker` may stay
+on the old image with stale import caches.
+
+> **scram-sha-256 password re-issue (handled automatically).** pg17 defaults to
+> `scram-sha-256` auth for remote connections. A pg12 dump stores role passwords
+> as MD5 hashes, which are incompatible with scram-sha-256 auth. The `restore`
+> phase automatically re-issues the `postgres` and `raptor` passwords in plaintext
+> (read from `.env`) so pg17 stores them as scram-sha-256. If you restore manually
+> without this step, the app container cannot connect to the database.
+
+> **Why pg_dumpall, not pg_upgrade?** `pg_dumpall` produces version-independent
+> SQL — a single dump jumps directly from pg12 to pg17 with no intermediate steps
+> and no need for both pg binaries to be present simultaneously.
+
+---
+
 ## Private / internal helpers (prefixed `_`)
 
 These are not meant to be run directly — they're imported by other scripts or used for
