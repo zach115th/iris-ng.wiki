@@ -12,6 +12,7 @@
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
+| Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
 | `/api/v2/` endpoint catalogue | [API Reference](API-Reference) |
 | Dev loop, rebuild rules, load-bearing gotchas | [Development Guide](Development-Guide) |
 | Scripts in `scripts/` | [Scripts Reference](Scripts-Reference) |
@@ -60,7 +61,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 ### Dashboard
 - Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar)
 - Correlation tab: shared IOC clusters, D3 force-directed graph, campaign-tag application, AI cluster narrative
-- Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle
+- Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle, status donut chart + stat tiles, data retention overdue indicators
 
 ### Operations
 - Case export/import (AES-256-GCM encrypted `.iris-case` format)
@@ -72,4 +73,5 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 ### Settings
 - Two-slot AI backend admin UI (primary + alt, hot-swap with no restart)
 - Per-feature AI backend overrides (pin individual surfaces to a specific slot)
-- Tabbed `/manage/settings` (General / Security / AI / Analyst / System)
+- Tabbed `/manage/settings` (General / Security / AI / Analyst / Storage / System)
+- Data retention policy (Storage tab) — configures a threshold in months; evidence drives in use beyond the threshold receive an overdue indicator on the Inventory tab

@@ -205,6 +205,30 @@ GET /api/v2/ai/jobs?case_id=<id>&state=<state>   # list jobs
 `source/app/iris_engine/ai/ai_jobs.py` (`{runner, kind: 'artifact'|'dict', priority}`).
 No dispatcher edits needed.
 
+## Reasoning model support
+
+`OpenAIClient.extract_content()` strips internal chain-of-thought before returning text
+to orchestrators. Callers receive clean JSON/text and need no per-feature handling.
+
+| Format | Models | Stripping |
+|---|---|---|
+| Gemma-4 channel format | Gemma-4, Gemma-4-e4b | Extracts everything after the last `<\|channel>output` marker; if the output channel is empty, falls back to `_last_json_object(thought)` which walks the thought channel backwards for the last valid JSON block |
+| `<think>` tags | DeepSeek R1, Qwen-thinking | Strips `<think>…</think>` with `re.DOTALL`; also handles truncated (unclosed) tags |
+
+`content = None` is normalised to `""` before stripping.
+
+### `max_tokens` for reasoning models
+
+Reasoning models spend 500–1 000 tokens on the thinking step before emitting output.
+Budget `default_max_tokens = thinking_budget + output_budget`:
+
+- The ATT&CK suggester uses `default_max_tokens = 2 000` (was 800 — reasoning models
+  hit `finish_reason=length` mid-JSON fence at 800)
+- Short JSON responses still need at least 200–400 tokens above expected output size
+- When adding a new orchestrator, test with a small `max_tokens` first to surface truncation
+
+**Diagnostic:** `"AI backend returned non-JSON content (parse error: Expecting value: line 1 column 1 (char 0))"` → model completed its thinking channel but emitted nothing in the output channel; either `max_tokens` is too low or `_last_json_object` found no valid JSON in the thought.
+
 ## Timeout chain
 
 Three layers all need matching headroom when adding any synchronous AI path:

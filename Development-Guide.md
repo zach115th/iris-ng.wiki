@@ -97,6 +97,23 @@ on the old container while only `app` is rebuilt, causing `NotImplementedError` 
 
 ## Load-bearing gotchas
 
+### Import-free JS belongs in `ui/public/`, not `ui/src/pages/`
+
+Vite 8 / rolldown 1.1.4 silently drops function declarations that have no callers
+within their own module — functions referenced only from HTML `onclick` handlers
+are treated as dead code.
+
+**Rule:** any JS file with zero ES6 `import` statements belongs in
+`ui/public/assets/js/iris/`. Vite copies `public/` verbatim; nothing is tree-shaken.
+JS files that `import` from `$lib` or npm packages belong in `ui/src/pages/`.
+
+Every npm package referenced by a `vite-plugin-static-copy` target must also be
+declared in `package.json` — `npm ci` will not install transitive deps, and the
+plugin silently skips missing source paths (producing CDN 404s at runtime).
+
+Use `vite-plugin-static-copy ^3.3.0` or later for Vite 8 compatibility — 1.x and 2.x
+declare `peer vite: "^5.0.0 || ^6.0.0"` and fail to install against Vite 8.
+
 ### Jinja `{%` inside `<script>` blocks
 
 Jinja processes `{%` delimiters everywhere in the template file, including inside
