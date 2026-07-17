@@ -180,6 +180,32 @@ from `CasesEvent.modification_history` JSONB. Lifecycle points recorded:
 - `promoted from working timeline (<source>)`
 - `flagged` / `unflagged`
 
+## Date sort toggle
+
+Both timelines have a **violet sort pill** that toggles between newest-first and
+oldest-first display. The sort is client-side only — the list endpoint always returns
+events in database order; the UI re-renders on click.
+
+### Master timeline
+
+A violet `Newest first ▼` / `Oldest first ▲` pill appears immediately to the right
+of the first grey date badge in the master timeline. Clicking it reverses the display
+order and re-injects the pill next to the new first date badge.
+
+The sort state is preserved across `build_timeline()` calls (e.g. when a new event is
+added or filtered) via the module-scoped `_tm_sort_dir` variable.
+
+### Working timeline
+
+Each date group row in the working timeline panel shows:
+- **Left** — violet sort pill (`Oldest first ▲` / `Newest first ▼`)
+- **Right** — grey date badge
+
+Clicking the pill calls `irisWorkingTimeline.toggleSort()`, which reverses
+`_wt_sort_dir` and re-renders the panel via `irisWorkingTimeline.refresh()`.
+
+Both sort toggles default to **newest-first** (`▼`) on page load.
+
 ## Adding a new ingest source
 
 1. Create `source/app/iris_engine/working_timeline/<source>_parser.py`

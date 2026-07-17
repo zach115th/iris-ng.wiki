@@ -139,6 +139,27 @@ Two paths:
 
 Retroactive backfill: `scripts/backfill_evidence_drive_links.py` (dry-run default, `--apply` to commit).
 
+## Sortable column headers
+
+All seven data columns in the Drive inventory table are clickable sort headers:
+**Bar code / Label / Status / Physical location / Case / Capacity / Added**
+
+- First click on a column → A→Z (ascending, ▲)
+- Click the same column again → Z→A (descending, ▼)
+- Click a different column → resets direction to A→Z on that column
+
+Active sort column gets a violet ▲/▼ indicator; all other columns show a neutral ⇅.
+
+**Capacity sorts numerically** — `iris_inv_capacity_bytes()` parses `"4TB"`, `"500GB"`,
+`"256MB"`, etc. into byte values so `"1 TB"` correctly sorts after `"500 GB"` (plain
+string sort would invert them).
+
+**Case column** sorts by the underlying `case_id` integer regardless of display name.
+Drives with no associated case sort last regardless of direction.
+
+Sort state is **in-memory only** — clicking Refresh re-fetches from the server and
+resets to natural insertion order.
+
 ## Adding a drive field
 
 Six-touch pattern:
@@ -171,3 +192,17 @@ configured. Clients that display a status should check this field.
 | Script | Purpose |
 |---|---|
 | `backfill_evidence_drive_links.py` | Retroactively link evidence rows to drives via barcode matching (`--apply` to commit) |
+
+## Planned / Backlog
+
+**Drive capacity planning — order-more indicator.** A planned addition to the Inventory tab summary card that surfaces a drive-ordering recommendation based on current inventory vs projected demand.
+
+How it works:
+- **Average case intake** — rolling window of `Cases.open_date` over recent months
+- **Effective 30-day supply** — available drives + in-use drives whose case closed within the retention window (wipe-eligible within 30 days)
+- **Runway** = effective supply ÷ avg cases/month
+- When runway drops below the configured threshold (default 2 months), the card shows an order recommendation with a suggested quantity
+
+No new tables or migrations needed — all required data is already fetched in `list_drives()`.
+
+Configuration lives alongside `retention_months` in `/manage/settings` → Storage tab.

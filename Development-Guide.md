@@ -255,6 +255,21 @@ if not existing:
     db.session.add(Skill(slug=slug, ...))
 ```
 
+### `User.user` is the login field — there is no `User.user_login`
+
+The `User` ORM model stores the login name in `.user`, not `.user_login`. Using
+`.user_login` raises `AttributeError` at runtime (gunicorn unhandled exception → HTTP 500
+before the endpoint's own error handler runs).
+
+| Field | Meaning |
+|---|---|
+| `User.user` | Login name (the value used to sign in) |
+| `User.name` | Display name |
+
+This has caused two separate HTTP 500 regressions (`enqueue_ai_job` and
+`suggest_analysts_for_case`). Any code that builds user-display strings from a
+`User` ORM object must use `u.user` for login and `u.name` for display name.
+
 ### v2 API response shape has no wrapper
 
 `/api/v2/` returns the payload directly — no `{status, message, data}` envelope.

@@ -13,6 +13,7 @@
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
+| Dashboard metrics, time tracking, analyst skills + teams | [Dashboard Analytics](Dashboard-Analytics) |
 | `/api/v2/` endpoint catalogue | [API Reference](API-Reference) |
 | Dev loop, rebuild rules, load-bearing gotchas | [Development Guide](Development-Guide) |
 | Scripts in `scripts/` | [Scripts Reference](Scripts-Reference) |
@@ -52,6 +53,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Hayabusa (JSONL) and EZ Tools/KAPE CSV ingest (11 sub-formats auto-detected)
 - Master-timeline CSV → working timeline destination picker
 - Promote-time: asset materialization + AI IOC extraction + cross-links
+- Date sort toggle on both master and working timelines (oldest/newest first, violet pill)
 
 ### Case relationships
 - Jira-style task linking (blocks / depends-on, cycle-warning advisory, tree view)
@@ -59,14 +61,15 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Asset ↔ Evidence linking (M2M, inverse chips in both modals)
 
 ### Dashboard
-- Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar)
+- Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar); time-tracking aggregates (by customer / person / sector / incident type + CSV)
 - Correlation tab: shared IOC clusters, D3 force-directed graph, campaign-tag application, AI cluster narrative
-- Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle, status donut chart + stat tiles, data retention overdue indicators
+- Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle, status donut chart + stat tiles, data retention overdue indicators, sortable column headers (numeric capacity sort)
+- Operational tab: attributed open tasks now excludes tasks in closed cases
 
 ### Operations
 - Case export/import (AES-256-GCM encrypted `.iris-case` format)
-- Analyst time tracking (15-min increments, locked on case close)
-- Analyst skills catalog + per-case team building (greedy set-cover suggest)
+- Analyst time tracking (15-min increments, locked on case close) — see [Dashboard Analytics](Dashboard-Analytics)
+- Analyst skills catalog (34 skills / 8 categories) + per-case team building (greedy set-cover suggest) — see [Dashboard Analytics](Dashboard-Analytics)
 - Mandatory sector tag enforcement (DHS CIIP + threatmatch multi-taxonomy)
 - Master timeline events flag-by-default (unflag = reviewed)
 
