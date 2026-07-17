@@ -44,10 +44,12 @@ alert banner appears below the tiles:
 Set at `/manage/settings` → **Storage tab**:
 
 - **Retention period (months)** — blank = no policy (no overdue indicators anywhere)
-- When set, `_is_overdue(drive, retention_months)` returns `True` when:
+- When set, `_is_overdue(drive, retention_months, case_close_date)` returns `True` when:
   - `status == 'in_use'`
-  - `date_assigned` is set
-  - `(utcnow - date_assigned).days > retention_months * 30`
+  - The associated case has a `close_date` (open cases are never flagged overdue)
+  - `(utcnow - close_date).days > retention_months * 30`
+
+The clock starts at **case closure**, not at drive assignment — the intent is "how long has this drive been sitting around after the investigation finished."
 
 **Two UI indicators when a drive is overdue:**
 1. Amber `⚠ Overdue` badge inline next to the status chip in the drive table row
