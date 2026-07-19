@@ -18,7 +18,7 @@ v2.5.0-beta.1+iris-next.4
 
 | Version | Date | Highlights |
 |---|---|---|
-| *(main, untagged)* | 2026-07-19 | Correlation: STIX narrative lookup bug fixed (`art.content` not `art.artifact_content`) — narrative enrichment now actually works; cluster narrative prompt v2 — entity names prohibited so narratives are safe to share in STIX bundles; STIX campaign enriched with cached AI narrative (suggested name + prose description) |
+| *(main, untagged)* | 2026-07-19 | Correlation: two STIX narrative lookup bugs fixed — `art.content` (not `art.artifact_content`) + `.order_by(generated_at)` (not `created_at`); STIX exports now actually enrich the campaign with AI narrative; cluster narrative prompt v2 — entity names prohibited so narratives are safe to share in STIX bundles |
 | *(prior untagged)* | 2026-07-18 | Correlation: STIX 2.1 bundle export per cluster — "Export STIX" button downloads a self-contained bundle (identity + TLP:GREEN marking + campaign + indicators + relationships) |
 | *(prior untagged)* | 2026-07-18 | Timeline: exact + near-duplicate detection and resolution on master and working timelines ("Find duplicates" dropdown item + clone icon); working-timeline pending/promoted/rejected count display hidden from viewport |
 | *(prior untagged)* | 2026-07-16 | Timeline: date sort toggle (oldest/newest first) on master and working timelines — separate violet pill next to the grey date pill; Inventory: sortable column headers on Drive inventory table (A→Z / Z→A, violet active indicator, numeric capacity sort); Dashboard: "Attributed open tasks" now excludes tasks from closed cases; Inventory: retention overdue clock anchored to case closure date (not drive assignment) — open cases are never flagged overdue |
