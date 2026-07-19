@@ -151,15 +151,11 @@ Footer shows `prompt_id · model · cached · generated_at · #<djb2-hash> · Re
 
 The `suggested_name` from the narrative is injected inline next to the cluster ID.
 
-## AI cluster narrative
-
-`POST /api/v2/correlation/cluster-narrative`
-
-The narrative prompt (`ClusterNarrativeSystemPrompt-v2`) explicitly prohibits echoing any
-specific organization name, client name, or case identifier in its output. Victims are
-described by sector role only (e.g. "a water utility", "two energy-sector organizations").
-
-This makes cached narratives safe to embed in STIX bundles shared with third parties.
+**Entity-name prohibition (v2 prompt, load-bearing for STIX safety):** the prompt
+explicitly forbids echoing any specific organization name, client name, or case identifier
+in its output. Victims are described by sector role only (e.g. "a water utility",
+"two energy-sector organizations"). This makes cached narratives safe to embed in STIX
+bundles shared with third parties.
 
 When editing the prompt, bump both the `# ClusterNarrativeSystemPrompt-<N>` header in
 `cluster_narrative.md` AND the `PROMPT_ID` constant in `cluster_narrative.py` — existing
@@ -202,7 +198,8 @@ Returns 404 when `cluster_id` is not found under the current params.
 IOC type → STIX pattern mapping is in `source/app/iris_engine/stix_export.py::_ioc_pattern()`
 (30+ type slugs; unknown types fall back to a valid `x-iris-ng-indicator` custom SCO).
 IDs are deterministic UUID v5 (namespace `00abedb4-...`) — the same IOC always maps to
-the same indicator ID across exports. `ioc_confidence` maps to STIX `confidence` (0–100).
+the same indicator ID across exports. `ioc_confidence` (float 0–1) maps to STIX `confidence`
+(int 0–100). `valid_from` = earliest `open_date` from cluster's cases.
 
 ## Endpoints
 
