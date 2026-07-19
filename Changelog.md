@@ -18,7 +18,8 @@ v2.5.0-beta.1+iris-next.4
 
 | Version | Date | Highlights |
 |---|---|---|
-| *(main, untagged)* | 2026-07-18 | Correlation: STIX 2.1 bundle export per cluster — "Export STIX" button downloads a self-contained bundle (identity + TLP:GREEN marking + campaign + indicators + relationships) |
+| *(main, untagged)* | 2026-07-19 | Correlation: STIX export enriched with cached AI narrative (campaign name + prose description); cluster narrative prompt v2 — entity names prohibited so narratives are safe to share in STIX bundles |
+| *(prior untagged)* | 2026-07-18 | Correlation: STIX 2.1 bundle export per cluster — "Export STIX" button downloads a self-contained bundle (identity + TLP:GREEN marking + campaign + indicators + relationships) |
 | *(prior untagged)* | 2026-07-18 | Timeline: exact + near-duplicate detection and resolution on master and working timelines ("Find duplicates" dropdown item + clone icon); working-timeline pending/promoted/rejected count display hidden from viewport |
 | *(prior untagged)* | 2026-07-16 | Timeline: date sort toggle (oldest/newest first) on master and working timelines — separate violet pill next to the grey date pill; Inventory: sortable column headers on Drive inventory table (A→Z / Z→A, violet active indicator, numeric capacity sort); Dashboard: "Attributed open tasks" now excludes tasks from closed cases; Inventory: retention overdue clock anchored to case closure date (not drive assignment) — open cases are never flagged overdue |
 | `v2.5.0-beta.1+iris-next.5` | 2026-07-15 | Dashboard: evidence drive status donut chart + stat tiles on Inventory tab; Settings: new Storage tab with configurable retention period — drives in use beyond the threshold receive an `⚠ Overdue` badge in the table and an amber alert banner in the summary card |
