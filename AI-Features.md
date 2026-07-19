@@ -177,11 +177,21 @@ records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals.
 ### AI cluster narrative
 
 **Endpoint:** `POST /api/v2/correlation/cluster-narrative`  
+**Prompt file:** `cluster_narrative.md` (prompt id `ClusterNarrativeSystemPrompt-v2`)  
 **Cache:** `case_ai_artifact` anchored to `min(cluster.case_ids)`, kind `cluster_narrative:<cluster_id>`
 
 Generates a short narrative for a cross-case IOC cluster. Cached server-side;
 `force: true` bypasses cache. Also cached client-side in `CORR._narrativeCache[cluster_id]`
 for toggle-within-session without API calls.
+
+**Entity-name prohibition (v2 prompt, load-bearing for STIX safety):** the prompt
+explicitly forbids echoing specific organization names, client names, or case identifiers
+in the output. Victims are described by sector role only. This makes cached narratives
+safe to embed in STIX bundles shared with third parties.
+
+When bumping the prompt, update both the `# ClusterNarrativeSystemPrompt-<N>` header in
+`cluster_narrative.md` AND the `PROMPT_ID` constant in `cluster_narrative.py`. Existing
+cache entries miss automatically (input_hash includes full prompt text).
 
 ## Async job queue
 

@@ -275,6 +275,24 @@ This has caused two separate HTTP 500 regressions (`enqueue_ai_job` and
 `/api/v2/` returns the payload directly — no `{status, message, data}` envelope.
 Reading `resp.data` on a v2 response returns `undefined`.
 
+### Marshmallow Integer fields reject empty strings
+
+`fields.Integer(allow_none=True)` accepts `None` and valid integers but raises
+`ValidationError` on `""`. Jinja renders nullable integer fields as `value="{{ x or '' }}"`
+(empty string when `None`), and `serializeObject()` serializes those as `""`.
+
+Convert empty strings to `null` in the JS before `JSON.stringify`:
+
+```js
+['retention_months', 'capacity_planning_window_months', 'some_other_int'].forEach(function(k) {
+    if (data_sent[k] === '') { data_sent[k] = null; }
+});
+post_request_api('/manage/settings/update', JSON.stringify(data_sent), true);
+```
+
+This pattern applies to any settings form that has optional numeric fields rendered via
+`value="{{ settings.x or '' }}"` in the template.
+
 ### Jinja guard for shared add/edit modals
 
 Modals shared between `add` (`user=None`) and `edit` (`user=<dict>`) paths:

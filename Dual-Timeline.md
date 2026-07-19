@@ -219,3 +219,69 @@ Both sort toggles default to **newest-first** (`▼`) on page load.
 
 The `case_working_event.source` column already carries the discriminator for
 filtering and display.
+
+## Deduplication
+
+On-demand duplicate detection on both timelines. Access via:
+
+- **Master timeline** — "Find duplicates" item in the ⋮ dropdown
+- **Working timeline** — clone icon on the panel header
+
+### Exact duplicates
+
+Auto-resolved in one click. Duplicates are identified by a normalized key:
+
+| Timeline | Key |
+|---|---|
+| Master | `(event_date, norm(event_title), norm(event_content))` |
+| Working | `(event_date, norm(event_title), norm(event_content), norm(event_source_host))` |
+
+*Normalization = lowercase, trim, collapse whitespace.*
+
+The earliest `event_added` / `created_at` row is kept; the rest are deleted.
+
+```
+POST /api/v2/cases/<cid>/timeline/dedup/scan
+→ { exact_groups: [...], near_pairs: [...] }
+
+POST /api/v2/cases/<cid>/timeline/dedup/auto-exact
+→ { resolved_groups: N, deleted_events: M }
+```
+
+### Near duplicates
+
+Pairs where `difflib.SequenceMatcher` token-sort ratio ≥ 0.75 **and** `event_date` is
+within 5 minutes are surfaced in a side-by-side modal.
+
+Actions per pair:
+- **Keep left** — delete the right event
+- **Keep right** — delete the left event
+- **Merge** — edit the merged content in the pre-populated editor, then choose which
+  event ID to keep (the other is deleted)
+- **Base on left / Base on right** — swaps the pre-populated content in the merge editor
+
+```
+POST /api/v2/cases/<cid>/timeline/dedup/resolve
+Body: { keep_id, delete_ids[], merged_fields?, target: "master"|"working" }
+```
+
+### Load-bearing: event deletion requires FK cleanup
+
+The upstream schema has no `ON DELETE CASCADE` on four join tables. Always use
+`_delete_master_event()` in `dedup.py` (or an equivalent) before deleting any
+`CasesEvent` row — bare `db.session.delete(ev)` raises `IntegrityError`:
+
+| Table | FK column |
+|---|---|
+| `case_events_assets` | `event_id` |
+| `case_events_ioc` | `event_id` |
+| `case_events_category` | `event_id` |
+| `event_comments` | `comment_event_id` |
+
+### No migration, no rebuild
+
+All dedup files are volume-mounted Python + Jinja templates. Deploy with:
+
+```
+docker restart iriswebapp_app iriswebapp_worker
+```

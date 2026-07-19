@@ -151,6 +151,59 @@ Footer shows `prompt_id · model · cached · generated_at · #<djb2-hash> · Re
 
 The `suggested_name` from the narrative is injected inline next to the cluster ID.
 
+## AI cluster narrative
+
+`POST /api/v2/correlation/cluster-narrative`
+
+The narrative prompt (`ClusterNarrativeSystemPrompt-v2`) explicitly prohibits echoing any
+specific organization name, client name, or case identifier in its output. Victims are
+described by sector role only (e.g. "a water utility", "two energy-sector organizations").
+
+This makes cached narratives safe to embed in STIX bundles shared with third parties.
+
+When editing the prompt, bump both the `# ClusterNarrativeSystemPrompt-<N>` header in
+`cluster_narrative.md` AND the `PROMPT_ID` constant in `cluster_narrative.py` — existing
+v1 cache entries miss automatically on the next access (input_hash includes the full prompt
+text), so no manual cache clearing is needed.
+
+## STIX 2.1 export
+
+**Export STIX** button on each cluster card downloads a self-contained STIX 2.1 bundle:
+
+- `identity` — iris-ng identity object
+- `marking-definition` — TLP:GREEN well-known object (`34098fce-...`)
+- `campaign` — cluster summary (N cases, M shared IOCs)
+- `indicator` per shared IOC — full pairs list, not the 20-value display truncation
+- `relationship` — each indicator `--indicates-->` the campaign
+
+**AI narrative enrichment:** if "Analyze cluster" has been run, the STIX endpoint
+looks up the most recent `CaseAiArtifact` (`kind='cluster_narrative:<cluster_id>'`,
+anchored to `min(cluster.case_ids)`) before building the bundle. If found:
+
+- `suggested_name` → `campaign.name` (the machine slug moves to `campaign.aliases`)
+- Narrative prose → appended to `campaign.description`
+
+The endpoint falls through silently when no narrative is cached — the bundle is always
+generated, enrichment is best-effort.
+
+**`CaseAiArtifact` field names (load-bearing):** text is in `.content` (not
+`.artifact_content`); the timestamp column is `.generated_at` (not `.created_at`).
+Wrong field names cause `AttributeError` → HTTP 500 → Chrome shows
+"Site wasn't available" in the download history.
+
+```
+GET /api/v2/correlation/clusters/<cluster_id>/stix
+  ?min_shared=2&start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
+```
+
+The same filter params as `/report` are required so the cluster is reproducible.
+Returns 404 when `cluster_id` is not found under the current params.
+
+IOC type → STIX pattern mapping is in `source/app/iris_engine/stix_export.py::_ioc_pattern()`
+(30+ type slugs; unknown types fall back to a valid `x-iris-ng-indicator` custom SCO).
+IDs are deterministic UUID v5 (namespace `00abedb4-...`) — the same IOC always maps to
+the same indicator ID across exports. `ioc_confidence` maps to STIX `confidence` (0–100).
+
 ## Endpoints
 
 | Method | Path | Description |
@@ -159,7 +212,8 @@ The `suggested_name` from the narrative is injected inline next to the cluster I
 | `GET` | `/api/v2/correlation/ioc-context` | Cross-case context for a single IOC (per-IOC modal) |
 | `POST` | `/api/v2/correlation/apply-campaign-tag` | Tag all cases in a cluster + their shared IOCs |
 | `POST` | `/api/v2/correlation/cluster-narrative` | Generate (or return cached) AI narrative for a cluster |
+| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with AI narrative if cached) |
 
-Query parameters for `report`:
+Query parameters for `report` and `clusters/<id>/stix`:
 - `start_date`, `end_date` — inclusive date bounds (YYYY-MM-DD)
 - `min_shared` — minimum shared IOC count (default 2)
