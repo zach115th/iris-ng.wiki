@@ -12,12 +12,25 @@
 git clone https://github.com/zach115th/iris-ng.git
 cd iris-ng
 
+# Generate the self-signed dev certs — REQUIRED, the stack will not start without them
+bash scripts/generate_dev_certs.sh
+
 # Copy and edit the environment file
 cp .env.model .env
 # Edit .env — set POSTGRES_PASSWORD, SECRET_KEY, IRIS_ADM_PASSWORD at minimum
 
 docker compose -f docker-compose.dev.yml up -d --build
 ```
+
+> **The cert step is not optional.** nginx, app, and worker all bind-mount
+> `./certificates/` read-only. If those files don't exist, nginx exits with
+> `cannot load certificate key ...` and crash-loops, and the app/worker
+> file mounts fail.
+
+**One-shot alternative.** `bash scripts/iris_helper.sh --init` does everything above in a
+single command: generates the certs if missing, writes a `.env` from `.env.model` with
+random secrets and a generated admin password, then builds and starts the stack. It
+prints the generated admin password at the end.
 
 The stack comes up on `https://localhost` (nginx with a self-signed cert).
 Default admin credentials are whatever you set in `.env`.
@@ -32,7 +45,6 @@ Default admin credentials are whatever you set in `.env`.
 | `iriswebapp_db` | PostgreSQL 17 |
 | `iriswebapp_nginx` | TLS termination + reverse proxy |
 | `iriswebapp_rabbitmq` | RabbitMQ broker |
-| `iriswebapp_claude_proxy` | Claude HTTP sidecar (optional, port 7440) |
 
 ## AI backend configuration
 
@@ -42,7 +54,9 @@ The default backend is **LM Studio** (always-on, runs locally).  Configure the
 primary slot URL to `http://host.docker.internal:1234/v1` and the model name to
 whatever you have loaded.
 
-Optional: enable the Claude sidecar as the alt slot — see [AI Features](AI-Features#claude-proxy-sidecar).
+The two-slot design lets you configure an **alt** backend (any OpenAI-compatible
+endpoint — OpenAI, Azure OpenAI, a self-hosted gateway) and switch the active slot
+with no restart. See [AI Features](AI-Features#backend-configuration).
 
 ## Migrating from vanilla DFIR-IRIS
 
@@ -193,10 +207,25 @@ in `task_hook_wrapper` before any module's `hooks_handler` runs.
 | Port | Service |
 |---|---|
 | `443` | IRIS-NG web UI and API (nginx, TLS) |
-| `7440` | Claude proxy sidecar (internal Docker network only) |
 
 ## TLS
 
-The default compose stack uses a self-signed certificate generated at container
-start. For production, mount your own cert/key into the nginx container by
-editing the `docker-compose.dev.yml` nginx volume mounts.
+The dev stack serves HTTPS with a self-signed certificate that you generate on the
+**host** before first start (`bash scripts/generate_dev_certs.sh`) — it is **not**
+generated inside the container. The script writes:
+
+- `certificates/web_certificates/iris_dev_cert.pem` + `iris_dev_key.pem` (nginx TLS)
+- `certificates/rootCA/irisRootCACert.pem` (placeholder root CA)
+
+`docker-compose.dev.yml` bind-mounts `./certificates/` into nginx (and the app/worker)
+**read-only**. The browser will warn about the self-signed cert on first visit — accept
+it (**Advanced → Proceed**). For production, replace these with certs from your real CA.
+
+### Troubleshooting — nginx `cannot load certificate key ... Permission denied`
+
+nginx runs as `www-data` (UID 33) and reads the bind-mounted key. If the key was created
+by another tool with mode `0600` (root-only), nginx cannot read it and crash-loops with
+`cannot load certificate key "/www/certs/iris_dev_key.pem" ... Permission denied`.
+`generate_dev_certs.sh` deliberately `chmod 644`s the key to avoid this. If you generated
+certs another way, make the key world-readable (`chmod 644 certificates/web_certificates/iris_dev_key.pem`)
+and restart nginx.

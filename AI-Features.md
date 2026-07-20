@@ -5,8 +5,8 @@
 All AI surfaces share a common infrastructure:
 
 - **`OpenAIClient`** (`source/app/iris_engine/ai/openai_client.py`) — thin wrapper
-  around the OpenAI-compatible HTTP API; backends can be LM Studio, Claude proxy, or
-  any OpenAI-compatible endpoint
+  around the OpenAI-compatible HTTP API; backends can be LM Studio or any
+  OpenAI-compatible endpoint
 - **`case_ai_artifact` table** — content-addressed cache keyed on `input_hash` (MD5 of
   prompt + payload); adding one IOC re-runs only the affected specialist, not the whole summary
 - **Async job queue** — `POST` to any AI endpoint returns `202 + task_id`; a dedicated
@@ -30,19 +30,8 @@ individual surfaces to a specific slot regardless of the global radio.
 | Backend | How to configure |
 |---|---|
 | LM Studio (local) | Primary slot URL: `http://host.docker.internal:1234/v1` |
-| Claude proxy sidecar | Alt slot URL: `http://claude_proxy:7440/v1` (Docker internal DNS) |
 | OpenAI / Azure OpenAI | Any OpenAI-compatible URL + API key |
-
-### Claude proxy sidecar
-
-`docker/claudeProxy/iris_claude_proxy.py` — OpenAI-compatible HTTP shim around the
-`claude-code` CLI; listens on port 7440 inside the `iris_backend` Docker network.
-
-OAuth credentials from `~/.claude/.credentials.json` are mounted read-only. When tokens
-expire the proxy returns HTTP 401 with `code: claude_oauth_expired`.
-
-**Image rebuild is required for any code change** — `iris_claude_proxy.py` is `COPY`'d
-into the image, not volume-mounted.
+| Anthropic API | Any OpenAI-compatible gateway in front of the Claude API |
 
 ### Synthesizer model routing
 
@@ -246,24 +235,10 @@ Three layers all need matching headroom when adding any synchronous AI path:
 | Layer | Setting | Current value |
 |---|---|---|
 | `OpenAIClient.timeout` | urllib socket timeout | 600 s |
-| Claude proxy `TIMEOUT_SECONDS` | `subprocess.run` timeout | 600 s |
 | nginx `proxy_read_timeout` | AI endpoint location block | 10 min |
 | Gunicorn `--timeout` | worker ceiling | 600 s (baked into entrypoint, needs rebuild) |
 
 Fast suggesters (ATT&CK, IOC, evidence type, case template) use 60-90 s.
-
-## Per-case Claude memory
-
-When the Claude proxy is the active backend and an orchestrator passes
-`metadata={"iris_case_id": case_id}`, the proxy reads/writes a per-case memory
-directory at `/case_memory/<case_id>/`:
-
-- `CLAUDE.md` — proxy-readable index
-- `facts.md` — auto-refreshed by iris-ng on case mutations (SQLAlchemy listeners)
-- `scratchpad.md` — LLM-managed working memory (appended via `<scratchpad-append>` markers
-  the proxy strips from output and persists)
-
-LM Studio silently ignores `metadata.iris_case_id` — memory is a Claude-only feature.
 
 ## Adding a new AI orchestrator
 

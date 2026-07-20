@@ -27,8 +27,7 @@ iris-ng/
 ├── docker/
 │   ├── webApp/                  # App + worker Dockerfile + entrypoint
 │   ├── nginx/                   # TLS + proxy (conf baked at build, not volume-mounted)
-│   ├── db/                      # Postgres Dockerfile
-│   └── claudeProxy/             # Optional Claude HTTP sidecar
+│   └── db/                      # Postgres Dockerfile
 └── scripts/                     # Dev and maintenance helpers
 ```
 

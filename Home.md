@@ -13,7 +13,10 @@
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
-| Dashboard metrics, time tracking, analyst skills + teams | [Dashboard Analytics](Dashboard-Analytics) |
+| Dashboard metrics tabs (Metrics / Correlation / Inventory) | [Dashboard Analytics](Dashboard-Analytics) |
+| Logging investigation hours, cost estimation | [Analyst Time Tracking](Analyst-Time-Tracking) |
+| Skill catalog, per-case team building | [Analyst Skills and Teams](Analyst-Skills-and-Teams) |
+| Encrypted `.iris-case` export / import | [Case Export / Import](Case-Export-Import) |
 | `/api/v2/` endpoint catalogue | [API Reference](API-Reference) |
 | Dev loop, rebuild rules, load-bearing gotchas | [Development Guide](Development-Guide) |
 | Scripts in `scripts/` | [Scripts Reference](Scripts-Reference) |
@@ -67,9 +70,9 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Operational tab: attributed open tasks now excludes tasks in closed cases
 
 ### Operations
-- Case export/import (AES-256-GCM encrypted `.iris-case` format)
-- Analyst time tracking (15-min increments, locked on case close) — see [Dashboard Analytics](Dashboard-Analytics)
-- Analyst skills catalog (34 skills / 8 categories) + per-case team building (greedy set-cover suggest) — see [Dashboard Analytics](Dashboard-Analytics)
+- Case export/import (AES-256-GCM encrypted `.iris-case` format) — see [Case Export / Import](Case-Export-Import)
+- Analyst time tracking (15-min increments, locked on case close) — see [Analyst Time Tracking](Analyst-Time-Tracking)
+- Analyst skills catalog (34 skills / 8 categories) + per-case team building (greedy set-cover suggest) — see [Analyst Skills and Teams](Analyst-Skills-and-Teams)
 - Mandatory sector tag enforcement (DHS CIIP + threatmatch multi-taxonomy)
 - Master timeline events flag-by-default (unflag = reviewed)
 
