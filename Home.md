@@ -12,6 +12,7 @@
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
+| Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
 | Dashboard metrics tabs (Metrics / Correlation / Inventory) | [Dashboard Analytics](Dashboard-Analytics) |
 | Logging investigation hours, cost estimation | [Analyst Time Tracking](Analyst-Time-Tracking) |
@@ -62,6 +63,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Jira-style task linking (blocks / depends-on, cycle-warning advisory, tree view)
 - IOC ↔ Note provenance links
 - Asset ↔ Evidence linking (M2M, inverse chips in both modals)
+- Knowledge map on the case Graph tab — note and evidence layers plus direct link-table edges, with per-layer toggles — see [Knowledge Map](Knowledge-Map)
 
 ### Dashboard
 - Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar); time-tracking aggregates (by customer / person / sector / incident type + CSV)

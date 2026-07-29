@@ -59,6 +59,37 @@ cases, IOCs, assets, timeline events, notes, and evidence.
 
 ---
 
+## `seed_wayne_demo.py`
+
+Seed a demo customer ("Wayne Enterprises") with four interlinked, backdated cases —
+each with IOCs, assets, timeline events, a structured-Markdown triage note and tasks.
+Intended for populating an empty dev instance so the Metrics, Correlation and Graph
+surfaces have realistic data.
+
+```bash
+python scripts/seed_wayne_demo.py --dry-run
+python scripts/seed_wayne_demo.py --iris-url http://localhost:18000
+```
+
+The customer is looked up by name and reused, so re-running will not duplicate it;
+cases are always created fresh.
+
+Two details that make the demo actually exercise the features:
+
+- **All IOCs are written at TLP:GREEN.** Cross-case correlation only considers
+  TLP green and clear, so seeding at the amber default leaves the Correlation tab
+  empty.
+- **Several IOCs are shared across cases so one campaign cluster forms at the
+  default threshold.** Correlation weights an edge by how many distinct IOC values
+  a case *pair* shares (`min_shared`, default 2) — not by how many cases a single
+  IOC appears in. A shared staging-server indicator present in all four cases is
+  what lifts every adjacent pair to weight 2.
+
+All indicators are fictional and non-routable (RFC 5737 TEST-NET addresses and
+`.example` domains).
+
+---
+
 ## `download_misp_tag_bundles.py`
 
 Download the latest MISP taxonomies and galaxies from GitHub and bundle them into
@@ -71,7 +102,27 @@ Download the latest MISP taxonomies and galaxies from GitHub and bundle them int
 Retroactively create `ioc_note_link` rows by substring-matching IOC values against
 note bodies. Refangs `[.]/[:]/[/]/(.)/hxxp://` before matching.
 
-Useful for cases created before the IOC ↔ Note provenance feature shipped.
+Useful for cases created before the IOC ↔ Note provenance feature shipped, and to
+populate the Notes layer on the [Knowledge Map](Knowledge-Map).
+
+```bash
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+  python /iriswebapp/scripts/backfill_ioc_note_links.py --case 9 --dry-run
+
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+  python /iriswebapp/scripts/backfill_ioc_note_links.py --all-cases
+```
+
+`PYTHONPATH=/iriswebapp` is required: Python puts the *script's* directory on
+`sys.path`, not the working directory, so `from app import app` fails without it.
+On Git Bash / MSYS, also `export MSYS_NO_PATHCONV=1` or the container path is
+rewritten to a Windows path before Docker sees it.
+
+Matching is intentionally conservative — exact substring only. Truncated hashes
+written as `9f2c…40b2c` in a note will not match the full IOC value.
+
+Idempotent: existing `(ioc_id, note_id)` pairs are counted as skipped, not
+re-created.
 
 ---
 

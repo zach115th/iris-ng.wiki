@@ -114,6 +114,25 @@ plugin silently skips missing source paths (producing CDN 404s at runtime).
 Use `vite-plugin-static-copy ^3.3.0` or later for Vite 8 compatibility — 1.x and 2.x
 declare `peer vite: "^5.0.0 || ^6.0.0"` and fail to install against Vite 8.
 
+**When a file cannot move to `ui/public/`, expose its functions on `window`.**
+`case.summary.js` imports `crc32`, so it must stay in `ui/src/pages/` and the
+verbatim-copy escape route is unavailable. Rolldown tree-shook its
+`onclick`-only functions and the Generate-report button silently died
+(`report_template_selector is not defined`). The fix is an explicit window
+assignment at the end of the file:
+
+```js
+Object.assign(window, {
+    report_template_selector, act_report_template_selector,
+    gen_report, gen_act_report,
+});
+```
+
+The assignment is itself an in-module use, so rolldown keeps the functions, and
+it makes them the globals the inline handlers resolve against. Note that
+`rollupOptions.treeshake: false` does **not** save uncalled declarations under
+rolldown — do not rely on it.
+
 ### Jinja `{%` inside `<script>` blocks
 
 Jinja processes `{%` delimiters everywhere in the template file, including inside
@@ -298,6 +317,40 @@ This pattern applies to any settings form that has optional numeric fields rende
 Modals shared between `add` (`user=None`) and `edit` (`user=<dict>`) paths:
 `{% if user and user.some_field is not none %}` — not just `{% if user.some_field ... %}`.
 `x.attr is not none` still evaluates `x.attr` and raises `UndefinedError` when `x` is None.
+
+### A green `docker build` does not validate a setuptools bump
+
+`setuptools >= 81` removed `pkg_resources`. Two pinned transitive dependencies
+still import it at module load on live application code paths:
+
+| Package | Import site | Why it cannot simply be bumped |
+|---|---|---|
+| `docxcompose` | `properties.py` (bundled template read) | The vendored `docx_generator-0.8.0` wheel hard-pins `docxcompose==1.1.2` (plus `python-docx==1.1.2`, `docxtpl==0.19.0`) — the deliberately frozen reporter stack |
+| `graphene-sqlalchemy` | `utils.py` (installed-version checks) | — |
+
+The trap is that **`pip install` succeeds and even `import setuptools` succeeds**.
+`pkg_resources` is a separate module, so its absence only surfaces when the app
+boots and gunicorn crash-loops with `ModuleNotFoundError: No module named
+'pkg_resources'`.
+
+IRIS-NG resolves this without changing any dependency version:
+`source/patches/depatch_pkg_resources.py` runs in the Dockerfile `compile-image`
+stage **after `pip install` and before the venv is copied to the final stage**,
+rewriting both imports to `importlib.resources` / `importlib.metadata`. The patch
+is content-matched, idempotent, and fail-loud — it asserts every target it expects,
+so a future dependency bump that moves the code fails the build instead of
+silently regressing.
+
+**Acceptance bar for any setuptools major bump** — "the image builds" is not enough:
+
+1. `app`, `worker` and `ai_worker` all boot **healthy**
+2. Generate a `.docx` report (exercises the `docxcompose` path)
+3. Build and query the GraphQL schema (exercises the `graphene-sqlalchemy` path)
+
+If a new dependency starts importing `pkg_resources`, add a target to
+`depatch_pkg_resources.py`. Imports inside module **docstrings** (`click_plugins`),
+CLI-only entry points (`qrcode`) and test apps (`werkzeug`) are not on the
+application path and need no patch.
 
 ---
 
