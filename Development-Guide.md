@@ -417,3 +417,40 @@ workflow level.
 | Never log `secret[:N]` — log length instead | `seed_2025_test_case.py` |
 | Strip config sub-keys from printed output | `iris_misp_sync_dev.py` |
 | Open-redirect: allowlist paths starting with `/`, no scheme, no netloc, no `//` | `is_safe_url` |
+
+---
+
+## Contributing
+
+IRIS-NG is the Community Edition — community-maintained and LGPL-3.0. Contributions are
+welcome.
+
+### Branches
+
+| Branch | Role |
+|---|---|
+| `main` | The active development branch. New work lands here and releases are tagged from it. **Pull requests target `main`.** |
+| `upstream-fixes` | Created lazily if upstream DFIR-IRIS ships a bugfix worth cherry-picking |
+
+An older `develop` branch exists in some clones but is **retired** — it has unrelated
+history to `main` (no common ancestor) and should not be used as a PR base.
+
+### Before opening a PR
+
+1. Check the [roadmap](https://github.com/users/zach115th/projects/4/views/1) and
+   [open issues](https://github.com/zach115th/iris-ng/issues) — the work may already be
+   tracked.
+2. Follow [CODESTYLE.md](https://github.com/zach115th/iris-ng/blob/main/CODESTYLE.md):
+   `[ADD]` / `[FIX]` / `[IMP]` / `[DEL]` commit prefixes, f-strings only, one import per
+   line, module-prefixed function names (`iocs_create`).
+3. Respect the three-layer rule — blueprints → business → datamgmt. Cross-layer imports
+   are forbidden; a blueprint must never `from app.datamgmt...`.
+4. Schema changes ship an Alembic migration **and** define any `CHECK` constraint on the
+   ORM model's `__table_args__` (see the gotcha above — `db.create_all()` runs first).
+5. Confirm the change actually deploys: check the dev-loop table at the top of this page
+   for whether your file needs a restart, a `docker cp`, or a full rebuild.
+
+### Security issues
+
+Do not open a public issue. Follow
+[SECURITY.md](https://github.com/zach115th/iris-ng/blob/main/SECURITY.md).

@@ -1,6 +1,8 @@
-# IRIS-NG Wiki
+# IRIS-NG Wiki — Community Edition
 
 **IRIS-NG** is a community fork of [DFIR-IRIS](https://github.com/dfir-iris/iris-web) v2.5.0-beta.1 with native MISP integration, MISP nomenclature alignment, and an in-tree AI assistant layer. Upstream paused feature development in late 2024 and stranded `v2.5.0-beta.1` in beta; this fork picks up where it left off.
+
+Everything documented in this wiki is the **Community Edition** — free and open source under LGPL-3.0, with no feature gates, no license key, and no telemetry. See [Community Edition](#community-edition) below.
 
 ## Pages
 
@@ -22,6 +24,32 @@
 | Dev loop, rebuild rules, load-bearing gotchas | [Development Guide](Development-Guide) |
 | Scripts in `scripts/` | [Scripts Reference](Scripts-Reference) |
 | Feature changelog | [Changelog](Changelog) |
+
+## Community Edition
+
+Everything in the [iris-ng repository](https://github.com/zach115th/iris-ng) and everything documented in this wiki is the Community Edition:
+
+| | |
+|---|---|
+| **License** | LGPL-3.0 — the same license as upstream DFIR-IRIS |
+| **Feature gates** | None. Nothing is disabled, trialled, or unlocked by a key |
+| **Activation** | None. No license server, no registration, no phone-home |
+| **Telemetry** | None. IRIS-NG does not report usage anywhere |
+| **Hosting** | Self-hosted. Case data, evidence, and AI prompts stay on your infrastructure |
+
+The stack runs fully air-gapped once the images are pulled. If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network at all — and the AI layer is entirely optional, with every other feature working normally when no backend is configured.
+
+## Contributing and support
+
+IRIS-NG is community-maintained. Issues and pull requests are welcome.
+
+| | |
+|---|---|
+| **Bugs and feature requests** | [GitHub Issues](https://github.com/zach115th/iris-ng/issues) — please check the [roadmap](https://github.com/users/zach115th/projects/4/views/1) first |
+| **Pull requests** | Target the `main` branch. See [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md) and [CODESTYLE.md](https://github.com/zach115th/iris-ng/blob/main/CODESTYLE.md) |
+| **Security issues** | Follow [SECURITY.md](https://github.com/zach115th/iris-ng/blob/main/SECURITY.md) rather than opening a public issue |
+| **Development setup** | [Development Guide](Development-Guide) |
+| **Support development** | [Patreon](https://patreon.com/zach115th) · [Buy Me a Coffee](https://buymeacoffee.com/zach115th) — entirely optional, and unlocks nothing |
 
 ## Compatibility
 
