@@ -39,6 +39,19 @@ or `csrf_token` form field for `multipart/form-data` requests.
 summary has been manually edited; pass `?discard_edit=true` to regenerate anyway. See
 [AI Features → Manual override](AI-Features#manual-override).
 
+### Notifications
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v2/cases/<cid>/notifications` | Unread activity for this case, plus counts and watermark |
+| `GET` | `/api/v2/cases/<cid>/notifications/count` | Badge number only |
+| `POST` | `/api/v2/cases/<cid>/notifications/ack` | Move the read watermark (body: `up_to`) |
+
+Scoped to the case in the URL and to the calling user. Read access is sufficient
+to acknowledge. Pass `up_to` as the `latest_at` returned by the list call so
+activity arriving mid-read is not swallowed; a malformed timestamp returns 400.
+See [Case Notifications](Case-Notifications).
+
 ### AI job queue
 
 | Method | Path | Description |

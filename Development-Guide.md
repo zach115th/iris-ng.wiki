@@ -153,6 +153,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
 Vanilla JS (`document.getElementById`, `fetch`, `MutationObserver`) is safe at IIFE top level.
 
+### Two navigation templates
+
+The header exists twice, and both are live:
+
+| Template | Used by |
+|---|---|
+| `includes/navigation.html` | Dashboard, manage and admin pages |
+| `includes/navigation_ext.html` | Case pages (timeline, IOCs, notes, assets, tasks, evidence, graph) |
+
+Adding a header element to only one makes it vanish across half the application —
+and the case pages are where analysts spend most of their time, so testing on the
+dashboard alone will not catch it. Put shared header UI in a partial and include it
+from both, as `case_notifications_bell.html` does.
+
+Both navigation templates render **before** jQuery loads, so any behaviour attached
+there must be vanilla JS wired from `DOMContentLoaded` (see
+[jQuery load order](#jquery-load-order)).
+
 ### CSRF on multipart requests
 
 The JSON-body CSRF rule extends to `multipart/form-data`. IRIS-NG's CSRF validator reads

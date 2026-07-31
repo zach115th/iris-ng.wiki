@@ -216,7 +216,7 @@ sanity check verifies they exist. When adding a new iris-ng table, add it to tha
 `IRIS_SECURITY_PASSWORD_SALT` was not applied to the destination `.env` (or the wrong
 value was applied). Diagnose with `diff` on the two secrets files; apply manually with
 Python `re.sub`; restart with `--force-recreate` (not `docker restart`).
-See [Getting Started → Troubleshooting](Getting-Started#troubleshooting----post-migration-login-failure) for the full procedure.
+See [Getting Started → Troubleshooting](Getting-Started#troubleshooting--post-migration-login-failure) for the full procedure.
 
 ---
 

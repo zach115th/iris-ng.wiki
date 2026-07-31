@@ -16,6 +16,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
+| Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
 | Dashboard metrics tabs (Metrics / Correlation / Inventory) | [Dashboard Analytics](Dashboard-Analytics) |
 | Logging investigation hours, cost estimation | [Analyst Time Tracking](Analyst-Time-Tracking) |
@@ -95,6 +96,9 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - IOC ↔ Note provenance links
 - Asset ↔ Evidence linking (M2M, inverse chips in both modals)
 - Knowledge map on the case Graph tab — note and evidence layers plus direct link-table edges, with per-layer toggles — see [Knowledge Map](Knowledge-Map)
+
+### Notifications
+- Case-updates bell in the header, scoped to the case you are working — per-case read watermarks that survive logout, your own interactive edits filtered out while API and automation changes still notify — see [Case Notifications](Case-Notifications)
 
 ### Dashboard
 - Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar); time-tracking aggregates (by customer / person / sector / incident type + CSV)
