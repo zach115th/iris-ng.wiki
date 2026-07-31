@@ -9,6 +9,12 @@ IRIS-NG ships two complementary MISP integration features:
 2. **Goal #2 — MISP nomenclature alignment**: every IOC type maps to a canonical MISP
    attribute type via `IocType.type_taxonomy`
 
+A third, separate module publishes *correlation results* rather than individual cases:
+**`IrisMISPCluster`** pushes a cross-case IOC cluster to MISP as a single campaign event,
+on demand and one-directionally. See
+[MISP Cluster Publishing](MISP-Cluster-Publishing). It shares this module's REST client,
+so the tag-search fix below applies to both.
+
 ## Goal #1 — IrisMISPSyncModule
 
 ### What it syncs

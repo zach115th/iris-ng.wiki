@@ -12,6 +12,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
+| Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
@@ -66,6 +67,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Native sync module (`IrisMISPSyncModule`) — case ↔ MISP event, IOC ↔ MISP attribute, TLP-driven distribution
 - `IocType.type_taxonomy` — every IOC type maps to a MISP attribute type; LLM fallback for edge cases
 - Bundled MISP catalog (169 taxonomies, 122 galaxies, 66k machine-tags) powers tag autocomplete everywhere
+- Publish a cross-case correlation cluster to MISP as one campaign event — narrative as an Event Report, notes as analyst Notes on their indicator, entity names redacted automatically — see [MISP Cluster Publishing](MISP-Cluster-Publishing)
 
 ### AI assistant layer
 - Async AI request queue — AI calls never block web workers; poll `GET /api/v2/ai/jobs/<id>`

@@ -35,6 +35,9 @@ Each cluster card shows:
 - **Tagged** badge (green) if all cases in the cluster already carry the campaign tag
 - **Filter IOCs** button — filters the Shared IOCs table to this cluster
 - **✨ Analyze cluster** button — generates or shows the AI cluster narrative
+- **Export STIX** button — downloads a STIX 2.1 bundle for the cluster
+- **Push to MISP** button — publishes the cluster to MISP as a campaign event, with entity
+  names redacted; see [MISP Cluster Publishing](MISP-Cluster-Publishing)
 
 ### Decay score
 
@@ -247,6 +250,7 @@ the same indicator ID across exports. `ioc_confidence` (float 0–1) maps to STI
 | `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
 | `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original (body: `cluster_id`, `case_ids`) |
 | `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached) |
+| `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish the cluster to MISP as a campaign event. Returns **409** if already published — pass `force: true` to republish. See [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 
 Query parameters for `report` and `clusters/<id>/stix`:
 - `start_date`, `end_date` — inclusive date bounds (YYYY-MM-DD)

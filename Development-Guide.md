@@ -289,6 +289,44 @@ This has caused two separate HTTP 500 regressions (`enqueue_ai_job` and
 `suggest_analysts_for_case`). Any code that builds user-display strings from a
 `User` ORM object must use `u.user` for login and `u.name` for display name.
 
+### Module config schemas are frozen at first registration
+
+IRIS caches a module's configuration schema in `iris_module.module_config` when the module
+is first registered. `register_module()` returns early with *"Module already exists in
+Iris"* on every later boot and never touches it again.
+
+So **adding a parameter to a module's `module_configuration` has no effect on an existing
+install**: it never appears in the admin form. Worse, `is_mod_configured()` reads
+`config['mandatory']` unguarded, so any incomplete entry raises `KeyError` → HTTP 500 on
+`/manage/modules/list` → an opaque *"DataTables warning … Ajax error"* alert with no clue
+as to the cause.
+
+`reconcile_module_configurations()` in `post_init.py` now runs on every boot for all
+registered modules and fixes the drift: parameters declared in code but missing from the DB
+are added with their default, removed ones are dropped, metadata is refreshed, and **the
+admin-set `value` is always preserved**. It runs even when `prevent_post_mod_repush` is set,
+since it only refreshes already-registered modules and never re-adds a deleted one.
+
+You therefore do not need to do anything special when adding a config parameter — but if
+you ever hand-edit `module_config` in the database, write a **complete** entry
+(`param_name`, `param_human_name`, `type`, `default`, `mandatory`, `section`), not just
+`param_name` + `value`.
+
+### MISP analyst-data API returns a misleading 403
+
+Two shapes MISP does not document clearly, both established against a live 2.5.34 instance.
+Each returns `403 "Could not add analyst_data"`, which reads like a permissions failure and
+is not:
+
+- **The body must be wrapped**: `POST analyst_data/add/Note` requires `{"Note": {...}}`. A
+  flat body is rejected.
+- **`distribution` must be 0–3.** Unlike attributes and event reports, analyst data rejects
+  `5` ("inherit event"), so notes cannot mirror their event and the level has to be resolved
+  by the caller.
+
+Prose belongs in an **Event Report** (`eventReports/add/<event_id>`), which renders Markdown,
+rather than in a `type=comment` attribute.
+
 ### `response_api_error()` cannot set a status code
 
 Its signature is `response_api_error(message, data=None)` and it **always** returns HTTP

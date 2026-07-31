@@ -122,6 +122,7 @@ All import endpoints accept optional `begin_date` and `end_date` (`YYYY-MM-DD`).
 | `POST` | `/api/v2/correlation/cluster-narrative` | AI cluster narrative (body: `cluster`, `case_meta`, `force`, `discard_edit`). Returns **409** if manually edited |
 | `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
 | `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original |
+| `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish a cluster to MISP as a campaign event (body: `min_shared`, `start_date`, `end_date`, `force`). Returns **409** if already published |
 
 ---
 
