@@ -79,6 +79,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - AI-suggested case template on alert escalation
 - AI tag suggester (MISP taxonomies + galaxies) on all object modals
 - AI cluster narrative on the Correlation tab (cached, per-cluster)
+- Manual override of the executive summary and the cluster narrative — correct AI output by hand, keep the original, revert any time; regeneration is guarded so edits are never silently discarded
 
 ### Dual timeline
 - Working timeline panel alongside the master timeline

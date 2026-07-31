@@ -32,6 +32,12 @@ or `csrf_token` form field for `multipart/form-data` requests.
 | `POST` | `/api/v2/cases/<cid>/ai/attack-suggestion` | MITRE ATT&CK + UKC suggestion |
 | `POST` | `/api/v2/cases/<cid>/ai/tag-suggestion` | Tag suggestion (MISP taxonomies + galaxies) |
 | `POST` | `/api/v2/cases/<cid>/ai/evidence-type-suggestion` | Evidence type suggestion |
+| `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save an analyst correction to the summary (body: `content`) |
+| `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Discard the correction, restore the AI original |
+
+`POST .../ai/summary` returns **409** (`reason: manual_edit_present`) when the stored
+summary has been manually edited; pass `?discard_edit=true` to regenerate anyway. See
+[AI Features → Manual override](AI-Features#manual-override).
 
 ### AI job queue
 
@@ -113,7 +119,9 @@ All import endpoints accept optional `begin_date` and `end_date` (`YYYY-MM-DD`).
 | `GET` | `/api/v2/correlation/report` | Full correlation report (query: `start_date`, `end_date`, `min_shared`) |
 | `GET` | `/api/v2/correlation/ioc-context` | Cross-case context for a single IOC (query: `ioc_value`, `ioc_type_id`) |
 | `POST` | `/api/v2/correlation/apply-campaign-tag` | Apply campaign tag to cluster cases + IOCs |
-| `POST` | `/api/v2/correlation/cluster-narrative` | AI cluster narrative (body: `cluster`, `case_meta`, `force`) |
+| `POST` | `/api/v2/correlation/cluster-narrative` | AI cluster narrative (body: `cluster`, `case_meta`, `force`, `discard_edit`). Returns **409** if manually edited |
+| `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
+| `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original |
 
 ---
 

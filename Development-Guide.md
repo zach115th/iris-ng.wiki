@@ -289,6 +289,24 @@ This has caused two separate HTTP 500 regressions (`enqueue_ai_job` and
 `suggest_analysts_for_case`). Any code that builds user-display strings from a
 `User` ORM object must use `u.user` for login and `u.name` for display name.
 
+### `response_api_error()` cannot set a status code
+
+Its signature is `response_api_error(message, data=None)` and it **always** returns HTTP
+400. The second positional argument is `data`, not a status — so
+
+```python
+return response_api_error("Backend unavailable", 503)   # emits 400 with data: 503
+```
+
+Several existing calls in the correlation blueprint do exactly this. When you need a
+status other than 400, build the body via `response()` directly, keeping the same shape:
+
+```python
+from app.blueprints.responses import response
+
+return response(409, data={'message': '...', 'data': {'reason': 'manual_edit_present'}})
+```
+
 ### v2 API response shape has no wrapper
 
 `/api/v2/` returns the payload directly — no `{status, message, data}` envelope.

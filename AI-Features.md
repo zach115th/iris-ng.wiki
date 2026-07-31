@@ -66,6 +66,8 @@ on exit; return artifact IDs and re-fetch from the main thread.
 
 **`?sync=true`** keeps the old inline path for scripted use.
 
+The generated summary can be corrected by hand — see [Manual override](#manual-override).
+
 ### Case-scoped chat assistant
 
 **Endpoint:** `POST /api/v2/cases/<id>/ai/ask`  
@@ -181,6 +183,110 @@ safe to embed in STIX bundles shared with third parties.
 When bumping the prompt, update both the `# ClusterNarrativeSystemPrompt-<N>` header in
 `cluster_narrative.md` AND the `PROMPT_ID` constant in `cluster_narrative.py`. Existing
 cache entries miss automatically (input_hash includes full prompt text).
+
+The narrative title and prose can be corrected by hand, and the correction also flows
+into the STIX export — see [Manual override](#manual-override).
+
+## Manual override
+
+Two AI surfaces can be corrected by hand instead of re-rolling the model: the
+**executive case summary** and the **AI cluster narrative**. Both share the same
+mechanics and the same storage.
+
+### Why it exists
+
+Regenerating is a poor fix for a summary that is 95% right. Manual override lets an
+analyst correct the wrong detail directly, while keeping the model's original output for
+comparison and revert.
+
+### Storage
+
+`case_ai_artifact` carries three nullable columns (Alembic `d3b8f5a1c674`):
+
+| Column | Meaning |
+|---|---|
+| `content` | The original model output, **never** overwritten by an edit |
+| `edited_content` | The analyst's corrected text; takes display precedence while non-NULL |
+| `edited_by_id` | FK to `user` (`ON DELETE SET NULL`) |
+| `edited_at` | When the edit was saved |
+
+`CaseAiArtifact.display_content` returns the edit when present and the model output
+otherwise; `CaseAiArtifact.is_edited` is the flag. Read paths use `display_content` so a
+correction propagates everywhere without per-consumer changes.
+
+**API shape:** the serialized `content` field carries the *corrected* text when an edit
+exists, with the untouched model output exposed as `ai_content`. Existing consumers
+therefore pick up analyst corrections automatically rather than continuing to serve
+superseded machine output.
+
+### Regeneration guard (load-bearing)
+
+Each generation **INSERTS a new artifact row**, and reads take the most recent one. An
+unguarded regeneration would therefore silently orphan an analyst's corrections rather
+than conflict with them.
+
+Both surfaces refuse to regenerate over an edited artifact, returning **HTTP 409** with
+`reason: manual_edit_present`, unless the caller passes `discard_edit=true`:
+
+```
+POST /api/v2/cases/<cid>/ai/summary                  -> 409 (query param  ?discard_edit=true)
+POST /api/v2/correlation/cluster-narrative           -> 409 (body field   discard_edit: true)
+```
+
+The guard lives in the **endpoint**, not the browser, so the async job queue, scripts and
+API clients are all covered. The UI renders the 409 as a confirm dialog; declining
+restores the panel rather than leaving it blank.
+
+> `response_api_error()`'s second positional argument is `data`, not a status code, and
+> the function always emits 400 — it cannot express a conflict. The 409 bodies are built
+> via `response()` directly.
+
+### Provenance
+
+Editing flips the surface's badge from *AI Generated* to *Edited by analyst* and records
+who and when. Both surfaces offer **View AI original** (client-side toggle, no extra
+request — the model text ships alongside the edit) and **Revert to AI**, which clears the
+three columns and restores the original.
+
+### Per-surface behaviour
+
+| | Executive case summary | AI cluster narrative |
+|---|---|---|
+| Editable | Whole summary (Markdown) | Campaign title + prose |
+| Not editable | — | `confidence` (grades the correlation data, not the wording) |
+| Stale hint | Yes — warns when case data changed after the edit | No |
+| Downstream effect | Any consumer reading the artifact | **Also the STIX 2.1 export** |
+
+The summary's stale hint reuses the same cross-object recency signal the synthesizer
+already computes (`case_last_activity_at`). It is advisory only and never overwrites
+anything.
+
+**The cluster narrative feeds the STIX export.** A corrected title becomes
+`campaign.name` and corrected prose becomes `campaign.description`, so partners receive
+the analyst's version. The v2 prompt's entity-name prohibition constrains *model* output;
+text you write by hand is your own responsibility.
+
+### Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save a correction (body: `content`) |
+| `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Revert to the AI original |
+| `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
+| `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Revert to the AI original |
+
+Both correlation routes resolve the artifact anchor as `min(case_ids)` — the same
+convention `generate_cluster_narrative` uses.
+
+### Extending it to another surface
+
+The columns live on `case_ai_artifact`, so any cached AI surface can adopt this without a
+migration. Four steps:
+
+1. Read through `display_content` instead of `content` wherever the artifact is rendered.
+2. Add save/revert helpers that write `edited_content` / `edited_by_id` / `edited_at`.
+3. Add the 409 guard to that surface's generate endpoint, keyed on `is_edited`.
+4. Surface the badge, **View AI original** and **Revert to AI** in the panel.
 
 ## Async job queue
 

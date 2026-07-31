@@ -162,6 +162,32 @@ When editing the prompt, bump both the `# ClusterNarrativeSystemPrompt-<N>` head
 v1 cache entries miss automatically on the next access (input_hash includes the full prompt
 text), so no manual cache clearing is needed.
 
+### Correcting a narrative by hand
+
+An **✎ Edit** button in the narrative header opens the **campaign title** and the **prose**
+for editing. This is for fixing a narrative that is mostly right rather than re-rolling the
+model and hoping for a better result.
+
+- Saving marks the narrative as analyst-edited (pen icon, *"edited by \<user\>"*, and an
+  edited timestamp in the footer), and adds **View AI original** — a client-side toggle,
+  no extra request — and **Revert to AI**.
+- The corrected title also replaces the campaign name shown beside the cluster ID.
+- **`confidence` is not editable.** It grades the underlying correlation data rather than
+  the wording, and an analyst-authored value there is hard to interpret later. The edit
+  badge carries the human-correction signal instead.
+- The model's original output is never destroyed, so revert is always available.
+
+**Re-run is guarded.** Because each generation inserts a new artifact row and reads take
+the latest, re-running over an edited narrative would silently discard the corrections.
+`POST /cluster-narrative` returns **HTTP 409** (`reason: manual_edit_present`) unless the
+body carries `discard_edit: true`. The guard is server-side, so API clients get it too;
+the UI turns it into a confirm dialog, and declining restores the panel.
+
+Shared mechanics and how to extend this to other AI surfaces:
+[AI Features → Manual override](AI-Features#manual-override).
+
+> **Edits reach the STIX bundle** — see the note in the next section.
+
 ## STIX 2.1 export
 
 **Export STIX** button on each cluster card downloads a self-contained STIX 2.1 bundle:
@@ -182,10 +208,19 @@ anchored to `min(cluster.case_ids)`) before building the bundle. If found:
 The endpoint falls through silently when no narrative is cached — the bundle is always
 generated, enrichment is best-effort.
 
-**`CaseAiArtifact` field names (load-bearing):** text is in `.content` (not
-`.artifact_content`); the timestamp column is `.generated_at` (not `.created_at`).
-Wrong field names cause `AttributeError` → HTTP 500 → Chrome shows
-"Site wasn't available" in the download history.
+**Manual edits are exported.** The lookup reads `display_content`, so if the narrative has
+been corrected by hand your title becomes `campaign.name` and your prose becomes
+`campaign.description`. Partners receive the analyst's version rather than superseded model
+text. Note that the v2 prompt's entity-name prohibition constrains what the *model* writes;
+text you type by hand is your own responsibility, so keep organization and client names out
+of a narrative you intend to share. See
+[AI Features → Manual override](AI-Features#manual-override).
+
+**`CaseAiArtifact` field names (load-bearing):** the model text is in `.content` (not
+`.artifact_content`) and the timestamp column is `.generated_at` (not `.created_at`).
+Read rendered text through `.display_content`, which returns the analyst edit when one
+exists and `.content` otherwise. Wrong field names cause `AttributeError` → HTTP 500 →
+Chrome shows "Site wasn't available" in the download history.
 
 ```
 GET /api/v2/correlation/clusters/<cluster_id>/stix
@@ -208,8 +243,10 @@ the same indicator ID across exports. `ioc_confidence` (float 0–1) maps to STI
 | `GET` | `/api/v2/correlation/report` | Full correlation report (clusters + graph data + IOC table) |
 | `GET` | `/api/v2/correlation/ioc-context` | Cross-case context for a single IOC (per-IOC modal) |
 | `POST` | `/api/v2/correlation/apply-campaign-tag` | Tag all cases in a cluster + their shared IOCs |
-| `POST` | `/api/v2/correlation/cluster-narrative` | Generate (or return cached) AI narrative for a cluster |
-| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with AI narrative if cached) |
+| `POST` | `/api/v2/correlation/cluster-narrative` | Generate (or return cached) AI narrative for a cluster. Returns **409** if the stored narrative was manually edited — pass `discard_edit: true` to override |
+| `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
+| `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original (body: `cluster_id`, `case_ids`) |
+| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached) |
 
 Query parameters for `report` and `clusters/<id>/stix`:
 - `start_date`, `end_date` — inclusive date bounds (YYYY-MM-DD)
