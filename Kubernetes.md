@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `0.3.1`, appVersion `IRIS-NG-v1.0.0`).
+(chart `0.4.0`, appVersion `IRIS-NG-v1.0.1`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, and a normal cluster volume instead of a node-local one.
@@ -24,11 +24,23 @@ on any conformant cluster.
 ## Images
 
 Public images are on GHCR, multi-arch (`linux/amd64`, `linux/arm64`), pullable
-anonymously — no registry secret needed. The chart already defaults to them.
+anonymously — no registry secret needed.
+
+**The chart does not pin an image tag.** `values.yaml` ships `tag: ""` for the
+iris-ng images and the templates fall back to the chart's own `appVersion`, so a
+packaged chart always deploys the release it shipped with. Override per component
+if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
+`postgres.tag`); `rabbitmq` is an upstream image on its own version and is
+unaffected.
+
+> Charts attached to releases before `IRIS-NG-v1.0.1` **did** pin, and the one
+> attached to `IRIS-NG-v1.0.0` pinned the *previous* release's images — installing
+> from that asset deploys `v2.5.0-beta.1+iris-ng.7` despite the chart being labelled
+> v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v1.0.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v1.0.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v1.0.1
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v1.0.1
 ```
 
 > **The image tag matches the release name** under the current
