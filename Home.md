@@ -9,6 +9,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Topic | Page |
 |---|---|
 | Install and run (Docker Compose) | [Getting Started](Getting-Started) |
+| Helm chart, DOKS, cloud hosting | [Kubernetes](Kubernetes) |
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |

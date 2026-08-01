@@ -4,6 +4,10 @@ IRIS-NG is the Community Edition — LGPL-3.0, free, and self-hosted. There is n
 registration, activation, or license key at any point in this guide, and no feature is
 gated behind one. Once the images are pulled the stack runs fully offline.
 
+Running it on a cloud host instead of your laptop? See [Kubernetes](Kubernetes) for the
+Helm chart and DigitalOcean notes — though a single Droplet running the compose stack
+below is the faster and better-tested way to evaluate IRIS-NG.
+
 ## Prerequisites
 
 - Docker 24+ and Docker Compose v2
