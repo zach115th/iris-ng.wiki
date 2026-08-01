@@ -4,7 +4,7 @@ IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/k
 
 > **Status: experimental.** The chart is inherited from upstream DFIR-IRIS and has
 > not been brought forward to the iris-ng stack. Read [Before you start](#before-you-start)
-> — there are three gaps you have to close yourself, and one of them fails silently.
+> — there are two gaps you have to close yourself, and one of them fails silently.
 > For evaluating IRIS-NG, [Docker Compose on a single host](#simpler-docker-compose-on-one-host)
 > is the supported path.
 
@@ -17,30 +17,34 @@ badge above is a referral link — it gives you free starting credit, and credit
 project. Nothing in IRIS-NG depends on DigitalOcean; the chart is plain Helm and runs
 on any conformant cluster.
 
-## Before you start
+## Images
 
-Three things stand between the chart as committed and a working deployment.
-
-### 1. There are no published images
-
-The image workflows publish to `ghcr.io/<owner>/iriswebapp_{app,db,nginx}` and fire
-only on a `v*.*.*` tag or a manual dispatch. **No images are currently published**, so
-there is nothing for a cluster to pull. You must build and push your own first:
+Public images are on GHCR as of `v2.5.0-beta.1+iris-ng.7`, multi-arch
+(`linux/amd64`, `linux/arm64`), and pullable anonymously — no registry secret needed:
 
 ```bash
-git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
-
-REG=registry.digitalocean.com/<your-registry>   # or ghcr.io/<you>
-docker build -f docker/webApp/Dockerfile -t $REG/iriswebapp_app:local .
-docker build -f docker/db/Dockerfile     -t $REG/iriswebapp_db:local .
-docker push $REG/iriswebapp_app:local
-docker push $REG/iriswebapp_db:local
+docker pull ghcr.io/zach115th/iriswebapp_app:v2.5.0-beta.1-iris-ng.7
+docker pull ghcr.io/zach115th/iriswebapp_db:v2.5.0-beta.1-iris-ng.7
+docker pull ghcr.io/zach115th/iriswebapp_nginx:v2.5.0-beta.1-iris-ng.7
 ```
 
-On DOKS, `doctl registry login` plus `doctl kubernetes cluster registry add <cluster>`
-wires the pull secret in for you.
+> **The image tag is not the version string.** `+` is not a valid character in a
+> Docker tag, so the release tag `v2.5.0-beta.1+iris-ng.7` is published as
+> **`v2.5.0-beta.1-iris-ng.7`** — a dash, not a plus. `latest` also tracks the most
+> recent release.
 
-### 2. `values.yaml` ships placeholders, not defaults
+The chart has no `nginx` deployment (the ingress controller terminates TLS instead),
+so a cluster install uses the `app` and `db` images. Building your own is still an
+option — `docker build -f docker/webApp/Dockerfile -t <your-registry>/iriswebapp_app:local .`
+— and on DOKS, `doctl registry login` plus
+`doctl kubernetes cluster registry add <cluster>` wires the pull secret in.
+
+## Before you start
+
+Two things stand between the chart as committed and a working deployment. Until this
+release there was a third — no published images — which is now closed.
+
+### 1. `values.yaml` ships placeholders, not defaults
 
 The committed values contain literal placeholder strings that Helm will happily
 render into unusable manifests:
@@ -60,7 +64,24 @@ cp deploy/kubernetes/charts/values.yaml my-values.yaml
 $EDITOR my-values.yaml
 ```
 
-### 3. The chart has no `ai_worker` — this one fails silently
+The image keys can now point at the published images rather than a registry of your
+own — note the dash form of the tag:
+
+```yaml
+postgres:
+  image: ghcr.io/zach115th/iriswebapp_db
+  tag: v2.5.0-beta.1-iris-ng.7
+irisapp:
+  image: ghcr.io/zach115th/iriswebapp_app
+  tag: v2.5.0-beta.1-iris-ng.7
+irisworker:
+  image: ghcr.io/zach115th/iriswebapp_app   # same image, different entrypoint
+  tag: v2.5.0-beta.1-iris-ng.7
+```
+
+`POSTGRES_SERVER` and `ingress.hosts[].host` still have to be filled in by hand.
+
+### 2. The chart has no `ai_worker` — this one fails silently
 
 The chart deploys **rabbitmq**, **postgres**, **iris_app**, **iris_worker** and an
 **ingress**. It predates the split-out AI worker, and its `appVersion` is still
@@ -142,8 +163,8 @@ Full walkthrough in [Getting Started](Getting-Started).
 
 ## Helping fix the chart
 
-Bringing the chart up to the current stack is a well-scoped contribution: add the
-`ai_worker` Deployment, replace the placeholders with real defaults, bump `appVersion`,
-and publish images by cutting a `v*.*.*` tag. See
+Bringing the chart up to the current stack is a well-scoped contribution, and smaller
+now that images exist: add the `ai_worker` Deployment, replace the placeholders with
+the published images as defaults, and bump `appVersion` off `2.4.5`. See
 [Development Guide](Development-Guide) and
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).
