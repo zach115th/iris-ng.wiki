@@ -1,10 +1,10 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `0.2.0`, appVersion `v2.5.0-beta.1+iris-ng.7`).
+(chart `0.3.1`, appVersion `IRIS-NG-v1.0.0`).
 
-> **Status.** Chart `0.2.0` brought it forward to the current stack: published images,
-> an AI worker deployment, and a normal cluster volume instead of a node-local one.
+> **Status.** The chart tracks the current stack: published images, an AI worker
+> deployment, and a normal cluster volume instead of a node-local one.
 > **Verified on a live single-node cluster (kind, Kubernetes 1.34)** — all five pods
 > reach `Running`, the schema is created, and the app serves HTTP 200. It has **not**
 > been tested on a managed multi-node cluster, where node rescheduling and a real CSI
@@ -27,13 +27,13 @@ Public images are on GHCR, multi-arch (`linux/amd64`, `linux/arm64`), pullable
 anonymously — no registry secret needed. The chart already defaults to them.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:v2.5.0-beta.1-iris-ng.7
-docker pull ghcr.io/zach115th/iriswebapp_db:v2.5.0-beta.1-iris-ng.7
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v1.0.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v1.0.0
 ```
 
-> **The image tag is not the version string.** `+` is not valid in a Docker tag, so
-> the release `v2.5.0-beta.1+iris-ng.7` publishes as **`v2.5.0-beta.1-iris-ng.7`** —
-> a dash, not a plus.
+> **The image tag matches the release name** under the current
+> `IRIS-NG-v<x.y.z>` scheme. Releases made under the older `+iris-ng.<build>` scheme
+> substitute `-` for `+` in their image tags, since `+` is not valid in a Docker tag.
 
 The `app` image runs three roles; the entrypoint target selects which. There is no
 `nginx` deployment — the ingress controller terminates TLS in its place.

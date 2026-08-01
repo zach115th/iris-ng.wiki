@@ -40,7 +40,7 @@ Everything in the [iris-ng repository](https://github.com/zach115th/iris-ng) and
 | **Telemetry** | None. IRIS-NG does not report usage anywhere |
 | **Hosting** | Self-hosted. Case data, evidence, and AI prompts stay on your infrastructure |
 
-The stack runs fully air-gapped once the images are pulled. If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network at all — and the AI layer is entirely optional, with every other feature working normally when no backend is configured.
+If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network — and the AI layer is entirely optional, with every other feature working normally when no backend is configured. The one component that reaches the public internet on its own is the Sponsor tab in Server Settings, which reads the project's `FUNDING.yml` from GitHub; it degrades to an empty panel when that is unreachable.
 
 ## Contributing and support
 
@@ -95,6 +95,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 ### Case relationships
 - Jira-style task linking (blocks / depends-on, cycle-warning advisory, tree view)
 - IOC ↔ Note provenance links
+- IOC history — IOC create and update record `modification_history`, surfaced as a History panel on the IOC modal (entries exist from IRIS-NG-v1.0.0 onward; nothing is backfilled)
 - Asset ↔ Evidence linking (M2M, inverse chips in both modals)
 - Knowledge map on the case Graph tab — note and evidence layers plus direct link-table edges, with per-layer toggles — see [Knowledge Map](Knowledge-Map)
 
@@ -118,4 +119,5 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 - Two-slot AI backend admin UI (primary + alt, hot-swap with no restart)
 - Per-feature AI backend overrides (pin individual surfaces to a specific slot)
 - Tabbed `/manage/settings` (General / Security / AI / Analyst / Storage / System)
+- Sponsor tab — funding links read from the project's GitHub `FUNDING.yml` at runtime; the one component that reaches the public internet, and it degrades to an empty panel when unreachable
 - Data retention policy (Storage tab) — configures a threshold in months; evidence drives in use beyond the threshold receive an overdue indicator on the Inventory tab

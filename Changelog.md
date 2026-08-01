@@ -4,20 +4,31 @@ The full changelog is maintained in the repository at [`CHANGELOG.md`](../blob/m
 
 ## Version scheme
 
-Versions follow [SemVer 2.0](https://semver.org/) with `+iris-ng.<build>` build
-metadata appended to the upstream version this fork was cut from:
+Releases are named `IRIS-NG-v<major>.<minor>.<patch>`, starting at
+`IRIS-NG-v1.0.0`:
 
 ```
-v2.5.0-beta.1+iris-ng.7
-│             │
-│             └─ iris-ng build number
-└─ upstream DFIR-IRIS version (API compatibility baseline)
+IRIS-NG-v1.0.0
+│         │
+│         └─ iris-ng release version
+└─ product name
 ```
 
-> **Naming note.** Builds through `.4` were tagged `+iris-next.<build>` (the fork's
-> original working name). From `.6` onward the tag matches the version string reported by
-> the application and shown in `/manage/settings` → System, which is `+iris-ng.<build>`.
-> There is no `.5` tag — the number was skipped during the rename.
+Two things worth knowing about the change:
+
+- The string is **not SemVer-parseable**, and `1.0.0` sorts below every release made
+  under the old scheme. Tooling that compares versions will read the change as a
+  downgrade.
+- The upstream version this fork targets is no longer carried in the version string.
+  It has not changed — the API compatibility range is reported on
+  **Settings → System** as *Min./Max. API version supported*.
+
+> **Earlier scheme.** Releases before `IRIS-NG-v1.0.0` used SemVer with build
+> metadata: `v2.5.0-beta.1+iris-ng.<build>`, where the leading part was the upstream
+> DFIR-IRIS version. Builds through `.4` were tagged `+iris-next.<build>` (the fork's
+> original working name); there is no `.5` tag, the number was skipped during that
+> rename. Those releases remain published, and their image tags substitute `-` for
+> `+`, which is not a valid Docker tag character.
 
 ## Releases
 
@@ -27,6 +38,7 @@ Published releases are listed on the
 
 | Version | Date | Highlights |
 |---|---|---|
+| `IRIS-NG-v1.0.0` | 2026-08-01 | **Version scheme changed** to `IRIS-NG-v<major>.<minor>.<patch>`. Adds a **Sponsor tab** on Server Settings, reading the project's `FUNDING.yml` from GitHub at runtime — the only component that reaches the public internet on its own, and built to fail soft (loaded on first tab open, 5s timeout, cached 6h, honours configured proxies, empty panel when unreachable). Adds an **IOC History panel**: IOC create and update now write `modification_history`, which no earlier release did, and the modal surfaces it the way timeline events already did. Fixes: the four tag-driven workflows fired on `v*.*.*` and would have silently built nothing under the new scheme; the publish sanitizer's `Bearer` floor let real 40–79 character keys through; chart publishing had never produced a chart; and the Helm chart was brought forward to the current stack (see [Kubernetes](Kubernetes)). Container images and the packaged chart are attached to the release. |
 | `v2.5.0-beta.1+iris-ng.7` | 2026-08-01 | **First release with published container images.** `ghcr.io/zach115th/iriswebapp_{app,db,nginx}` are now on GHCR, multi-arch (amd64 + arm64). Every previously tagged release failed to publish because the image workflows hardcoded `ghcr.io/dfir-iris/` — upstream's org — and `GITHUB_TOKEN` can only write packages for its own owner. **The Docker tag replaces `+` with `-`** (`+` is not valid in a Docker tag), so pull `iriswebapp_app:v2.5.0-beta.1-iris-ng.7`. A new release workflow creates the GitHub Release on tag push, so the release entry and the images always describe the same commit. Also adds the [Kubernetes](Kubernetes) page documenting the Helm chart's current gaps. This release contains everything listed below back to `+iris-next.4` — builds `.5` and `.6` were version-string bumps that were never released. |
 | *(in iris-ng.7)* | 2026-07-31 | Notifications: **case-updates bell** in the header, scoped to the case in context — switching case switches the feed, and acknowledging one case leaves every other case untouched. Reads the existing `user_activity` log, so it works retroactively over history predating the feature. `case_notification_ack` (Alembic `f4a92c7e1b58`) holds a durable per-`(user, case)` read watermark that survives logout; acknowledging carries the newest timestamp actually shown, so activity arriving mid-read stays unread, and the watermark only moves forward. Own interactive edits are filtered out while `is_from_api` rows still notify, so API and n8n changes surface. A never-acknowledged case falls back to a 14-day lookback rather than full history. See [Case Notifications](Case-Notifications) |
 | *(prior untagged)* | 2026-07-31 | MISP: new **`IrisMISPCluster`** module — a **Push to MISP** button on each correlation cluster publishes it as a single campaign event. Narrative → **Event Report**, linked notes → **analyst Notes** on the indicator they document, `ioc_description` → attribute **comment** (every distinct per-case description), IOC tags → attribute tags, campaign name → `misp-galaxy:campaign`. **Entity names redacted automatically** from all free text, with terms derived on every push from client records and case names; IOC values never redacted. `misp_cluster_link` (Alembic `e7c1a94d2f38`) makes a repeat push return 409 rather than duplicate the event. See [MISP Cluster Publishing](MISP-Cluster-Publishing) |
