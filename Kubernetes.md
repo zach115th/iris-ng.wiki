@@ -3,13 +3,14 @@
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
 (chart `0.2.0`, appVersion `v2.5.0-beta.1+iris-ng.7`).
 
-> **Status.** The chart was brought forward to the current stack in chart `0.2.0`:
-> it now points at published images, deploys the AI worker, and asks the cluster for
-> a normal volume instead of a node-local one. It passes `helm lint` and renders
-> cleanly, but **it has not been deploy-tested on a live cluster** — treat a first
-> install as something to watch rather than something to trust with real case data.
+> **Status.** Chart `0.2.0` brought it forward to the current stack: published images,
+> an AI worker deployment, and a normal cluster volume instead of a node-local one.
+> **Verified on a live single-node cluster (kind, Kubernetes 1.34)** — all five pods
+> reach `Running`, the schema is created, and the app serves HTTP 200. It has **not**
+> been tested on a managed multi-node cluster, where node rescheduling and a real CSI
+> driver are the parts that differ. See [Test results](#test-results).
 > [Docker Compose on a single host](#simpler-docker-compose-on-one-host) remains the
-> configuration this project actually tests.
+> configuration this project tests continuously.
 
 ## Try it on DigitalOcean
 
@@ -126,8 +127,8 @@ or Ollama, it must be reachable from the pods.
 
 The app and worker mount four Secrets built from files under `charts/certificates/`
 via `.Files.Glob`. That directory is **not shipped with the chart**, so this is off by
-default (`certificates.enabled: false`) — otherwise the pods reference Secret keys
-that do not exist and never leave `ContainerCreating`.
+default (`certificates.enabled: false`) — otherwise the Secrets render empty and
+mount an empty directory where the CA file should be.
 
 Enable it only after placing `rootCA/irisRootCACert.pem`, `rootCA/*`,
 `web_certificates/*` and `ldap/*` under `charts/certificates/`. This is for the
@@ -167,10 +168,32 @@ docker compose -f docker-compose.dev.yml up -d --build
 
 Full walkthrough in [Getting Started](Getting-Started).
 
+## Test results
+
+Verified on **kind, Kubernetes 1.34, single node**, installing with the shipped
+defaults and no overrides:
+
+| Check | Result |
+|---|---|
+| `helm install` with defaults | succeeds, no overrides needed |
+| Pods | 5/5 `Running` — app, worker, ai-worker, postgres, rabbitmq |
+| PVC | `Bound`, 20Gi, RWO, cluster default StorageClass |
+| Schema | 95 tables, Alembic at head, migrations ran |
+| App | `HTTP 200` on `/login`, locally and cross-pod via Service DNS |
+| AI worker | bound to `ai_queue`, `concurrency: 1`, reports ready |
+| Postgres auth | `pg_hba` shows `scram-sha-256` **and** the app connects |
+| `irisaiworker.enabled=false` | AI worker cleanly removed, rest unaffected |
+
+That last Postgres row is the meaningful one: password auth is enforced *and* the
+application authenticates, which could not happen while the env var was misspelled.
+
+**Not covered:** any managed multi-node cluster. Node rescheduling, a real CSI
+driver, ingress-nginx with a cloud load balancer and cert-manager are exactly the
+parts a single-node test cannot exercise.
+
 ## Known gaps
 
-- **Not deploy-tested.** `helm lint` and `helm template` pass; no live cluster install
-  has been verified by the maintainers.
+- **Only single-node tested** — see [Test results](#test-results).
 - **Secrets are plaintext values**, not Kubernetes Secrets.
 - **No HorizontalPodAutoscaler, PodDisruptionBudget, NetworkPolicy or resource
   defaults** — `resources: {}` means pods are BestEffort until you set them.
