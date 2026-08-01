@@ -14,8 +14,8 @@ IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/k
 
 DigitalOcean Kubernetes (DOKS) is a straightforward place to run the chart, and the
 badge above is a referral link — it gives you free starting credit, and credits this
-project if you later become a paying customer. Nothing in IRIS-NG depends on
-DigitalOcean; the chart is plain Helm and runs on any conformant cluster.
+project. Nothing in IRIS-NG depends on DigitalOcean; the chart is plain Helm and runs
+on any conformant cluster.
 
 ## Before you start
 
