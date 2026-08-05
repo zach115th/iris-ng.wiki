@@ -25,6 +25,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Encrypted `.iris-case` export / import | [Case Export / Import](Case-Export-Import) |
 | `/api/v2/` endpoint catalogue | [API Reference](API-Reference) |
 | Dev loop, rebuild rules, load-bearing gotchas | [Development Guide](Development-Guide) |
+| Why some dependencies are pinned, and how to verify a bump | [Dependency Policy](Dependency-Policy) |
 | Scripts in `scripts/` | [Scripts Reference](Scripts-Reference) |
 | Feature changelog | [Changelog](Changelog) |
 

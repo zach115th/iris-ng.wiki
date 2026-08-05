@@ -340,11 +340,81 @@ Three layers all need matching headroom when adding any synchronous AI path:
 
 | Layer | Setting | Current value |
 |---|---|---|
-| `OpenAIClient.timeout` | urllib socket timeout | 600 s |
+| `OpenAIClient.timeout` | urllib socket timeout | per surface — see below |
 | nginx `proxy_read_timeout` | AI endpoint location block | 10 min |
 | Gunicorn `--timeout` | worker ceiling | 600 s (baked into entrypoint, needs rebuild) |
 
-Fast suggesters (ATT&CK, IOC, evidence type, case template) use 60-90 s.
+Per-surface client timeouts:
+
+| Surface | Timeout |
+|---|---|
+| Executive case summary, case chat | 600 s |
+| Tag / ATT&CK / evidence-type / case-template suggesters, IOC extractor | 180 s |
+| Cluster narrative | 120 s |
+
+**These are ceilings, not waits.** A backend that answers in two seconds is unaffected by
+a 180 s limit.
+
+> **Raised from 60–90 s in `IRIS-NG-v1.1.0`.** The original values assumed a local model
+> answering in seconds. A backend that reaches a hosted API — particularly one that spawns
+> a subprocess per request — takes an order of magnitude longer: a measured 28–34 s for a
+> single tag suggestion, against a 60 s ceiling. That is under the limit only until any
+> variance or concurrency pushes it over, and the failure looks like a generic error
+> rather than a timeout. If you run a slower backend than these values allow, raise the
+> `timeout=` argument in the orchestrator's `build_default_client(...)` call; the nginx
+> and gunicorn layers already permit far more.
+
+## Troubleshooting
+
+### Model identifiers are exact strings
+
+A backend rejects a name it does not recognise, and the failure surfaces as a generic AI
+error rather than "unknown model". Two things to check:
+
+- **Separators.** Model identifiers use hyphens throughout. `claude-haiku-4.5` with a dot
+  is not the same string as `claude-haiku-4-5` and will not resolve.
+- **What the backend actually offers.** Any OpenAI-compatible backend exposes
+  `GET /v1/models`. Ask it rather than guessing:
+
+  ```bash
+  curl -s http://<backend-host>:<port>/v1/models | python -m json.tool
+  ```
+
+  Use an identifier from that list verbatim in the AI tab.
+
+### A model declines the request
+
+Some hosted models apply safety classification and will refuse security content — IOCs,
+compromise details, attacker infrastructure — returning prose rather than the JSON the
+orchestrator expects. This is a decision by the model provider, not a fault in IRIS-NG.
+
+Options: switch the slot to a backend that does not classify this content (a local model
+is the usual answer), pin only the affected surface with a **per-feature override**, or
+take up whatever verification programme the provider offers for security work.
+
+### Reading AI errors
+
+From `IRIS-NG-v1.1.0`, the message shown includes **what the backend actually said**:
+
+```
+AI backend did not return JSON. Backend said: <the backend's own message>
+```
+
+Earlier releases showed only the JSON parse failure — typically
+`Expecting value: line 1 column 1 (char 0)` — which was identical whether the model had
+declined the request, the model name was wrong, or the response was empty. If you are on
+an older release, the backend's message is in the application log:
+
+```bash
+docker logs --tail 100 iriswebapp_app | grep -i "returned non-JSON"
+```
+
+### Nothing happens, then a generic failure
+
+Usually a timeout. Compare the elapsed time against the table above: a failure at almost
+exactly 60, 120, 180 or 600 seconds is the client timeout for that surface, not the model
+failing. The application log records the request start, so the gap to the error tells you
+which layer gave up.
 
 ## Adding a new AI orchestrator
 

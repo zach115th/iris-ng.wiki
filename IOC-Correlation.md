@@ -10,10 +10,13 @@ using `(ioc_value, ioc_type_id)` equality.
 
 ## How it works
 
-1. Query `Ioc` for values appearing in ≥ N cases (`HAVING COUNT(DISTINCT case_id) >= min_shared`)
-2. Build clusters via union-find; `cluster_id = MD5[:8]` of sorted case IDs
-3. Compute per-cluster decay score and IOC confidence score
-4. Render cluster cards + D3 force-directed graph
+1. Query `Ioc` for values present in **two or more** cases — that is what "shared" means,
+   and it is fixed, not the threshold below
+2. For every **pair** of cases, count how many distinct IOC values they have in common.
+   A pair is linked when that count reaches the *Min shared IOCs per case pair* threshold
+3. Build clusters from the surviving links via union-find; `cluster_id = MD5[:8]` of sorted case IDs
+4. Compute per-cluster decay and confidence scores
+5. Render cluster cards, the Shared IOCs table and the D3 force-directed graph
 
 **TLP filter:** only TLP:GREEN (id=3) and TLP:CLEAR (id=4) IOCs participate in correlation
 surfaces. TLP:RED / AMBER / AMBER+STRICT IOCs are excluded to prevent cross-case information
@@ -23,7 +26,22 @@ leakage on the shared dashboard.
 
 - **Quick-range buttons** — 30d / 60d / 90d / 180d / all time
 - **Custom date range** — From / To inclusive pickers
-- **Min shared IOCs** — default 2; raise to focus on stronger overlaps
+- **Min shared IOCs per case pair** — default 2; raise to focus on stronger overlaps
+
+> **What the threshold counts.** It is the number of distinct indicators **two cases must
+> have in common** before they are linked. It is *not* a minimum number of cases an
+> indicator must appear in. Every IOC in the Shared IOCs table is in at least two cases by
+> definition, so a value present in exactly two cases is normal — it is the smallest thing
+> a shared indicator can be.
+>
+> A consequence worth internalising: an indicator's fate is decided by its neighbours, not
+> by itself. Two indicators can each appear in exactly two cases, and raising the threshold
+> drops one but keeps the other — because the pair of cases holding the first has little
+> else in common, while the pair holding the second shares several more.
+>
+> The threshold governs **clustering**. The Shared IOCs table follows it, listing the
+> indicators behind the surviving clusters, so the table and the cluster cards can never
+> disagree.
 
 ## Cluster cards
 
@@ -41,31 +59,68 @@ Each cluster card shows:
 
 ### Decay score
 
-Exponential half-life per IOC type:
+How fresh a cluster's indicators are, on a 0–100% scale. Exponential decay with a
+half-life set by IOC type:
 
 | Type | Half-life |
 |---|---|
-| `ip-dst` | 14 days |
-| `domain` | 45 days |
-| `hash` variants | 180 days |
-| default | 60 days |
+| `ip-dst`, `ip-src` | 14 days |
+| `url`, `uri` | 30 days |
+| `domain`, `hostname` | 45 days |
+| `email-*` | 90 days |
+| `filename`, `regkey`, `mutex` | 120 days |
+| hash variants (`md5`, `sha1`, `sha256`…) | 180 days |
+| anything else | 60 days |
 
-Multiplied by tag weights (admiralty-scale reliability/credibility, CIRCL incident
-classification, MISP galaxy threat-actor/ransomware/malpedia/tool, TLP, noise flags).
-Age is anchored to `Cases.open_date`.
+**Tags scale the half-life, not the score.** An indicator attributed to a tracked threat
+actor stays useful roughly 1.4× longer; one flagged as CDN or public-resolver noise decays
+around twice as fast. Because the adjustment moves the half-life, the score cannot leave
+0–100% however many tags apply.
 
-Labels: **Active** (high score) / **Aging** / **Stale**. All-closed clusters are capped at Aging.
+Weights come from MISP galaxy attribution (`threat-actor`, `ransomware`, `malpedia`,
+`tool`), CIRCL incident classification, CSSA sharing class, and the extractor's noise flags.
+Free-text tags are matched on word boundaries as a lower-weighted fallback.
+
+**TLP does not affect decay.** It expresses a sharing restriction, not fidelity or
+longevity — and correlation already excludes TLP:RED and AMBER entirely.
+
+**Age is measured from the most recent case containing the indicator**, not the oldest.
+Re-observation is evidence that something is still live, so a campaign running across
+several months does not score staler the longer it persists.
+
+Labels: **Active** (≥ 60%) / **Aging** (≥ 25%) / **Stale**. A cluster whose cases are all
+closed is capped at Aging — closed cases are not active work.
 
 ### IOC confidence
 
-`1 - 1/(1 + log2(count/min_shared + 1))`
+How much the overlap justifies treating the cases as related. **Not a function of the
+shared-IOC count alone** — counting indicators treats a public DNS resolver and a unique
+C2 hash as equal evidence, which they are not.
 
-| Shared IOC count | Approximate confidence |
-|---|---|
-| = min_shared (2) | ~40% |
-| 5 | ~64% |
-| 10 | ~80% |
-| 36 | ~95% |
+Each shared indicator contributes according to two things:
+
+- **Rarity.** An indicator present in most of your cases carries almost no weight; one
+  present in only the cluster's cases carries a lot. This is inverse document frequency
+  over the cases in scope, so `8.8.8.8` contributes close to nothing while a bespoke
+  lookalike domain dominates.
+- **Credibility.** Admiralty-scale reliability and information-credibility tags raise or
+  lower an indicator's weight, and the extractor's noise flags (CDN, public resolver,
+  parked, sinkhole) reduce it sharply.
+
+The weighted total is then discounted by **graph cohesion** — how close the cluster is to
+fully connected. Clustering is single-linkage, so A–B plus B–C forms one cluster even when
+A and C share nothing; a chain is a weaker claim than a triangle of the same size.
+
+Each cluster also reports `cohesion`, `min_edge_weight` (the weakest link holding it
+together) and `distinctive_evidence` (the rarity-and-credibility-weighted total, in units
+of "effective distinctive indicators"). These appear in the confidence pill's tooltip.
+
+> **Confidence does not respond to the Min shared IOCs control.** That is a view filter,
+> and a measure of evidence should not move when you change how you are looking at it.
+>
+> **Expect lower figures than releases before `IRIS-NG-v1.1.0`**, and markedly lower ones
+> on instances with few cases — with a handful of cases, nothing is statistically
+> distinctive yet. The earlier score counted indicators; this one weighs them.
 
 ## D3 force-directed graph
 
