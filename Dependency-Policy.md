@@ -99,7 +99,7 @@ alembic, and exercise a CSRF-protected POST after touching Flask-WTF.
 The release string `IRIS-NG-v<major>.<minor>.<patch>` is **not valid PEP 440**, so
 `packaging.version.parse()` rejects it. Code comparing IRIS-NG versions must strip the
 product prefix first — `parse_iris_version()` in `updater.py` does this. Before
-`IRIS-NG-v1.1.0` the comparison relied on `LegacyVersion`, which `packaging` removed in
+`IRIS-NG-v1.1.1` the comparison relied on `LegacyVersion`, which `packaging` removed in
 version 22.
 
 See also: [Development Guide](Development-Guide) · [Changelog](Changelog)

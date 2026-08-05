@@ -118,7 +118,7 @@ of "effective distinctive indicators"). These appear in the confidence pill's to
 > **Confidence does not respond to the Min shared IOCs control.** That is a view filter,
 > and a measure of evidence should not move when you change how you are looking at it.
 >
-> **Expect lower figures than releases before `IRIS-NG-v1.1.0`**, and markedly lower ones
+> **Expect lower figures than releases before `IRIS-NG-v1.1.1`**, and markedly lower ones
 > on instances with few cases — with a handful of cases, nothing is statistically
 > distinctive yet. The earlier score counted indicators; this one weighs them.
 

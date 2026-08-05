@@ -355,7 +355,7 @@ Per-surface client timeouts:
 **These are ceilings, not waits.** A backend that answers in two seconds is unaffected by
 a 180 s limit.
 
-> **Raised from 60–90 s in `IRIS-NG-v1.1.0`.** The original values assumed a local model
+> **Raised from 60–90 s in `IRIS-NG-v1.1.1`.** The original values assumed a local model
 > answering in seconds. A backend that reaches a hosted API — particularly one that spawns
 > a subprocess per request — takes an order of magnitude longer: a measured 28–34 s for a
 > single tag suggestion, against a 60 s ceiling. That is under the limit only until any
@@ -394,7 +394,7 @@ take up whatever verification programme the provider offers for security work.
 
 ### Reading AI errors
 
-From `IRIS-NG-v1.1.0`, the message shown includes **what the backend actually said**:
+From `IRIS-NG-v1.1.1`, the message shown includes **what the backend actually said**:
 
 ```
 AI backend did not return JSON. Backend said: <the backend's own message>
