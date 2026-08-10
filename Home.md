@@ -9,6 +9,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Topic | Page |
 |---|---|
 | Install and run (Docker Compose) | [Getting Started](Getting-Started) |
+| Using your own TLS certificate (Let's Encrypt, internal CA) | [TLS Certificates](TLS-Certificates) |
 | Helm chart, DOKS, cloud hosting | [Kubernetes](Kubernetes) |
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |

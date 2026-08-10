@@ -31,9 +31,9 @@ docker compose -f docker-compose.dev.yml up -d --build
 ```
 
 > **The cert step is not optional.** nginx, app, and worker all bind-mount
-> `./certificates/` read-only. If those files don't exist, nginx exits with
-> `cannot load certificate key ...` and crash-loops, and the app/worker
-> file mounts fail.
+> `./certificates/` read-only. If those files don't exist, nginx refuses to start
+> and crash-loops (it prints the resolved path and which variable produced it —
+> check `docker logs iriswebapp_nginx`), and the app/worker file mounts fail.
 
 **One-shot alternative.** `bash scripts/iris_helper.sh --init` does everything above in a
 single command: generates the certs if missing, writes a `.env` from `.env.model` with
@@ -42,6 +42,10 @@ prints the generated admin password at the end.
 
 The stack comes up on `https://localhost` (nginx with a self-signed cert).
 Default admin credentials are whatever you set in `.env`.
+
+To use your own certificate instead — Let's Encrypt, an internal CA, or a commercial
+cert — point `CERT_DIR` in `.env` at the directory holding it. No image rebuild is
+needed. See [TLS Certificates](TLS-Certificates).
 
 ### Services
 
