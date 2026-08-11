@@ -214,6 +214,11 @@ in `task_hook_wrapper` before any module's `hooks_handler` runs.
 3. Go to `/manage/modules` → enable **IrisMISPSync** if you have a MISP instance
 4. Go to `/manage/settings` → AI tab → enter your LM Studio (or cloud) backend URL
 
+> **Going beyond a local lab?** Work through the checklist in [Security](Security) before
+> the instance is reachable by anyone else. The short version: change every credential in
+> `.env`, use a real certificate, rotate the admin password that was printed to the
+> container log, and put a VPN or an allowlist in front of port 443.
+
 ## Ports
 
 | Port | Service |

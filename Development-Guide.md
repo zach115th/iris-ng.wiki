@@ -484,6 +484,9 @@ workflow level.
 
 ## Security patterns
 
+See [Security](Security) for the deployment-facing view — what is hardened by default,
+what to change before exposing an instance, and the review history.
+
 | Rule | File |
 |---|---|
 | Path injection: use allowlist dict, not f-string | `is_safe_url` |
@@ -491,6 +494,51 @@ workflow level.
 | Never log `secret[:N]` — log length instead | `seed_2025_test_case.py` |
 | Strip config sub-keys from printed output | `iris_misp_sync_dev.py` |
 | Open-redirect: allowlist paths starting with `/`, no scheme, no netloc, no `//` | `is_safe_url` |
+| Render analyst Markdown through `render_markdown_safe`, never bare `mistletoe` | `safe_markdown.py` |
+| Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
+| Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
+
+### `add_header` without `always` is invisible on error responses
+
+nginx applies `add_header` only to `200/201/204/301/302/303/304/307/308` **unless** the
+directive ends with `always`. A security header without it is simply absent from every
+error page — the Flask 404 in particular, which is how an external scan found `/robots.txt`
+frameable while every other URL looked clean.
+
+```nginx
+add_header X-Frame-Options DENY always;
+```
+
+**There are two nginx conf files and both are live** — `nginx.conf` and `nginx-newui.conf`.
+Editing one is half a fix.
+
+### Never hand-roll `is_submitted()` + `validate()`
+
+```python
+if not form.is_submitted() and not form.validate():   # WRONG — validate() never runs
+if not form.validate_on_submit():                     # right
+```
+
+`validate_on_submit()` **is** `is_submitted() and validate()`. On a POST `is_submitted()`
+is `True`, so the hand-rolled `and` above short-circuits and validation — including the
+CSRF check — never executes. This shipped on the login form: a POST with a valid token and
+one with no token produced byte-identical responses.
+
+The reason it survived so long is that it **fails open**. A permissive guard behaves
+exactly like a working one until someone tests the negative case, so test that a request
+*missing* the token is rejected, not just that a valid one is accepted.
+
+### Only put variables nginx templates in the envsubst allowlist
+
+`docker/nginx/entrypoint.sh` lists the variables `envsubst` may substitute. Both directions
+of getting that list wrong have bitten:
+
+- **Missing** a variable nginx needs → the literal `${VAR}` is emitted into the output. For
+  `ANALYTICS_ORIGIN` inside the CSP header, browsers may reject the whole policy, silently
+  disabling it while nginx starts cleanly.
+- **Adding** one nginx never reads → `CERT_DIR` is consumed by Docker Compose to resolve a
+  bind mount. nginx always opens the fixed container path `/www/certs/`, so `CERT_DIR`
+  belongs nowhere near the nginx environment. See [TLS Certificates](TLS-Certificates).
 
 ---
 
@@ -526,5 +574,4 @@ history to `main` (no common ancestor) and should not be used as a PR base.
 
 ### Security issues
 
-Do not open a public issue. Follow
-[SECURITY.md](https://github.com/zach115th/iris-ng/blob/main/SECURITY.md).
+Do not open a public issue — see [Security → Reporting a vulnerability](Security#reporting-a-vulnerability).
