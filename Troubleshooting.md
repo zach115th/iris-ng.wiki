@@ -1,0 +1,185 @@
+# Troubleshooting
+
+Symptom first. Each entry states what the message actually means, because several of the
+most common ones name the wrong thing.
+
+Two scoped guides live elsewhere:
+[post-migration login failure](Getting-Started#troubleshooting--post-migration-login-failure)
+and [nginx cannot read the certificate key](Getting-Started#troubleshooting--nginx-cannot-load-certificate-key--permission-denied).
+
+## The first move, for almost everything
+
+```bash
+docker logs --tail 40 iriswebapp_app
+```
+
+A surprising share of "the UI is broken" reports are a Python traceback that the browser
+could only render as a generic failure. Read the server log before touching client code —
+the browser-side message is usually a symptom of an HTML error page arriving where JSON was
+expected, and it names nothing useful.
+
+---
+
+## Upgrading
+
+### After an upgrade, background tasks fail but the app looks fine
+
+Typical shape: a module hook or a case-create task fails with a SQLAlchemy
+`NotImplementedError` somewhere inside `_indexes_for_keys`, *before* any module code runs.
+Pages load, the API answers, only background work breaks.
+
+**Cause:** `worker` and `ai_worker` are still running the previous image while `app` was
+recreated. Each worker caches its Python imports independently, so a stale worker holds an
+ORM mapper state that no longer matches the new `app`.
+
+**Fix — `--build` alone is not enough:**
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build --force-recreate
+```
+
+Confirm by comparing container IDs before and after, not by reading logs. A container that
+was not recreated will happily log nothing unusual.
+
+**Three-way discriminator** when a hook task fails:
+
+| Message | Cause |
+|---|---|
+| `NotImplementedError` in `_indexes_for_keys`, before the module runs | app/worker code skew — recreate |
+| `PGRES_TUPLES_OK and no message from the libpq` on a commit, under load | Celery fork-safety — fixed since `IRIS-NG-v1.0.0` |
+| The app's own list pages also return 500 | Schema skew, not a worker problem |
+
+### `ImagePullBackOff` after installing the Helm chart from a clone
+
+The chart derives its image tags from `appVersion`. If you cloned `main` at a moment when
+its declared version had not been tagged, Kubernetes is asking for images that were never
+built — the version exists in the files and nowhere else.
+
+**Fix:** install from a release asset rather than a working tree.
+
+```bash
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/<TAG>/iris-web-<ver>.tgz
+```
+
+Every published release attaches a chart whose image tags match its own images. See
+[Kubernetes](Kubernetes).
+
+---
+
+## Browser-side messages that mean something else
+
+### `Unexpected token '<', "<!doctype"... is not valid JSON`
+
+**This is never a JavaScript parsing bug.** The server returned an HTML error page and the
+client tried to parse it as JSON. Something threw on the server.
+
+```bash
+docker logs --tail 30 iriswebapp_app
+```
+
+### `DataTables warning: table id=... - Ajax error`
+
+Same class of problem — the endpoint behind the table returned 500. The warning names the
+table, which is never where the fault is. Check the log.
+
+On `/manage/modules` specifically, this has one recurring cause: a module configuration
+entry missing required keys, which raises `KeyError` while listing modules. Hand-editing
+`iris_module.module_config` in the database is the usual way to produce one — an entry needs
+every field (`param_name`, `param_human_name`, `type`, `default`, `mandatory`, `section`),
+not just a name and a value.
+
+### A list page is blank and permanently shows "Updates available"
+
+A JavaScript exception during rendering aborted before the code that clears the banner ran,
+so the banner is stuck as a side effect rather than a real state mismatch. Open the browser
+console: the first error is the actual fault. Typically a renderer assuming a nested object
+exists on a row where it is `NULL`.
+
+### `400 Invalid CSRF token` on a POST that looks correct
+
+The validator reads the token as a **form or JSON body field** and never looks at the
+`X-CSRFToken` header. Sending only the header fails. Details and the correct pattern for
+both JSON and multipart bodies:
+[Development Guide → CSRF](Development-Guide#csrf-on-multipart-requests).
+
+---
+
+## MISP
+
+### Every push fails with `SSLCertVerificationError: self-signed certificate`
+
+Reaching this error is good news: it means the request got as far as the MISP API call, so
+configuration and connectivity are correct and TLS trust is the only blocker.
+
+**Options, least to most secure:**
+
+1. Uncheck **Verify TLS** in the module configuration under `/manage/modules`. Read
+   per-call, so no restart is needed. Skips MITM protection — reasonable on an internal
+   lab MISP, not on anything crossing a network you do not control.
+2. Add the MISP CA to the `app` and `worker` container trust stores.
+
+### A tag never appears on a synced attribute
+
+MISP's `GET /tags/search/<term>` returns an empty list for any tag name containing a colon
+— which is every taxonomy tag, `tlp:green` included. Use `POST /tags/index` with
+`searchall`. The bundled client already does; this matters if you are writing your own.
+
+### The MISP event has fewer indicators than the cluster card showed
+
+Expected, and reported rather than silent. The correlation dashboard displays indicators at
+every TLP, while the push publishes TLP:GREEN and TLP:CLEAR only. Check
+`tlp_withheld_count` on the push response. Full rule:
+[IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
+
+---
+
+## AI surfaces
+
+### "No AI backend configured"
+
+Expected when none is set. Every other feature works normally — the AI layer is optional.
+Configure under **Settings → AI**.
+
+### A summary or chat request never completes
+
+AI summary and chat are queued rather than run inline: the POST returns `202` with a
+`task_id` and the client polls. If jobs stay queued forever, the `ai_worker` container is
+not running or is not consuming `ai_queue`.
+
+```bash
+docker ps --filter name=iriswebapp_ai_worker
+docker logs --tail 40 iriswebapp_ai_worker
+```
+
+### The panel header shows an old prompt version after an upgrade
+
+Not a failure. The version is stamped when the output was generated, and the panel renders
+the newest cached artifact. It changes on the next regeneration, not on upgrade. Use
+**Re-run** if you want it now.
+
+---
+
+## Database
+
+### After migrating from vanilla DFIR-IRIS, no account can log in
+
+Covered in detail at
+[Getting Started](Getting-Started#troubleshooting--post-migration-login-failure). Short
+version: the secrets in `.env` did not match the ones the password hashes were made with.
+Applies when importing with a bundle produced by an older copy of the migration script.
+
+### The database is empty after a restart
+
+Check whether the Postgres volume is still attached, and — on Kubernetes — whether the
+chart is using a node-local `hostPath` volume. A `hostPath` volume does not follow a pod to
+another node, so a rescheduled database comes up **silently empty** rather than failing.
+The shipped chart defaults to a normal PersistentVolumeClaim; `hostPath` is opt-in.
+
+---
+
+## Still stuck
+
+[Open an issue](https://github.com/zach115th/iris-ng/issues) with the output of
+`docker logs --tail 60 iriswebapp_app`, your release version from **Settings → System**, and
+whether the instance was upgraded or installed fresh. For anything security-relevant, follow
+[Security](Security) rather than filing publicly.

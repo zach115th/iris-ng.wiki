@@ -94,6 +94,42 @@ For specific areas: generate a `.docx` report after touching the reporter stack,
 `/graphql` after touching graphene, confirm `alembic_version` advanced after touching
 alembic, and exercise a CSRF-protected POST after touching Flask-WTF.
 
+**A pin that is already an open floor validates nothing.** `setuptools>=83` → `>=84` was
+declarative only: an open floor means the newer version was already being installed, so the
+build cannot tell you anything. The question to ask about that kind of change is not
+"does it still build" but "what was I actually running before".
+
+### UI dependencies
+
+The usual control for an npm bump is that **every built file is byte-identical** — most of
+these packages are development tooling and never reach the browser. When that holds, the
+bump cannot have changed runtime behaviour, whatever the version numbers say.
+
+**It does not hold for packages copied verbatim into the bundle.** A handful are not
+compiled through the build but copied straight out of `node_modules` by
+`vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked` is the
+current example. For those the control inverts: **exactly one built file may differ**, and
+you check the rendered output rather than the hash.
+
+The distinction is not obvious from the advisory, and it cuts both ways:
+
+- `socket.io-parser` is a transitive dependency of `socket.io`, whose browser file ships
+  **prebuilt inside the tarball** with the parser already compiled in. Bumping the parser
+  clears the advisory in the lockfile and changes nothing in the browser.
+- `marked` **is** the source of the copied file. Bumping it changes what users load.
+
+So: work out whether the package is a *source* of a shipped file before deciding which
+control applies.
+
+**`npm install` does not sync `node_modules` after `npm audit fix --package-lock-only`.** It
+prints "up to date" while leaving the vulnerable copy on disk, so `npm audit` — which reads
+the lockfile — reports clean while a local build still uses the old version. Run `npm ci`
+before testing.
+
+**`npm run lint` already fails on an unmodified tree** (94 errors) and there is no eslint job
+in CI, so eslint-only bumps are inert by construction. Use the error count as the control:
+unchanged means the bump changed nothing.
+
 ## Version comparison
 
 The release string `IRIS-NG-v<major>.<minor>.<patch>` is **not valid PEP 440**, so

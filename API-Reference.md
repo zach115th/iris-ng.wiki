@@ -135,7 +135,22 @@ All import endpoints accept optional `begin_date` and `end_date` (`YYYY-MM-DD`).
 | `POST` | `/api/v2/correlation/cluster-narrative` | AI cluster narrative (body: `cluster`, `case_meta`, `force`, `discard_edit`). Returns **409** if manually edited |
 | `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
 | `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original |
+| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download a STIX 2.1 bundle for the cluster (query: same `min_shared` / `start_date` / `end_date` as `/report`). Response is a file, not JSON |
 | `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish a cluster to MISP as a campaign event (body: `min_shared`, `start_date`, `end_date`, `force`). Returns **409** if already published |
+
+**Both outbound paths publish TLP:GREEN and TLP:CLEAR indicators only**, on a
+most-restrictive-wins rule across the indicator's appearances, and an indicator with no TLP
+set is treated as not cleared. Omissions are reported — `tlp_withheld_count` in the MISP
+push body, `X-IRIS-TLP-Withheld` on the STIX download — so a partial result is
+distinguishable from a complete one. The correlation *report* is not filtered by TLP; it is
+scoped by case access instead. See
+[IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
+
+> **Error status caveat, whole blueprint.** `response_api_error(message, data)` always
+> returns **HTTP 400**; its second argument is a body field, not a status. Several handlers
+> here pass `404`, `500` or `503` there, so those numbers appear in `data` while the status
+> stays 400. The genuine **409** responses are built separately and are real. Branch on
+> `message` and on 2xx-vs-not, not on the code you see in the source.
 
 ---
 

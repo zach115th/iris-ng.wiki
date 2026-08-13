@@ -9,6 +9,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Topic | Page |
 |---|---|
 | Install and run (Docker Compose) | [Getting Started](Getting-Started) |
+| Something is broken — symptom-first index | [Troubleshooting](Troubleshooting) |
 | Using your own TLS certificate (Let's Encrypt, internal CA) | [TLS Certificates](TLS-Certificates) |
 | Hardening checklist, security-relevant settings, review history | [Security](Security) |
 | Helm chart, DOKS, cloud hosting | [Kubernetes](Kubernetes) |
@@ -107,7 +108,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 
 ### Dashboard
 - Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar); time-tracking aggregates (by customer / person / sector / incident type + CSV)
-- Correlation tab: shared IOC clusters, D3 force-directed graph, campaign-tag application, AI cluster narrative
+- Correlation tab: shared IOC clusters, D3 force-directed graph, campaign-tag application, AI cluster narrative, STIX 2.1 bundle export, and a TLP column marking which indicators may leave the instance — correlation itself shows every TLP, since case access and permission to redistribute are different questions
 - Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle, status donut chart + stat tiles, data retention overdue indicators, sortable column headers (numeric capacity sort)
 - Operational tab: attributed open tasks now excludes tasks in closed cases
 

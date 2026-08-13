@@ -368,6 +368,31 @@ return response(409, data={'message': '...', 'data': {'reason': 'manual_edit_pre
 `/api/v2/` returns the payload directly — no `{status, message, data}` envelope.
 Reading `resp.data` on a v2 response returns `undefined`.
 
+### Scope reads by ACL; gate *sharing* at the egress point
+
+Access control and handling classification answer different questions, and putting one in
+the other's place fails in both directions at once.
+
+Cross-case correlation is the worked example. It used to filter its queries to TLP:GREEN
+and TLP:CLEAR. Every one of those queries was *already* scoped to
+`_accessible_case_ids(user_id)`, so the TLP filter only ever hid data from analysts
+entitled to it — while doing nothing about redistribution, which is the thing TLP is for.
+And because the IOC modal defaults new indicators to AMBER, the filter's practical effect
+was to exclude most of them.
+
+The rule:
+
+- **Reads** — scope by what the caller has been granted. Nothing else.
+- **Egress** (export, publish, push, webhook, report) — filter by classification
+  **explicitly at that boundary**, not by inheriting a restriction from whatever query
+  supplied the data. Inherited restrictions are invisible and silently widen when the
+  supplying query changes.
+- **Say what you withheld.** A partial export that looks complete is worse than a refusal.
+  Use a response field where there is a body, a header where there is not.
+- **Most restrictive wins** when the same object carries different labels in different
+  contexts, and treat *unset* as not cleared — a field with no column default is written
+  `NULL` by every API client that omits it.
+
 ### Marshmallow Integer fields reject empty strings
 
 `fields.Integer(allow_none=True)` accepts `None` and valid integers but raises

@@ -39,6 +39,16 @@ The **full typed pair list** for the cluster is published — not `cluster['shar
 which is a display list capped at 20 values and carries no type ID. The STIX exporter has
 the same requirement and resolves it the same way.
 
+**Only TLP:GREEN and TLP:CLEAR indicators are published**, on a most-restrictive-wins rule,
+and an indicator with no TLP set is treated as not cleared. The count of omissions comes
+back as `tlp_withheld_count` on the response, so a partial push is distinguishable from a
+complete one. Full rule: [IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
+
+> **The Correlation dashboard shows more than this push will publish.** Since
+> `IRIS-NG-v1.2.2` the dashboard displays indicators at every TLP, because access to a case
+> and permission to redistribute its indicators are different questions. Check
+> `tlp_withheld_count` rather than assuming the MISP event mirrors the cluster card.
+
 MISP attribute types come from `IocType.type_taxonomy`
 ([Goal #2](MISP-Integration#goal-2--misp-nomenclature-alignment)). An IOC type with no
 MISP mapping is skipped rather than published with a guessed type.
@@ -159,7 +169,8 @@ POST /api/v2/correlation/clusters/<cluster_id>/misp-push
 Body (all optional): `min_shared`, `start_date`, `end_date` — the same filter params as
 `/report`, so the cluster is reproducible — plus `force` to republish.
 
-Returns counts of attributes, notes, event reports, redactions applied, any
+Returns counts of attributes, notes, event reports, redactions applied,
+`tlp_withheld_count` (indicators omitted as not shareable), any
 `possible_unredacted_names`, and per-item `failures`.
 
 ## MISP API behaviours worth knowing

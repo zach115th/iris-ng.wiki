@@ -18,9 +18,14 @@ using `(ioc_value, ioc_type_id)` equality.
 4. Compute per-cluster decay and confidence scores
 5. Render cluster cards, the Shared IOCs table and the D3 force-directed graph
 
-**TLP filter:** only TLP:GREEN (id=3) and TLP:CLEAR (id=4) IOCs participate in correlation
-surfaces. TLP:RED / AMBER / AMBER+STRICT IOCs are excluded to prevent cross-case information
-leakage on the shared dashboard.
+**TLP is not a correlation filter.** Every indicator participates regardless of its TLP.
+The restriction applies when indicators *leave* the instance — see
+[TLP handling](#tlp-handling).
+
+> **Changed in `IRIS-NG-v1.2.2`.** Earlier releases restricted correlation to TLP:GREEN
+> and TLP:CLEAR. If you have been reading this dashboard as complete, it was not: the IOC
+> modal defaults new indicators to AMBER, so the default path produced indicators that
+> never correlated. Expect to see overlaps that were previously invisible.
 
 ## Controls
 
@@ -82,7 +87,12 @@ Weights come from MISP galaxy attribution (`threat-actor`, `ransomware`, `malped
 Free-text tags are matched on word boundaries as a lower-weighted fallback.
 
 **TLP does not affect decay.** It expresses a sharing restriction, not fidelity or
-longevity — and correlation already excludes TLP:RED and AMBER entirely.
+longevity. A TLP:RED indicator is not less true or shorter-lived than a green one — it is
+merely one you may not pass on.
+
+> This conclusion has outlived its original reasoning. It used to be justified partly on
+> the grounds that red and amber indicators never reached the scoring code anyway. Since
+> `IRIS-NG-v1.2.2` they do, and they are scored normally.
 
 **Age is measured from the most recent case containing the indicator**, not the oldest.
 Re-observation is evidence that something is still live, so a campaign running across
@@ -140,6 +150,7 @@ D3 v7 is vendored locally at `ui/public/assets/js/plugin/d3.v7.min.js` — the
 
 Clicking any row in the Shared IOCs table opens a slide-in drawer with per-case context:
 - Case name / client / classification / severity / open-closed status
+- **That case's own TLP badge** for the indicator — see [TLP handling](#tlp-handling)
 - IOC tags and case-level tags (violet chips)
 - IOC description (`ioc_description` on the `Ioc` row)
 - Linked notes with rendered markdown snippets
@@ -246,6 +257,65 @@ Shared mechanics and how to extend this to other AI surfaces:
 
 > **Edits reach the STIX bundle** — see the note in the next section.
 
+## TLP handling
+
+Two different questions get confused here, and iris-ng answers them in two different
+places:
+
+| Question | Enforced by | Where |
+|---|---|---|
+| May this analyst *see* it? | Case access control (`_accessible_case_ids`) | Every correlation query |
+| May this leave the instance? | TLP | The two outbound paths only |
+
+Correlation is a **read** over cases the caller has already been granted. Filtering it by
+TLP withheld data from people entitled to it while doing nothing about redistribution —
+the thing TLP is actually for. Since `IRIS-NG-v1.2.2` the restriction sits on the two
+paths where indicators leave:
+
+- `GET /api/v2/correlation/clusters/<id>/stix`
+- `POST /api/v2/correlation/clusters/<id>/misp-push`
+
+Both filter explicitly rather than inheriting the restriction from the query feeding them,
+so neither can be widened by accident.
+
+### What is publishable
+
+**TLP:GREEN and TLP:CLEAR only.**
+
+**Most restrictive wins.** The same indicator value routinely carries a different TLP in
+each case it appears in. If any one of those says RED, the indicator is not published —
+even where another case labels it green. A value restricted in the case where it was
+discovered stays restricted; a second analyst's label does not override the first.
+
+**No TLP set is not permission.** `ioc_tlp_id` has no column default, so any API client or
+n8n workflow that omits the field writes `NULL`. An unlabelled indicator has not been
+cleared by anyone, so it is withheld.
+
+### You are told what was held back
+
+A partial export must never be indistinguishable from a complete one:
+
+| Path | Signal |
+|---|---|
+| MISP push | `tlp_withheld_count` in the response body |
+| STIX download | `X-IRIS-TLP-Withheld` response header |
+
+The header exists because a file download has no body to put a warning in. If every
+indicator in a cluster is withheld, the STIX endpoint fails with an explanatory message
+rather than handing back an empty bundle that looks like a cluster with nothing in it.
+
+### TLP badge
+
+The Shared IOCs table carries a **TLP** column and each per-case card in the click-through
+drawer carries a badge. They deliberately show different things:
+
+- **Table** — the most restrictive TLP across all of the indicator's appearances, because
+  that is what governs publication
+- **Drawer** — each case's own label, because seeing the disagreement is the point
+
+A padlock marks indicators that will not be included in an export or push, so the handling
+rule is visible where the analyst is acting rather than only on the IOC record itself.
+
 ## STIX 2.1 export
 
 **Export STIX** button on each cluster card downloads a self-contained STIX 2.1 bundle:
@@ -253,8 +323,12 @@ Shared mechanics and how to extend this to other AI surfaces:
 - `identity` — iris-ng identity object
 - `marking-definition` — TLP:GREEN well-known object (`34098fce-...`)
 - `campaign` — cluster summary (N cases, M shared IOCs)
-- `indicator` per shared IOC — full pairs list, not the 20-value display truncation
+- `indicator` per publishable shared IOC — the full pairs list, not the 20-value display
+  truncation, minus anything withheld by [TLP handling](#tlp-handling)
 - `relationship` — each indicator `--indicates-->` the campaign
+
+The bundle is marked TLP:GREEN, and the TLP filter is what makes that marking honest —
+without it the bundle would claim green while carrying amber content.
 
 **AI narrative enrichment:** if "Analyze cluster" has been run, the STIX endpoint
 looks up the most recent `CaseAiArtifact` (`kind='cluster_narrative:<cluster_id>'`,
@@ -286,7 +360,17 @@ GET /api/v2/correlation/clusters/<cluster_id>/stix
 ```
 
 The same filter params as `/report` are required so the cluster is reproducible.
-Returns 404 when `cluster_id` is not found under the current params.
+
+Two cases produce no bundle: `cluster_id` is not found under the current params, or every
+one of its indicators is withheld by [TLP handling](#tlp-handling). Both return **HTTP 400**
+with an explanatory `message`, and a `data` field carrying the status the endpoint intended
+(`404`).
+
+> **Do not branch on the status code alone here.** `response_api_error(message, data)`
+> always emits 400 — its second argument is a response body field, not a status — so a
+> caller that reads the numeric argument in the source will expect a status it never
+> receives. Read `message`, and treat any non-2xx as "no bundle". This affects the whole
+> correlation blueprint, not just this endpoint.
 
 IOC type → STIX pattern mapping is in `source/app/iris_engine/stix_export.py::_ioc_pattern()`
 (30+ type slugs; unknown types fall back to a valid `x-iris-ng-indicator` custom SCO).
@@ -304,8 +388,8 @@ the same indicator ID across exports. `ioc_confidence` (float 0–1) maps to STI
 | `POST` | `/api/v2/correlation/cluster-narrative` | Generate (or return cached) AI narrative for a cluster. Returns **409** if the stored narrative was manually edited — pass `discard_edit: true` to override |
 | `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
 | `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original (body: `cluster_id`, `case_ids`) |
-| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached) |
-| `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish the cluster to MISP as a campaign event. Returns **409** if already published — pass `force: true` to republish. See [MISP Cluster Publishing](MISP-Cluster-Publishing) |
+| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached). Green/clear indicators only; count of omissions in `X-IRIS-TLP-Withheld` |
+| `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish the cluster to MISP as a campaign event. Green/clear indicators only; omissions reported as `tlp_withheld_count`. Returns **409** if already published — pass `force: true` to republish. See [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 
 Query parameters for `report` and `clusters/<id>/stix`:
 - `start_date`, `end_date` — inclusive date bounds (YYYY-MM-DD)
