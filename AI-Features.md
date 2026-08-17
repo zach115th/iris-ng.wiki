@@ -51,12 +51,38 @@ When adding a new "reason then compose" feature, add the pairing there.
 ### Executive case summary
 
 **Endpoint:** `POST /api/v2/cases/<id>/ai/summary`  
-**Prompt files:** `case_summary.md` (synthesizer) + `case_summary_{notes,timeline,iocs,assets}.md`  
+**Prompt files:** `case_summary.md` (synthesizer) + `case_summary_{notes,timeline,iocs,assets,evidence}.md`  
 **Cache kind:** `case_summary:<domain>` (specialists) + `case_summary` (final)
 
 Multi-pass map-reduce:
-1. Four domain specialists (notes / timeline / IOCs / assets) run in a `ThreadPoolExecutor`
-2. A synthesizer composes a 7-section executive output from the specialists' output
+1. Five domain specialists (notes / timeline / IOCs / assets / evidence) run in a `ThreadPoolExecutor`
+2. A synthesizer composes the executive output from the specialists' output
+
+Because each specialist is cached on a hash of its own input, adding one IOC re-runs the
+IOC specialist and the synthesis — not the other four.
+
+> **Not in a released image yet.** The evidence specialist and the Evidence Preservation
+> section are on `main` but were published after `IRIS-NG-v1.2.2` was tagged, so no image
+> you can currently pull contains them. Running the latest release, you will see four
+> specialists and no Evidence Preservation section — that is expected, not a fault. The
+> same applies to evidence in the case chat assistant, described below.
+
+**Evidence preservation.** The evidence specialist reports what was preserved and how
+defensible it is, which is a leadership question (legal hold, insurance, regulatory
+response) rather than an investigative one. Two rules make it trustworthy:
+
+- **The counts are computed server-side**, not by a model, and passed to the synthesizer
+  as `evidence_integrity` alongside the specialist's prose. A model asked to tally rows
+  will occasionally get it wrong, and "3 of 11 items are unhashed" is exactly the sort of
+  figure that ends up in front of counsel. Where the prose and the counts disagree, the
+  counts win.
+- **No artifact is ever named.** Filenames, hashes, barcodes and storage locations are
+  barred from the briefing, so the specialist emits categories and counts instead of
+  passing along values the synthesizer would only have to strip.
+
+Evidence is deliberately **excluded from the sparse-case test**: collecting artifacts is
+not the same as having analysed them, so a large evidence register never on its own makes
+a case briefable.
 
 Cold path: ~12 s on LM Studio `gpt-oss-20b`, ~26 ms on full cache hit.
 
@@ -77,6 +103,15 @@ The generated summary can be corrected by hand — see [Manual override](#manual
 Available on six case-detail tabs: Notes, Timeline, Assets, IOC, Tasks, Evidence.
 Each tab passes `chat_variant` to the include which loads the matching specialized prompt.
 Multi-turn; client owns the history array.
+
+The case context sent with every question covers notes, timeline, IOCs, assets, tasks and
+evidence — the full case, not just the tab you are on, so cross-referencing works.
+
+> **Evidence in the chat context is not in a released image yet.** Up to and including
+> `IRIS-NG-v1.2.2`, the Evidence tab's assistant had its specialised prompt but no evidence
+> data behind it: asked which records lack a hash, it answers that it cannot see an evidence
+> inventory. That is a real limitation of the release, not a misconfiguration on your side.
+> Fixed on `main`, shipping in the next release.
 
 **`?sync=true`** bypasses the job queue for scripted use.
 
