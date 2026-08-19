@@ -77,8 +77,8 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 
 ### AI assistant layer
 - Async AI request queue — AI calls never block web workers; poll `GET /api/v2/ai/jobs/<id>`
-- Executive case summary (multi-pass map-reduce, 4 domain specialists)
-- Case-scoped chat on six tabs with per-tab specialized prompts
+- Executive case summary (multi-pass map-reduce, 5 domain specialists) — including an **Evidence Preservation** section covering what was preserved and how defensible it is; counts are computed server-side rather than by the model, and no artifact is ever named in a briefing (on `main`, not yet in a released image)
+- Case-scoped chat on six tabs with per-tab specialized prompts, over the whole case rather than just the active tab
 - Per-event analysis right-drawer (cached per event)
 - Running master-timeline narrative panel (flag-aware confidence)
 - MITRE ATT&CK + Unified Kill Chain v1.3 suggestions on event create/edit
