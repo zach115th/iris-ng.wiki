@@ -363,6 +363,29 @@ from app.blueprints.responses import response
 return response(409, data={'message': '...', 'data': {'reason': 'manual_edit_present'}})
 ```
 
+### Celery's database result backend stores results as pickles
+
+`CeleryConfig` sets `result_serializer = "json"`, which governs how results are serialised
+for **transport**. It does not apply to the **database** result backend: celery stores that
+column as a `PickleType` regardless. Confirmed against a live backend — rows begin with the
+pickle protocol marker `\x80\x95` and contain `iris_interface.IrisInterfaceStatus`.
+
+Two consequences:
+
+- **Never `pickle.loads()` a task result in the web process.** The celery workers write that
+  table, so unpickling it there turns write access to the result backend into code
+  execution in the web process. Read task results through celery's own `AsyncResult`, which
+  is what the task-info modal does.
+- **Do not reason about that column from `result_serializer`.** A previous comment in
+  `dim_tasks_routes.py` concluded results "are never pickles" from that setting, and the
+  code built on that assumption shipped a defect: every row of the DIM Tasks list rendered
+  its raw result blob as its state, so every task displayed the failure icon.
+
+**Checking whether a pickle sink survives needs a parser, not a grep.** `grep -c pickle` on
+the fixed file returns 3, all of them comments explaining why not to reintroduce it, and a
+pattern like `^\s*.*pickle\.loads\(` matches those comments too — `.*` swallows the `#`.
+Count `ast.Import` and `ast.Call` nodes instead.
+
 ### v2 API response shape has no wrapper
 
 `/api/v2/` returns the payload directly — no `{status, message, data}` envelope.

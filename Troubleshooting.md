@@ -106,6 +106,22 @@ entry missing required keys, which raises `KeyError` while listing modules. Hand
 every field (`param_name`, `param_human_name`, `type`, `default`, `mandatory`, `section`),
 not just a name and a value.
 
+### Every task in the DIM Tasks list shows a red ✗
+
+**Fixed in `IRIS-NG-v1.2.3`.** Before that, the list showed the failure icon on *every*
+task, successful ones included — the state it compared against was a raw result blob rather
+than the task's status, so it never matched. The list was not reporting a problem; it could
+not report anything else.
+
+**Trust the task modal, not the list icon**, on any version. Click the task: *Task state*
+is celery's view, and *Success* is what the module itself reported.
+
+Those two are genuinely different, which is worth knowing even after the fix. **The list
+icon reflects the task, not the module inside it** — a task can complete normally while the
+module it ran reports a failure, so a green check plus `Success: Failure` in the modal is a
+coherent combination, not a contradiction. The module's verdict is only available in the
+modal.
+
 ### A list page is blank and permanently shows "Updates available"
 
 A JavaScript exception during rendering aborted before the code that clears the banner ran,
