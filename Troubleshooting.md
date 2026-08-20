@@ -47,7 +47,25 @@ was not recreated will happily log nothing unusual.
 |---|---|
 | `NotImplementedError` in `_indexes_for_keys`, before the module runs | app/worker code skew — recreate |
 | `PGRES_TUPLES_OK and no message from the libpq` on a commit, under load | Celery fork-safety — fixed since `IRIS-NG-v1.0.0` |
+| `PendingRollbackError` at `task_hook_wrapper`'s `db.session.commit()` | A module hit a database error and did not roll back — see below |
 | The app's own list pages also return 500 | Schema skew, not a worker problem |
+
+### `PendingRollbackError`, with the original error quoted inside it
+
+The traceback names `task_hook_wrapper`, so it reads like a core failure. It is not. A
+module hit a database error, caught it, and left the shared session in a failed-flush
+state; core then commits that same session immediately after the hook returns, and *that*
+is the commit you see in the traceback.
+
+**The real error is the one quoted as "Original exception was:" further down.** Read that,
+not the top frame.
+
+Consequence to be aware of when triaging: because the session is shared, a single object
+that could not sync fails the *whole* hook task, not just itself.
+
+Fixed for the bundled MISP modules in `IRIS-NG-v1.2.3`, which rolls back per item. If you
+see this from a third-party or custom module, that module needs a `db.session.rollback()`
+on its failure path.
 
 ### `ImagePullBackOff` after installing the Helm chart from a clone
 
@@ -130,6 +148,34 @@ Expected, and reported rather than silent. The correlation dashboard displays in
 every TLP, while the push publishes TLP:GREEN and TLP:CLEAR only. Check
 `tlp_withheld_count` on the push response. Full rule:
 [IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
+
+### IOC sync fails with `duplicate key value violates unique constraint "misp_attribute_link_misp_attribute_id_key"`
+
+**Fixed in `IRIS-NG-v1.2.3`** (Alembic `d1a7c93f5e64`) — upgrade, and the migration applies
+itself on the next start.
+
+The cause is worth knowing because it explains which of your IOCs are affected. The link
+table treated a MISP attribute as belonging to exactly one IRIS IOC. MISP deduplicates
+attributes within an event by *(type, value, category)*, so it hands back the **same**
+attribute for two IOCs that share a value and type in one case — and for an IOC you deleted
+and recreated, since that mints a new internal id while MISP still holds the original
+attribute.
+
+To see which case it is, on the affected instance:
+
+```sql
+-- who already owns the attribute named in the error?
+SELECT l.ioc_id, l.date_created, i.ioc_value, i.ioc_type_id, i.case_id
+FROM misp_attribute_link l JOIN ioc i ON i.ioc_id = l.ioc_id
+WHERE l.misp_attribute_id = <the id from the error>;
+
+-- every duplicate waiting to hit the same thing
+SELECT case_id, ioc_value, ioc_type_id, count(*), array_agg(ioc_id)
+FROM ioc GROUP BY 1,2,3 HAVING count(*) > 1;
+```
+
+Nothing needs cleaning up by hand: after upgrading, several IRIS IOCs may legitimately point
+at one MISP attribute, which is what MISP models.
 
 ---
 
