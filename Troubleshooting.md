@@ -63,7 +63,9 @@ not the top frame.
 Consequence to be aware of when triaging: because the session is shared, a single object
 that could not sync fails the *whole* hook task, not just itself.
 
-Fixed for the bundled MISP modules in `IRIS-NG-v1.2.3`, which rolls back per item. If you
+Fixed for the bundled MISP modules in `IRIS-NG-v1.3.0`, which rolls back per item. (The
+fix was written for `IRIS-NG-v1.2.3`, but that version was never tagged and no image was
+ever built for it, so `IRIS-NG-v1.3.0` is the first release that carries it.) If you
 see this from a third-party or custom module, that module needs a `db.session.rollback()`
 on its failure path.
 

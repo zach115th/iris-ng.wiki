@@ -557,6 +557,29 @@ also drawn as `2px groove`, and `groove` renders its edge in a *darkened* shade 
 against a near-black card. When something does not appear, confirm it would be visible
 *if* it applied.
 
+### A `z-index` on the topbar caps every dropdown inside it
+
+`.main-header` is `position: fixed` with `z-index: 1001`. A positioned element with a
+non-auto `z-index` **creates a stacking context**, so every descendant paints within it —
+an open dropdown inside the topbar competes with the rest of the page at 1001, whatever
+`z-index` the dropdown itself is given. Raising the panel cannot rescue it.
+
+Any page-level element above 1001 therefore covers the top of any open topbar dropdown.
+The Timeline page's filter bar sat at `1030` and hid the top ~40px of the notification
+panel — its entire header strip, *Mark as read* button included — on that page only. It
+affected every topbar dropdown there, not just the bell. The bar only ever needed to clear
+the AI panel (910) and the working-timeline panel (920), so it now sits at 1000.
+
+Two things this cost, worth avoiding next time:
+
+- **Rule:** when adding a `z-index` to anything on a case page, keep it **below 1001**, or
+  the topbar's dropdowns lose to it. The value should be justified by what it must clear,
+  not copied from Bootstrap's `$zindex-fixed`.
+- **Diagnosis:** the markup was correct, the stylesheet contained nothing that hid it, and
+  the endpoints all worked — a served-HTML check confirmed the element was present, which
+  ruled out everything *except* paint order. When an element is provably in the DOM and
+  provably unstyled-away, the remaining explanation is that something is painting over it.
+
 ---
 
 ## GitHub Actions

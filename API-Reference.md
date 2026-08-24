@@ -234,3 +234,8 @@ derived too, so `event_color` is likewise not settable independently.
 
 Full behaviour, including what the verdict does and does not filter, is on
 [Event Triage](Event-Triage).
+
+**Creator fields.** `GET /case/timeline/advanced-filter` returns `user` (the creator's
+login), `creator_name` (their display name, added in `IRIS-NG-v1.3.0`) and `event_added`
+(when the event was logged, naive UTC). These describe the **creator**, not the last
+editor — editing an event never reassigns them.

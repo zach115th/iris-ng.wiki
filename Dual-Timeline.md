@@ -185,6 +185,24 @@ from `CasesEvent.modification_history` JSONB. Lifecycle points recorded:
 - `promoted from working timeline (<source>)`
 - `flagged` / `unflagged`
 
+### Who added an event
+
+> **Available from `IRIS-NG-v1.3.0`.**
+
+The same fact the history panel records as *Created … by X* is shown directly, so it can
+be read without opening the panel:
+
+- On each **timeline card**, at the end of the footer row, next to the timestamp.
+- In the **event modal**, beneath the event UUID, as *Added by \<name\> on \<date\> UTC*.
+
+This is the **creator**, not the last person to edit the event. Editing an event never
+reassigns its creator or its creation time, so the attribution stays correct however many
+times an event is subsequently changed — including edits made through the API.
+
+Events created before this shipped are covered too: the value has always been recorded,
+it simply was not displayed anywhere except the history panel. The name shown is the
+user's display name, falling back to their login if no display name is set.
+
 ## Date sort toggle
 
 Both timelines have a **violet sort pill** that toggles between newest-first and

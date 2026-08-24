@@ -73,9 +73,7 @@ Multi-pass map-reduce:
 Because each specialist is cached on a hash of its own input, adding one IOC re-runs the
 IOC specialist and the synthesis — not the other four.
 
-> **Not in a released image yet.** The evidence specialist and the Evidence Preservation
-> section are on `main` but were published after `IRIS-NG-v1.2.2` was tagged, so no image
-> you can currently pull contains them. Running the latest release, you will see four
+> **Available from `IRIS-NG-v1.3.0`.** On `IRIS-NG-v1.2.2` and earlier you will see four
 > specialists and no Evidence Preservation section — that is expected, not a fault. The
 > same applies to evidence in the case chat assistant, described below.
 

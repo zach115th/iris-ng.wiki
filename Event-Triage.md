@@ -1,8 +1,7 @@
 # Event Triage
 
-> **Not in a released image yet.** This is on `main` and has not been tagged, so it is
-> not in any published image. Running from a clone gets you it; installing
-> `IRIS-NG-v1.2.2` or earlier does not. See [Changelog](Changelog).
+> **Available from `IRIS-NG-v1.3.0`.** Earlier releases have the two checkboxes described
+> at the bottom of this page instead. See [Changelog](Changelog).
 
 Every master-timeline event carries a **verdict** — the analyst's triage state. It is
 set from a single dropdown on the event modal, and it decides what the rest of the
