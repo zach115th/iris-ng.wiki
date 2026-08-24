@@ -213,6 +213,30 @@ docker ps --filter name=iriswebapp_ai_worker
 docker logs --tail 40 iriswebapp_ai_worker
 ```
 
+### An AI panel shows an authentication error, but the backend is fine
+
+Typical shape: a panel reads *"Failed to authenticate. API Error: 401 …"* or *"OAuth
+session expired"*, while the configured backend answers normally and nothing is failing
+right now.
+
+**Read the panel footer first.** If it says `cached`, you are looking at a **stored
+record of a past failure**, not a live one. When a generation fails, the error text can be
+saved as the panel's content and then served indefinitely — long after the outage that
+caused it ended. The timestamp in the footer tells you when it actually happened.
+
+**Fix:** click **Re-run** on the panel. That regenerates from current data and replaces
+the stored error.
+
+**Why it matters beyond the panel:** a cluster narrative is also published outward — it
+becomes the campaign name and description in the [STIX export](IOC-Correlation) and in a
+[MISP cluster push](MISP-Cluster-Publishing). A cached error there is not a cosmetic
+problem; re-run the narrative before exporting or pushing a cluster whose panel has ever
+shown an error.
+
+**If it is genuinely failing now**, the error repeats immediately after a Re-run. Then
+check the backend under **Settings → AI**, and — if you use the Claude proxy sidecar —
+that its OAuth credentials are still valid on the host.
+
 ### The panel header shows an old prompt version after an upgrade
 
 Not a failure. The version is stamped when the output was generated, and the panel renders

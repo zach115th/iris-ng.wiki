@@ -153,6 +153,11 @@ At promote time (not import time):
 Promoted events arrive on the master timeline **flagged** (`event_is_flagged=True`) — the
 flag is a "needs review" marker. Unflag once reviewed.
 
+They also arrive with the verdict **To be determined**, which is the point: promoting an
+event means you have moved it somewhere to work on it, not that you have ruled on it.
+Until you mark it a false positive it counts towards the AI summaries, the report and the
+graph. See [Event Triage](Event-Triage).
+
 ## ISO timestamp serialization
 
 Working timeline events store `event_date` as a **naive datetime representing UTC**.

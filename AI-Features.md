@@ -46,6 +46,18 @@ smaller/faster sibling model:
 This is configured via `SYNTHESIZER_FAST_MODEL_MAP` in `case_summary.py`.
 When adding a new "reason then compose" feature, add the pairing there.
 
+## What the AI is allowed to see
+
+Timeline events carry a **verdict**, and it decides which events reach the AI at all. An
+event marked **False positive** is excluded from the executive case summary, the running
+timeline analysis, the case chat, and the context of the per-event drawer. **To be
+determined** (the default) and **True positive** are included.
+
+The surfaces are also *told* how many events were held back, and their prompts are
+explicit that a curated timeline must not be reported as a quiet incident. Full
+behaviour, including what a verdict deliberately does not filter, is on
+[Event Triage](Event-Triage).
+
 ## Surfaces
 
 ### Executive case summary

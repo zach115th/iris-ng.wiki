@@ -18,6 +18,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
+| Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |

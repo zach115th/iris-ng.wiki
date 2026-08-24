@@ -216,3 +216,21 @@ Key endpoints used by n8n workflows and the upstream documentation:
 
 **Note:** the `cid` parameter is always a **query-string parameter** in the legacy API,
 not a body field. Putting it in the body silently fails ACL checks.
+
+### Timeline event fields
+
+Events carry `event_verdict`: `to_be_determined`, `true_positive` or `false_positive`.
+
+| | |
+|---|---|
+| Omitted on create | defaults to `to_be_determined` — existing clients are unaffected |
+| Unrecognised value | coerced to the default rather than rejected |
+| Present but invalid type/shape | `400` from schema validation |
+
+`event_in_summary` and `event_in_graph` still exist and still mean what they meant, but
+they are now **derived** from the verdict — sending them alongside one has no effect, and
+sending them without one leaves the event at its current verdict's values. Colour is
+derived too, so `event_color` is likewise not settable independently.
+
+Full behaviour, including what the verdict does and does not filter, is on
+[Event Triage](Event-Triage).

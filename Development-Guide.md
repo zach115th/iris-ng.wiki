@@ -516,6 +516,49 @@ established across IOC↔Note and Asset↔Evidence. Chip styling:
 
 ---
 
+## Three rules that have each cost a debugging session
+
+### Filter a nullable boolean with `.isnot(False)`, never `== True` or `!= False`
+
+Columns added after rows already existed are nullable, and those older rows carry `NULL`.
+Both obvious predicates silently drop them:
+
+```python
+.filter(Model.flag == True)      # drops NULL rows
+.filter(Model.flag != False)     # ALSO drops them: in SQL, NULL != False is NULL
+.filter(Model.flag.isnot(False)) # correct — NULL counts as "not false"
+```
+
+The failure is invisible: no error, just fewer rows than expected, and only on data old
+enough to predate the column. `cases_events.event_in_summary` is the worked example.
+
+### A failed AI call must not be persisted as a cached artifact
+
+If an orchestrator catches a backend error and stores the message as the artifact's
+content, three things follow. It **outlives the outage** — reads take the newest artifact,
+so it is served until a human regenerates it. It **reaches third parties**, because
+cluster narratives become the campaign name and description in the STIX export and the
+MISP push. And it **reads as a live failure**, so the next person debugs a healthy
+backend.
+
+Raise on an auth, transport or parse failure and let the endpoint return an error the UI
+renders as transient. Only persist output that parsed into the shape you expected.
+
+### An `!important` stylesheet rule beats a normal inline `style` attribute
+
+Inline styles outrank any selector on *specificity*, but importance is sorted **first** —
+so an `!important` author rule wins over a normal inline declaration regardless of origin.
+`dark-theme.css` carries `border: ... !important` on `.timeline-panel`, which silently
+overrode the per-event colour the renderer emitted inline. If a value written inline does
+not appear, look for an `!important` on that property before touching the renderer.
+
+Second trap in the same bug: fixing the cascade may not fix the symptom. The colour was
+also drawn as `2px groove`, and `groove` renders its edge in a *darkened* shade — invisible
+against a near-black card. When something does not appear, confirm it would be visible
+*if* it applied.
+
+---
+
 ## GitHub Actions
 
 Every workflow file needs an explicit `permissions:` block immediately after `on:`:
