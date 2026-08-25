@@ -200,6 +200,69 @@ at one MISP attribute, which is what MISP models.
 
 ---
 
+## Authentication
+
+### There is no MFA enrolment QR code on "My settings"
+
+There is not meant to be one. The profile page shows a **button** — *Set up MFA*, or
+*Reset MFA* once you have enrolled — and the QR code is on the page it links to.
+
+Two reasons the button itself can appear to be missing:
+
+- **Enforcement is off.** Every MFA control is hidden until *Enforce MFA for all users*
+  is saved under **Advanced → Server Settings → Security**. Before that the interface
+  genuinely looks as though it has no MFA support.
+- **It is below the fold.** Up to and including `IRIS-NG-v1.4.0`, the account actions sit
+  *after* the whole cyber-security skills catalogue — roughly 34 checkboxes further down
+  the page — next to *Change password*. Scroll to the very bottom. Fixed in
+  `IRIS-NG-v1.4.1`, which is not yet released:
+  there is **no image you can currently pull** that carries the fix.
+
+The simpler route is to log out and back in: with enforcement on, login takes you straight
+into enrolment. Have your authenticator and your password ready — confirming enrolment
+needs a current code *and* the password.
+
+### The MFA button is greyed out
+
+The account is exempt and is never prompted for a second factor, so there is nothing to
+set up or reset. The tooltip says which case applies: the **built-in administrator**
+(user #1), or a **service account** — the latter cannot log in interactively at all and
+authenticates by API key, which has no MFA step. Exempt accounts also cannot reach
+`/auth/mfa-setup` directly. See [Multi-Factor Authentication](Multi-Factor-Authentication).
+
+### Enforcing MFA locked everyone out
+
+There are no recovery codes. Disable enforcement directly and restart — **the restart is
+required**, because server settings are cached in the process and are not re-read:
+
+```bash
+docker exec iriswebapp_db psql -U postgres -d iris_db \
+  -c "UPDATE server_settings SET enforce_mfa = false;"
+docker restart iriswebapp_app
+```
+
+In `IRIS-NG-v1.4.1` the built-in administrator becomes exempt, so it can still log in and
+reset another user's MFA from **Access Control → Users** without touching the database.
+That version is not yet released — there is **no image you can currently pull** that
+carries it — so on every version you can install today that account is subject to
+enforcement like any other, and the database route above is the only way out.
+
+### Changing `IRIS_MFA_ENABLED` in `.env` does nothing
+
+Correct behaviour. That variable only seeds the setting when the settings row is first
+created, and is never read again. On an existing instance the checkbox on Server Settings
+owns the value. The `MFA enabled`/`MFA disabled` line in the startup log reflects the
+environment variable, **not** the current database value.
+
+### SSO users are never asked for MFA
+
+Expected — OIDC logins are exempt by design. Enforce a second factor at your identity
+provider instead. Enforcement still applies to local and LDAP logins, so an instance using
+OIDC with local fallback gets MFA on the fallback path only. See
+[Single Sign-On](Single-Sign-On).
+
+---
+
 ## AI surfaces
 
 ### "No AI backend configured"

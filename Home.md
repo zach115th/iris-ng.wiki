@@ -12,6 +12,8 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Something is broken — symptom-first index | [Troubleshooting](Troubleshooting) |
 | Using your own TLS certificate (Let's Encrypt, internal CA) | [TLS Certificates](TLS-Certificates) |
 | Hardening checklist, security-relevant settings, review history | [Security](Security) |
+| SSO with OIDC or LDAP / Active Directory | [Single Sign-On](Single-Sign-On) |
+| TOTP second factor, enrolment and recovery | [Multi-Factor Authentication](Multi-Factor-Authentication) |
 | Helm chart, DOKS, cloud hosting | [Kubernetes](Kubernetes) |
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |

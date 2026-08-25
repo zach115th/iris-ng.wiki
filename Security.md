@@ -18,7 +18,7 @@ accident.
 | Use a real TLS certificate | The default is self-signed. See [TLS Certificates](TLS-Certificates) |
 | Set `SERVER_NAME` to the real hostname | A mismatch warns in the browser even with a valid certificate |
 | Rotate the initial admin password | `IRIS_ADM_PASSWORD` is commented out by default, so the password is **generated and printed to the container log** on first boot — and container logs are rarely treated as secret. Setting it in `.env` instead just moves the secret into a file |
-| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings |
+| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings. In `IRIS-NG-v1.4.1` — not yet released, **no image you can currently pull** carries it — the built-in administrator becomes **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
 | Review case access grants | Default is `deny_all` — new users see nothing until granted, so grants are the thing that accumulates |
 | Restrict who can reach port 443 | A VPN or allowlist in front of the instance is worth more than any single setting below |
 
@@ -133,6 +133,34 @@ inline JavaScript out of the templates — a large change, not currently planned
 
 **`worker-src blob:`** is needed by the ACE editor, which spawns its syntax-checking worker
 from a blob URL.
+
+**The built-in administrator is exempt from MFA enforcement** — in `IRIS-NG-v1.4.1`, which
+is **not yet released**: there is **no image you can currently pull** that carries this, and
+on every released version that account is subject to enforcement like any other.
+
+This is a deliberate break-glass decision, and the cost is direct: **whoever holds that
+one password bypasses multi-factor authentication entirely on the most privileged account
+in the system.** With enforcement on, an attacker who obtains the administrator password
+needs nothing else, while every analyst needs a second factor. There are no recovery codes
+in IRIS-NG, so the exemption is what guarantees you can always get back in — that is the
+benefit being bought.
+
+Two things reduce the exposure:
+
+- The exemption is keyed to **user #1 specifically**, not to the `server_administrator`
+  permission. Every administrator account created later is subject to enforcement.
+- So **create a second administrator account for day-to-day work** and reserve user #1
+  for recovery. That way routine administration carries a second factor, and the exempt
+  account is one whose password can be long, stored offline, and rarely used.
+
+Service accounts are also exempt, but that is not a trade-off — they cannot log in
+interactively at all and authenticate by API key, which has no MFA step. **Their API keys
+are therefore single-factor credentials**; treat them accordingly and rotate them.
+
+**Closing a case does not mean it was reviewed.** The reviewer requirement is enforced in
+the interface only — `POST /manage/cases/close/<id>` and `PUT /api/v2/cases/<id>` still
+close a case with no reviewer, so existing automation keeps working. Do not treat a closed
+case as evidence of review when querying the database. See [Case Lifecycle](Case-Lifecycle).
 
 ---
 
