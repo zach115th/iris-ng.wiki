@@ -78,6 +78,20 @@ Link types: `blocks` / `depends_on`. Direction: `forward` or `inverse` (stored i
 | `GET` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | List notes linked to an IOC |
 | `POST` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | Link a note to an IOC |
 
+### IOC creator field — behaviour change
+
+An IOC's `user_id` used to be **reassigned to the caller on every update**. It is now left
+alone, so it holds the creator, matching assets and timeline events. No request or
+response shape changes.
+
+This is on `main` and is not in any released image yet — see [Changelog](Changelog).
+
+If you have a client, script or n8n workflow that reads this field as *last modified by*,
+it will stop changing on edit — use the `created`/`ioc updated` entries in
+`modification_history` for that instead. Rows written before the change still hold
+whoever last edited them, so the value is not retroactively correct; see
+[Object History](Object-History) for how the UI resolves a creator without it.
+
 ### Working timeline
 
 | Method | Path | Description |

@@ -43,6 +43,20 @@ file (`ui/public/assets/js/iris/case.time.js`) — no Vite build required to cha
 > instead of including the shared case footer, so any shared case-page JS must be
 > added to that tab explicitly or it silently no-ops only on Summary.
 
+### Editing an entry used to duplicate it
+
+Up to and including `IRIS-NG-v1.3.0`, saving an edit to a time entry updated the original
+**and** created a second copy ([#41](https://github.com/zach115th/iris-ng/issues/41)).
+The break was wider than that: once the modal had been reset — which happens simply by
+closing it — an ordinary *Log* click added **two** entries until the page was reloaded.
+
+Fixed under `IRIS-NG-v1.3.1`, which is **not yet released** — it is staged on `main` with
+no tag, so no image carries the fix and a clone of `main` is the only way to have it.
+**Entries already duplicated
+are not cleaned up automatically** — delete the extras from the case's Time tab. Totals,
+the dashboard aggregates and estimated cost all recompute from the remaining rows, so
+removing a duplicate is sufficient.
+
 ### Optional nudge
 
 An opt-in "you haven't logged time" nudge is available. It is **off by default**

@@ -203,6 +203,10 @@ Events created before this shipped are covered too: the value has always been re
 it simply was not displayed anywhere except the history panel. The name shown is the
 user's display name, falling back to their login if no display name is set.
 
+IOCs and assets have the same panel and the same *Added by* line, with one important
+difference in what the underlying field means on an IOC — see
+[Object History](Object-History).
+
 ## Date sort toggle
 
 Both timelines have a **violet sort pill** that toggles between newest-first and

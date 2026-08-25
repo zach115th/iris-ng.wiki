@@ -21,6 +21,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
+| Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
 | Dashboard metrics tabs (Metrics / Correlation / Inventory) | [Dashboard Analytics](Dashboard-Analytics) |
@@ -100,7 +101,7 @@ Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanill
 ### Case relationships
 - Jira-style task linking (blocks / depends-on, cycle-warning advisory, tree view)
 - IOC ↔ Note provenance links
-- IOC history — IOC create and update record `modification_history`, surfaced as a History panel on the IOC modal (entries exist from IRIS-NG-v1.0.0 onward; nothing is backfilled)
+- Object history — timeline events, IOCs and assets each record their own lifecycle and surface it as a History panel on their modal, with an *Added by* line naming the creator rather than the last editor — see [Object History](Object-History)
 - Asset ↔ Evidence linking (M2M, inverse chips in both modals)
 - Knowledge map on the case Graph tab — note and evidence layers plus direct link-table edges, with per-layer toggles — see [Knowledge Map](Knowledge-Map)
 

@@ -307,6 +307,44 @@ This has caused two separate HTTP 500 regressions (`enqueue_ai_job` and
 `suggest_analysts_for_case`). Any code that builds user-display strings from a
 `User` ORM object must use `u.user` for login and `u.name` for display name.
 
+### The `user_id` column does not mean the same thing on every object
+
+Every case object has a `user_id`, and it is tempting to read one and assume the rest
+match. They did not.
+
+| Model | What `user_id` means |
+|---|---|
+| `CasesEvent` | Creator — the edit path never reassigns it |
+| `CaseAssets` | Creator — assigned only in `create_asset()` |
+| `Ioc` | Creator — but only since the unreleased change on `main`; before it, the last editor |
+
+`iocs_update()` used to overwrite it with `current_user.id` on every save, which
+contradicted its own meaning — the IOC list sorts that column as `opened_by`. It no
+longer does, but rows written earlier still hold whoever last edited them, so **code that
+needs an IOC's creator must not read this column**; use
+`case_iocs_db.get_ioc_creator()`, which resolves an actual creation record.
+
+Before surfacing a `user_id` as "added by" on any object, verify which it is by creating
+the object as one user, editing it as another, and checking whether the column moved.
+Reading the code is not enough — the write can be several layers away, and the two
+conventions look identical in the database.
+
+### `track_activity()` capitalizes the message, which lowercases the rest
+
+`track_activity()` stores `message.capitalize()`. That does two things worth knowing
+before you query `user_activity`:
+
+- The first character is uppercased, so `added ioc "..."` is stored as `Added ioc "..."`.
+  A case-sensitive `LIKE 'added ioc %'` returns **zero rows** and reads as "no such
+  activity was ever recorded".
+- `str.capitalize()` also **lowercases everything after** the first character, so any
+  value interpolated into the message is case-folded in the log. Compare
+  case-insensitively.
+
+Activity rows also store the values as they were *at the time*, so matching an object
+against its own activity row fails once that value has been edited. Treat that as
+unresolved rather than guessing at a near match.
+
 ### Module config schemas are frozen at first registration
 
 IRIS caches a module's configuration schema in `iris_module.module_config` when the module
