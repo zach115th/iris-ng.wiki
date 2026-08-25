@@ -117,11 +117,11 @@ Multi-turn; client owns the history array.
 The case context sent with every question covers notes, timeline, IOCs, assets, tasks and
 evidence — the full case, not just the tab you are on, so cross-referencing works.
 
-> **Evidence in the chat context is not in a released image yet.** Up to and including
+> **Evidence in the chat context is available from `IRIS-NG-v1.3.0`.** Up to and including
 > `IRIS-NG-v1.2.2`, the Evidence tab's assistant had its specialised prompt but no evidence
 > data behind it: asked which records lack a hash, it answers that it cannot see an evidence
-> inventory. That is a real limitation of the release, not a misconfiguration on your side.
-> Fixed on `main`, shipping in the next release.
+> inventory. That is a real limitation of those releases, not a misconfiguration on your
+> side. Upgrade to `IRIS-NG-v1.3.0` or later.
 
 **`?sync=true`** bypasses the job queue for scripted use.
 

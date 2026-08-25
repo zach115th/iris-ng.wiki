@@ -110,7 +110,9 @@ not just a name and a value.
 
 ### Every task in the DIM Tasks list shows a red ✗
 
-**Fixed in `IRIS-NG-v1.2.3`.** Before that, the list showed the failure icon on *every*
+**Fixed in `IRIS-NG-v1.3.0`.** (The fix was written for `IRIS-NG-v1.2.3`, which was never
+tagged and produced no image, so v1.3.0 is the first release carrying it.) Before that, the
+list showed the failure icon on *every*
 task, successful ones included — the state it compared against was a raw result blob rather
 than the task's status, so it never matched. The list was not reporting a problem; it could
 not report anything else.
@@ -169,7 +171,8 @@ every TLP, while the push publishes TLP:GREEN and TLP:CLEAR only. Check
 
 ### IOC sync fails with `duplicate key value violates unique constraint "misp_attribute_link_misp_attribute_id_key"`
 
-**Fixed in `IRIS-NG-v1.2.3`** (Alembic `d1a7c93f5e64`) — upgrade, and the migration applies
+**Fixed in `IRIS-NG-v1.3.0`** (Alembic `d1a7c93f5e64`; written for the never-tagged
+`IRIS-NG-v1.2.3`, so v1.3.0 is the first release that carries it) — upgrade, and the migration applies
 itself on the next start.
 
 The cause is worth knowing because it explains which of your IOCs are affected. The link
