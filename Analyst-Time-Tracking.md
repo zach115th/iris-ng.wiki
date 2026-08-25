@@ -32,7 +32,8 @@ migration-only constraint would be dropped.
 
 Entries can be created, edited, and deleted only while the case is **open**
 (`close_date IS NULL`). Closing a case locks its time entries; reopening unlocks
-them.
+them. See [Case Lifecycle](Case-Lifecycle) for everything else closing changes, and for
+the reviewer now required before a case can be closed at all.
 
 ## Logging time (UI)
 

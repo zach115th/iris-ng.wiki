@@ -21,6 +21,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
+| Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |

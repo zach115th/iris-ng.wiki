@@ -329,6 +329,27 @@ the object as one user, editing it as another, and checking whether the column m
 Reading the code is not enough — the write can be several layers away, and the two
 conventions look identical in the database.
 
+### A case can be closed two ways — guard both
+
+`close_case()` has exactly two callers, and they are reached from two different controls
+on the same modal:
+
+| Route | Caller |
+|---|---|
+| The **Close case** button | `manage_cases_routes.py::api_case_close` |
+| **State → Closed**, then Save | `business/cases.py::cases_update` |
+
+Anything gating or reacting to a case being closed has to cover both, or the State
+dropdown is a silent bypass of whatever the button enforces.
+
+Two details worth copying if you add another such gate:
+
+- `cases_update` only closes on a **transition** (`previous_case_state != case.state_id`).
+  A gate that ignores that will also block ordinary edits to already-closed cases.
+- `cases_update` applies the submitted fields **before** it evaluates the state change, so
+  a single save can legitimately set a field *and* close on the strength of it. Check the
+  incoming value, not the stored one, on that path.
+
 ### `track_activity()` capitalizes the message, which lowercases the rest
 
 `track_activity()` stores `message.capitalize()`. That does two things worth knowing

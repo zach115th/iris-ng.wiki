@@ -20,6 +20,24 @@ or `csrf_token` form field for `multipart/form-data` requests.
 | `POST` | `/api/v2/cases/<cid>/export` | Export case as AES-256-GCM encrypted `.iris-case` (password in body) |
 | `POST` | `/api/v2/cases/import` | Import encrypted `.iris-case` (multipart: `file` + `password`) |
 
+### Closing a case — the reviewer requirement is NOT enforced here
+
+The interface refuses to close a case that has no reviewer assigned (see
+[Case Lifecycle](Case-Lifecycle)). **The API does not.** Both of these still close a case
+with `reviewer_id` unset, and that is deliberate, so existing automation keeps working:
+
+| Method | Path | Notes |
+|---|---|---|
+| `POST` | `/manage/cases/close/<id>` | Closes directly |
+| `PUT` | `/api/v2/cases/<id>` | Closes as a side effect when `state_id` changes to the *Closed* state |
+
+Two consequences for API clients:
+
+- **Do not treat "closed" as implying "reviewed".** A case closed by a script or an n8n
+  workflow may have no reviewer at all, so a report that assumes otherwise will be wrong.
+- Resolve the *Closed* state by **name** from the case-states list rather than hardcoding
+  its ID — state IDs are assigned per deployment.
+
 ### AI surfaces (cases)
 
 | Method | Path | Description |
