@@ -5,19 +5,13 @@ Several case objects keep an audit trail of their own lifecycle in a
 object's modal. This page covers which objects have one, what each records, and the
 *Added by* line that shows who created an object without opening the panel.
 
-> **Partly not in a released image yet.** Asset history, the asset *Added by* line and
-> the IOC *Added by* line are on `main` and have not been tagged, so they are not in any
-> published image. Running from a clone gets you them; installing `IRIS-NG-v1.3.0` or
-> earlier does not. See [Changelog](Changelog). The event and IOC history panels
-> themselves are released and available now.
-
 ## Which objects have a history panel
 
 | Object | Where | Available from |
 |---|---|---|
 | **Timeline event** | Event modal — ⋮ → *History*, or the clock icon by the title | `v2.5.0-beta.1+iris-ng.6` |
 | **IOC** | IOC modal — ⋮ → *History*, or the clock icon by the title | `IRIS-NG-v1.0.0` |
-| **Asset** | Asset modal — ⋮ → *History*, or the clock icon by the title | unreleased (on `main`) |
+| **Asset** | Asset modal — ⋮ → *History*, or the clock icon by the title | `IRIS-NG-v1.4.0` |
 
 Notes, tasks, evidence and cases record some lifecycle entries internally but have no
 panel yet.
@@ -51,8 +45,8 @@ be answered without opening the panel.
 | Object | Line | Available from |
 |---|---|---|
 | **Timeline event** | On the timeline card footer *and* in the modal | `IRIS-NG-v1.3.0` |
-| **Asset** | In the asset modal | unreleased (on `main`) |
-| **IOC** | In the IOC modal | unreleased (on `main`) |
+| **Asset** | In the asset modal | `IRIS-NG-v1.4.0` |
+| **IOC** | In the IOC modal | `IRIS-NG-v1.4.0` |
 
 The name shown is the user's display name, with their login available on hover. Where a
 creation time is known it is shown alongside, in UTC.
@@ -104,7 +98,7 @@ history:
 |---|---|
 | Timeline event | `v2.5.0-beta.1+iris-ng.6` onward |
 | IOC | `IRIS-NG-v1.0.0` onward |
-| Asset | this unreleased version onward |
+| Asset | `IRIS-NG-v1.4.0` onward |
 
 An asset or IOC created before those points shows an empty history panel. That is
 expected and is not a fault — there is no record to recover, and none is invented.

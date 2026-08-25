@@ -102,7 +102,7 @@ An IOC's `user_id` used to be **reassigned to the caller on every update**. It i
 alone, so it holds the creator, matching assets and timeline events. No request or
 response shape changes.
 
-This is on `main` and is not in any released image yet — see [Changelog](Changelog).
+Available from `IRIS-NG-v1.4.0`.
 
 If you have a client, script or n8n workflow that reads this field as *last modified by*,
 it will stop changing on edit — use the `created`/`ioc updated` entries in

@@ -51,9 +51,9 @@ Up to and including `IRIS-NG-v1.3.0`, saving an edit to a time entry updated the
 The break was wider than that: once the modal had been reset — which happens simply by
 closing it — an ordinary *Log* click added **two** entries until the page was reloaded.
 
-Fixed under `IRIS-NG-v1.3.1`, which is **not yet released** — it is staged on `main` with
-no tag, so no image carries the fix and a clone of `main` is the only way to have it.
-**Entries already duplicated
+Fixed in `IRIS-NG-v1.4.0`. It was first staged under `IRIS-NG-v1.3.1`, which was
+**never released** — no tag or image was ever produced for that number, and its contents
+ride in `IRIS-NG-v1.4.0`. **Entries already duplicated
 are not cleaned up automatically** — delete the extras from the case's Time tab. Totals,
 the dashboard aggregates and estimated cost all recompute from the remaining rows, so
 removing a duplicate is sufficient.

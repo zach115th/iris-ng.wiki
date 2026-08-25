@@ -3,11 +3,6 @@
 How a case moves from open to closed, what closing actually changes, and the reviewer
 requirement that now gates it.
 
-> **The reviewer requirement is not in a released image yet.** It is on `main` and has not
-> been tagged, so a clone of `main` has it and installing `IRIS-NG-v1.3.0` or earlier does
-> not. See [Changelog](Changelog). Everything else on this page describes existing
-> behaviour.
-
 ## States
 
 Nine states are seeded on first boot. Three are protected and cannot be deleted —
@@ -29,6 +24,8 @@ rename in the database.
 State IDs are assigned per deployment — resolve them by name, never hardcode a number.
 
 ## A reviewer is required before closing
+
+> **Available from `IRIS-NG-v1.4.0`.**
 
 A case cannot be closed until a reviewer is assigned in the **Reviewer** field on the
 case's Info tab.

@@ -316,7 +316,7 @@ match. They did not.
 |---|---|
 | `CasesEvent` | Creator — the edit path never reassigns it |
 | `CaseAssets` | Creator — assigned only in `create_asset()` |
-| `Ioc` | Creator — but only since the unreleased change on `main`; before it, the last editor |
+| `Ioc` | Creator — but only from `IRIS-NG-v1.4.0`; before it, the last editor |
 
 `iocs_update()` used to overwrite it with `current_user.id` on every save, which
 contradicted its own meaning — the IOC list sorts that column as `opened_by`. It no
