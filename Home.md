@@ -1,6 +1,6 @@
 # IRIS-NG Wiki — Community Edition
 
-**IRIS-NG** is a community fork of [DFIR-IRIS](https://github.com/dfir-iris/iris-web) v2.5.0-beta.1 with native MISP integration, MISP nomenclature alignment, and an in-tree AI assistant layer. Upstream paused feature development in late 2024 and stranded `v2.5.0-beta.1` in beta; this fork picks up where it left off.
+**IRIS-NG** is a community fork of [DFIR-IRIS](https://github.com/dfir-iris/iris-web) v2.5.0-beta.1 with native MISP integration, MISP nomenclature alignment, and an in-tree AI assistant layer. It builds on the upstream `v2.5.0-beta.1` release, keeping the existing API surface compatible so n8n workflows, custom modules, and external integrations keep working unchanged.
 
 Everything documented in this wiki is the **Community Edition** — free and open source under LGPL-3.0, with no feature gates, no license key, and no telemetry. See [Community Edition](#community-edition) below.
 
