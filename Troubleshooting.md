@@ -215,8 +215,7 @@ Two reasons the button itself can appear to be missing:
 - **It is below the fold.** Up to and including `IRIS-NG-v1.4.0`, the account actions sit
   *after* the whole cyber-security skills catalogue — roughly 34 checkboxes further down
   the page — next to *Change password*. Scroll to the very bottom. Fixed in
-  `IRIS-NG-v1.4.1`, which is not yet released:
-  there is **no image you can currently pull** that carries the fix.
+  `IRIS-NG-v1.4.1`.
 
 The simpler route is to log out and back in: with enforcement on, login takes you straight
 into enrolment. Have your authenticator and your password ready — confirming enrolment
@@ -241,11 +240,10 @@ docker exec iriswebapp_db psql -U postgres -d iris_db \
 docker restart iriswebapp_app
 ```
 
-In `IRIS-NG-v1.4.1` the built-in administrator becomes exempt, so it can still log in and
+Since `IRIS-NG-v1.4.1` the built-in administrator is exempt, so it can still log in and
 reset another user's MFA from **Access Control → Users** without touching the database.
-That version is not yet released — there is **no image you can currently pull** that
-carries it — so on every version you can install today that account is subject to
-enforcement like any other, and the database route above is the only way out.
+On `IRIS-NG-v1.4.0` and earlier that account is subject to enforcement like any other,
+and the database route above is the only way out.
 
 ### Changing `IRIS_MFA_ENABLED` in `.env` does nothing
 

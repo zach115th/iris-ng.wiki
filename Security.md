@@ -18,7 +18,7 @@ accident.
 | Use a real TLS certificate | The default is self-signed. See [TLS Certificates](TLS-Certificates) |
 | Set `SERVER_NAME` to the real hostname | A mismatch warns in the browser even with a valid certificate |
 | Rotate the initial admin password | `IRIS_ADM_PASSWORD` is commented out by default, so the password is **generated and printed to the container log** on first boot — and container logs are rarely treated as secret. Setting it in `.env` instead just moves the secret into a file |
-| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings. In `IRIS-NG-v1.4.1` — not yet released, **no image you can currently pull** carries it — the built-in administrator becomes **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
+| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings. Since `IRIS-NG-v1.4.1` the built-in administrator is **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
 | Review case access grants | Default is `deny_all` — new users see nothing until granted, so grants are the thing that accumulates |
 | Restrict who can reach port 443 | A VPN or allowlist in front of the instance is worth more than any single setting below |
 
@@ -134,9 +134,8 @@ inline JavaScript out of the templates — a large change, not currently planned
 **`worker-src blob:`** is needed by the ACE editor, which spawns its syntax-checking worker
 from a blob URL.
 
-**The built-in administrator is exempt from MFA enforcement** — in `IRIS-NG-v1.4.1`, which
-is **not yet released**: there is **no image you can currently pull** that carries this, and
-on every released version that account is subject to enforcement like any other.
+**The built-in administrator is exempt from MFA enforcement** — since `IRIS-NG-v1.4.1`;
+on `IRIS-NG-v1.4.0` and earlier that account is subject to enforcement like any other.
 
 This is a deliberate break-glass decision, and the cost is direct: **whoever holds that
 one password bypasses multi-factor authentication entirely on the most privileged account

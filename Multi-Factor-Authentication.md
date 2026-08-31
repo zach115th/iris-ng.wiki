@@ -1,11 +1,9 @@
 # Multi-Factor Authentication
 
-> **Partly not yet released.** Exempt accounts, the *Set up MFA* label and the moved
-> account actions land in `IRIS-NG-v1.4.1`; there is **no image you can currently pull**
-> that carries them. On `IRIS-NG-v1.4.0` and earlier the button always reads
+> Exempt accounts, the *Set up MFA* label and the moved account actions require
+> `IRIS-NG-v1.4.1`. On `IRIS-NG-v1.4.0` and earlier the button always reads
 > *Reset MFA*, sits **below** the skills catalogue on the profile page, and **every**
-> account is subject to enforcement — including the built-in administrator. Everything
-> else on this page applies to released versions.
+> account is subject to enforcement — including the built-in administrator.
 
 A second factor on top of the password, using time-based one-time passwords (TOTP).
 
