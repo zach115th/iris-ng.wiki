@@ -2,8 +2,9 @@
 
 > **This page describes work that is not yet released.**
 > There is no image you can currently pull for `IRIS-NG-v2.0.0`.
-> The version number in every tree deliberately stays at 1.4.x until the release is cut,
-> and the newest installable release is documented in the [Changelog](Changelog).
+> A **source preview** is published on the repository's `dev` branch — see
+> [Trying the preview](#trying-the-preview-dev-branch) — but `main`, every tag, and the
+> newest installable release documented in the [Changelog](Changelog) are unchanged.
 > Nothing on this page changes how your current installation behaves.
 
 Version 2 is a single large release that adds a **detection-to-coordination pipeline** on
@@ -21,12 +22,15 @@ what the clusters revealed.
 | Area | State |
 |---|---|
 | Mail ingestion, mail rules, AI mail triage | Code complete — pending a live mailbox test |
-| Alert clusters and clustering rules | Code complete |
+| Alert clusters and clustering rules | Code complete — including the cluster triage workspace |
 | Investigation flows | Code complete |
 | Customer asset registry | Code complete |
 | Notifications, Home, Following | Code complete |
 | War rooms, situation reports | Code complete |
-| Case UI refresh | In progress — Assets tab done, other tabs pending |
+| Case UI refresh | Largely done — Assets, Indicators, Tasks, Evidence and Summary rebuilt; Notes and Graph pending |
+| Settings shell, announcement banners | Code complete |
+| Upgrade rehearsal from 1.4.x | Done — full migration chain verified against cloned real data |
+| Source preview (`dev` branch) | Available — see [Trying the preview](#trying-the-preview-dev-branch) |
 | Live AI backend pass | Not yet done |
 | Full browser pass | Not yet done |
 | Release (bump, images, tag) | Not started — the last step |
@@ -85,6 +89,29 @@ regeneration.
 
 Rules can be **tested against real alerts before enabling** and **backfilled** across
 existing ones, so you can see what a rule would have caught.
+
+### A triage workspace for clusters
+
+Clusters are worked from their own pages, not just listed:
+
+- **The cluster list** shows each cluster's severity, owner and status, and counts the
+  open clusters nobody owns yet — the *awaiting triage* queue.
+- **Severity is derived** from the member alerts' severities, with an explicit override
+  when you disagree; an override is labelled as such rather than pretending to be derived.
+- **Statuses** are open, investigating, dismissed, escalated and closed. At most one
+  active cluster exists per rule, customer and key combination, and reopening a cluster
+  whose key has since produced a newer active one is refused rather than minting a
+  duplicate.
+- **The detail page** carries the member alerts (removable individually), the assets and
+  indicators seen across the cluster — de-duplicated by identity, so the same indicator
+  imported by three alerts is one row — a correlation graph relating alerts, assets and
+  indicators, a timeline, an activity feed with comments and @mentions, and an editable
+  summary document that saves as you type.
+- **Escalate or merge**: a cluster escalates into a new case or merges into an existing
+  one using the same machinery as single-alert escalation, importing the members'
+  indicators and assets. An escalated cluster records which case it became.
+- **Alerts open pre-expanded** when reached from a cluster — a deep link to one alert
+  lands on the alerts page with that alert's detail already unfolded.
 
 ## Investigation flows attach checklists automatically
 
@@ -203,16 +230,23 @@ and severity are editable from the header — and the state control carries the 
 reviewer-before-close requirement as the rest of the product, described in
 [Case Lifecycle](Case-Lifecycle), so it is not a way around it.
 
-The **Assets tab** is the first tab rebuilt on the new pattern: a searchable list with
-compromise, analysis-status and indicator icons on each row, beside a detail panel with
-tabs for details, linked indicators, the asset's timeline events, its history, comments and
-linked evidence. Indicators and evidence can be searched, linked and unlinked from the
-panel, and asset details can be edited inline instead of in a modal. Linked evidence shows
+The **Assets, Indicators, Tasks and Evidence tabs** are rebuilt on a shared pattern: a
+searchable master list beside a detail panel with its own tabs — details, linked objects,
+the object's timeline appearances, its history, comments — and inline editing for the
+common fields. Objects can be linked and unlinked from the panel; linked evidence shows
 what the item actually is — type, size, hash, custody, where the drive physically sits —
-and flags an item with no hash recorded, because that is a finding.
+and flags an item with no hash recorded, because that is a finding. Everything drives the
+existing machinery: the same endpoints, the same modals as full editors, and the previous
+table views stay reachable behind a toggle. The Tasks page adds a kanban board and a
+dependency-tree view beside the flat table, and the Summary page places the AI commentary
+and the analyst's case summary side by side.
 
-The full editor modal remains for custom attributes, and the previous table view stays
-available.
+Navigation is re-sectioned — Operations (alerts, alert clusters), Investigation, Intel
+(the correlation workspace, now its own page) and Manage — and the administration pages
+gather under a single **Settings** entry with a shared rail, where mail rules, clustering
+rules, investigation flows and notification defaults each get their own page.
+Administrators can also publish **announcement banners** shown to every user until
+dismissed.
 
 Everything the case page already does is untouched by this work: the AI executive summary,
 the case chat bars, the dual timeline and its running analysis panel
@@ -237,12 +271,53 @@ still hold:
   ([AI Features](AI-Features)).
 - **No new runtime dependencies** for mail or notifications.
 
+## Trying the preview (`dev` branch)
+
+A **source preview** of version 2 is published as the repository's `dev` branch. It is a
+sanitized snapshot that is replaced wholesale on every update — the branch carries no
+history, so `git pull` will always fail on it; reset to the branch instead, as shown
+below.
+
+This is a preview, not a release: there is no version 2 image, so it is for **source
+builds only** — the Kubernetes chart cannot deploy it — and the items under
+[What still has to happen](#what-still-has-to-happen) are still open. Do not run it
+against data you cannot restore.
+
+To move an existing source install onto the preview:
+
+```bash
+# the only road back — see Upgrading below
+docker exec iriswebapp_db pg_dump -U postgres -Fc iris_db > iris_db_pre_v2.dump
+docker exec iriswebapp_db pg_dump -U postgres -Fc iris_tasks > iris_tasks_pre_v2.dump
+
+git fetch --all
+git checkout -B dev origin/dev
+docker compose -f docker-compose.dev.yml up -d --build --force-recreate --no-deps app worker ai_worker nginx
+```
+
+For every later update, repeat `git fetch --all && git reset --hard origin/dev`. If the
+clone was originally created with `--single-branch`, run
+`git remote set-branches origin '*'` once before fetching so `dev` is visible.
+
+Migrations run themselves on first boot, and the new features stay inert until you
+configure mail rules, clustering rules or flows. Returning to 1.4.x means restoring the
+database backup and checking out `main` again — see below for why the backup is not
+optional.
+
 ## Upgrading
 
-The upgrade will be a **single jump from 1.4.x**. Schema migrations apply automatically at
-boot, as they do today, and new tables are created on first start. The full chain is
-verified against a snapshot of real data before release by rewinding the database and
-restarting, not by reading the migration files.
+The upgrade is a **single jump from 1.4.x**. Schema migrations apply automatically at
+boot, as they do today, and new tables are created on first start.
+
+The full chain has been **rehearsed against a clone of real 1.4.x data**: every migration
+applies in one boot, and every pre-existing row survives. Two things that rehearsal proved
+are worth planning around:
+
+- **Take a database backup first.** The jump is one-way — once version 2 has booted, the
+  database is migrated forward and 1.4.x code refuses to start against it. Restoring the
+  backup is the rollback.
+- **Rebuild the images** (`--build`). Part of the interface ships as static assets baked
+  at build time; containers recreated without a rebuild serve the old ones.
 
 Install and upgrade steps themselves are unchanged — see [Getting Started](Getting-Started).
 
@@ -260,5 +335,6 @@ Before version 2.0.0 becomes something you can install:
    verification that the published images actually contain the code, not merely the right
    version string.
 
-Until step 4 finishes, there is no version 2 image, and this page describes intent rather
-than something you can run.
+Until step 4 finishes, there is no version 2 image — the
+[`dev` branch preview](#trying-the-preview-dev-branch) is the only way to run this, and
+only from source.
