@@ -1,11 +1,12 @@
 # Version 2.0.0 — Features and Progress
 
-> **This page describes work that is not yet released.**
-> There is no image you can currently pull for `IRIS-NG-v2.0.0`.
-> A **source preview** is published on the repository's `dev` branch — see
-> [Trying the preview](#trying-the-preview-dev-branch) — but `main`, every tag, and the
-> newest installable release documented in the [Changelog](Changelog) are unchanged.
-> Nothing on this page changes how your current installation behaves.
+> **Version 2.0.0 was released on 2026-09-04** as
+> [`IRIS-NG-v2.0.0`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.0):
+> `main` is now the version 2 line, published images carry it, and the
+> [Changelog](Changelog) documents it. **Before upgrading, read
+> [Upgrading](#upgrading) below — the jump is one-way and a database backup is the
+> only road back.** A few validation items were still open at release; they are
+> listed at [What was still open at release](#what-was-still-open-at-release).
 
 Version 2 is a single large release that adds a **detection-to-coordination pipeline** on
 top of the case management IRIS-NG already does: alerts can arrive by email, be grouped
@@ -30,10 +31,9 @@ what the clusters revealed.
 | Case UI refresh | Largely done — Assets, Indicators, Tasks, Evidence and Summary rebuilt; Notes and Graph pending |
 | Settings shell, announcement banners | Code complete |
 | Upgrade rehearsal from 1.4.x | Done — full migration chain verified against cloned real data |
-| Source preview (`dev` branch) | Available — see [Trying the preview](#trying-the-preview-dev-branch) |
 | Live AI backend pass | Not yet done |
 | Full browser pass | Not yet done |
-| Release (bump, images, tag) | Not started — the last step |
+| Release (bump, images, tag) | **Released 2026-09-04 as [`IRIS-NG-v2.0.0`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.0)** |
 
 "Code complete" means the feature is built and covered by automated checks and targeted
 two-account experiments, not that it has been through a full analyst walk-through. See
@@ -271,19 +271,15 @@ still hold:
   ([AI Features](AI-Features)).
 - **No new runtime dependencies** for mail or notifications.
 
-## Trying the preview (`dev` branch)
+## Running version 2
 
-A **source preview** of version 2 is published as the repository's `dev` branch. It is a
-sanitized snapshot that is replaced wholesale on every update — the branch carries no
-history, so `git pull` will always fail on it; reset to the branch instead, as shown
-below.
+Version 2 is on `main` and released as
+[`IRIS-NG-v2.0.0`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.0),
+with published images and chart `1.0.0` — a fresh install follows
+[Getting Started](Getting-Started) unchanged, and a full clone-build-boot of `main`
+has been verified end to end.
 
-This is a preview, not a release: there is no version 2 image, so it is for **source
-builds only** — the Kubernetes chart cannot deploy it — and the items under
-[What still has to happen](#what-still-has-to-happen) are still open. Do not run it
-against data you cannot restore.
-
-To move an existing source install onto the preview:
+To move an existing source install from 1.4.x:
 
 ```bash
 # the only road back — see Upgrading below
@@ -291,17 +287,18 @@ docker exec iriswebapp_db pg_dump -U postgres -Fc iris_db > iris_db_pre_v2.dump
 docker exec iriswebapp_db pg_dump -U postgres -Fc iris_tasks > iris_tasks_pre_v2.dump
 
 git fetch --all
-git checkout -B dev origin/dev
-docker compose -f docker-compose.dev.yml up -d --build --force-recreate --no-deps app worker ai_worker nginx
+git reset --hard origin/main
+docker compose -f docker-compose.dev.yml up -d --build --force-recreate
 ```
 
-For every later update, repeat `git fetch --all && git reset --hard origin/dev`. If the
-clone was originally created with `--single-branch`, run
-`git remote set-branches origin '*'` once before fetching so `dev` is visible.
+`main` is a sanitized snapshot whose history is replaced on publish, so `git pull`
+can fail on it; `git reset --hard origin/main` is the reliable update step. If you
+had been following the earlier **`dev`-branch preview**, that branch is superseded —
+move to `main` the same way.
 
 Migrations run themselves on first boot, and the new features stay inert until you
 configure mail rules, clustering rules or flows. Returning to 1.4.x means restoring the
-database backup and checking out `main` again — see below for why the backup is not
+database backup and checking out a 1.4.x tag — see below for why the backup is not
 optional.
 
 ## Upgrading
@@ -321,20 +318,20 @@ are worth planning around:
 
 Install and upgrade steps themselves are unchanged — see [Getting Started](Getting-Started).
 
-## What still has to happen
+## What was still open at release
 
-Before version 2.0.0 becomes something you can install:
+Version 2.0.0 shipped with three validation items deliberately still open — worth
+knowing if you lean on the affected surfaces:
 
 1. **A live mailbox test** — mail ingestion has been exercised end to end against test
    messages, but not yet against a real IMAP and SMTP server with real credentials.
 2. **A live AI backend pass** — the new AI surfaces have been proven with injected test
-   clients, which verifies the plumbing and what gets sent, but not model output quality.
-   Each one needs a run against a configured backend.
-3. **A full browser pass** across every new page.
-4. **The release itself** — version bump, a complete image rebuild, publish, tag, and
-   verification that the published images actually contain the code, not merely the right
-   version string.
+   clients (which verifies the plumbing and what gets sent, not model output quality),
+   and two of them — the asset and indicator profiles — have produced real output
+   against a configured backend. The rest have not yet had a live run.
+3. **A full browser pass** across every new page. Substantial portions have had
+   screenshot-driven browser review during development; a systematic sweep has not
+   happened.
 
-Until step 4 finishes, there is no version 2 image — the
-[`dev` branch preview](#trying-the-preview-dev-branch) is the only way to run this, and
-only from source.
+Everything else — the release itself, image verification, and the upgrade rehearsal —
+is done.
