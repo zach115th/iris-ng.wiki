@@ -195,12 +195,22 @@ docker compose -f docker-compose.dev.yml up -d --force-recreate --no-deps app wo
 
 ## Upgrading iris-ng
 
+> **Coming from 1.4.x?** The jump to version 2 is one-way and needs a database backup
+> first — follow [Upgrading to Version 2](Upgrading-to-Version-2) instead of the
+> commands below.
+
 Always use `--build --force-recreate` together:
 
 ```bash
-git pull
+git fetch --all
+git reset --hard origin/main
 docker compose -f docker-compose.dev.yml up -d --build --force-recreate
 ```
+
+(`git reset --hard`, not `git pull`: `main` is published as a snapshot whose history
+can be replaced, so `git pull` may fail with a divergent-branches error. The reset
+discards local edits to tracked files; `.env`, certificates and the database are
+untouched.)
 
 **Do not omit `--force-recreate`.** A plain `up --build` can leave `worker`
 and `ai_worker` on the old container while only `app` is rebuilt, causing ORM

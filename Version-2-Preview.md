@@ -316,7 +316,8 @@ are worth planning around:
 - **Rebuild the images** (`--build`). Part of the interface ships as static assets baked
   at build time; containers recreated without a rebuild serve the old ones.
 
-Install and upgrade steps themselves are unchanged — see [Getting Started](Getting-Started).
+The full step-by-step procedure, including verification and the rollback commands, is
+on [Upgrading to Version 2](Upgrading-to-Version-2).
 
 ## What was still open at release
 

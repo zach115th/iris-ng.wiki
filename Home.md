@@ -9,6 +9,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Topic | Page |
 |---|---|
 | Install and run (Docker Compose) | [Getting Started](Getting-Started) |
+| Upgrading a 1.4.x install to version 2 | [Upgrading to Version 2](Upgrading-to-Version-2) |
 | Something is broken — symptom-first index | [Troubleshooting](Troubleshooting) |
 | Using your own TLS certificate (Let's Encrypt, internal CA) | [TLS Certificates](TLS-Certificates) |
 | Hardening checklist, security-relevant settings, review history | [Security](Security) |
