@@ -1,5 +1,11 @@
 # Case Notifications
 
+> Since `IRIS-NG-v2.0.0` this per-case bell has a sibling: a **global** notification
+> system with an event catalog, per-user preferences and optional email — see
+> [Notifications](Notifications). The two answer different questions and coexist in
+> the header: this one is "what changed in *this case*", the global one is "what was
+> addressed to *me*".
+
 A bell in the header shows what changed in the case you are currently working,
 scoped strictly to that case. Switching context switches the feed: acknowledging
 case #9 leaves case #11's unread state untouched, and opening the bell on #11

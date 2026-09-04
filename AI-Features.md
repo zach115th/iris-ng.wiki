@@ -232,6 +232,29 @@ cache entries miss automatically (input_hash includes full prompt text).
 The narrative title and prose can be corrected by hand, and the correction also flows
 into the STIX export — see [Manual override](#manual-override).
 
+### New surfaces in `IRIS-NG-v2.0.0`
+
+Version 2 adds several surfaces, all following the same house rules — advisory, cached
+where they persist, never authoritative, and a failed generation is reported as a
+failure rather than stored as content:
+
+- **Mail triage** — refines a matched mail rule's severity/classification against the
+  live catalogs and extracts indicators from the body; what the model suggested is
+  recorded on the ingest log entry. See [Mail Rules](Mail-Rules).
+- **Cluster triage narrative** — what a cluster's alerts have in common and what to
+  check first, on the cluster's Summary tab; hand-editable with the same regeneration
+  guard as the correlation narrative. See [Alert Clusters](Alert-Clusters).
+- **Asset and indicator profiles** — a cached per-object profile on the rebuilt Assets
+  and IOC detail panels; opening an object reads the cache only, generation is an
+  explicit click.
+- **AI-drafted situation reports** — composes a draft from the linked cases' cached
+  summaries and the room's activity; the draft lands in the editor as a draft, and
+  **AI never publishes**. See [War Rooms](War-Rooms).
+
+> At release, the asset and indicator profiles had produced real output against a live
+> backend; the other new surfaces had been proven with injected test clients only —
+> plumbing verified, model output quality not yet reviewed.
+
 ## Manual override
 
 Two AI surfaces can be corrected by hand instead of re-rolling the model: the

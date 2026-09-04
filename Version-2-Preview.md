@@ -18,6 +18,11 @@ It is one release rather than six, because the pieces interlock: mail creates al
 clustering groups them, flows attach to what clustering produced, and war rooms coordinate
 what the clusters revealed.
 
+Each area has its own operational page: [Mail Rules](Mail-Rules) ·
+[Alert Clusters](Alert-Clusters) · [Investigation Flows](Investigation-Flows) ·
+[Customer Asset Registry](Customer-Asset-Registry) · [Notifications](Notifications) ·
+[War Rooms](War-Rooms). This page stays the tour.
+
 ## Status at a glance
 
 | Area | State |
@@ -37,11 +42,13 @@ what the clusters revealed.
 
 "Code complete" means the feature is built and covered by automated checks and targeted
 two-account experiments, not that it has been through a full analyst walk-through. See
-[What still has to happen](#what-still-has-to-happen).
+[What was still open at release](#what-was-still-open-at-release).
 
 ---
 
 ## Alerts can arrive by email
+
+> Operational detail: [Mail Rules](Mail-Rules).
 
 A mailbox becomes an alert source. IRIS-NG polls IMAP on a fixed interval and turns
 messages into alerts according to **mail rules** you define.
@@ -69,6 +76,8 @@ tells you whether a password is set, not what it is.
 Mail uses the Python standard library only. No new dependency, no external service.
 
 ## Related alerts group themselves into clusters
+
+> Operational detail: [Alert Clusters](Alert-Clusters).
 
 **Clustering rules** describe what makes two alerts part of the same activity: a set of
 conditions that select which alerts the rule governs, one or more **correlation keys**
@@ -115,6 +124,8 @@ Clusters are worked from their own pages, not just listed:
 
 ## Investigation flows attach checklists automatically
 
+> Operational detail: [Investigation Flows](Investigation-Flows).
+
 An **investigation flow** is a named checklist with ordered steps, some marked required.
 Conditions decide which alerts or clusters it attaches to — the same condition builder the
 clustering rules use.
@@ -131,6 +142,8 @@ clustering rules use.
   against it.
 
 ## An org-wide customer asset registry
+
+> Operational detail: [Customer Asset Registry](Customer-Asset-Registry).
 
 Assets currently live inside cases. Version 2 adds a **persistent registry per customer**,
 so a host is one entity across every case and alert it ever appeared in.
@@ -157,6 +170,8 @@ is linked to, and its change history.
 
 ## Notifications, a home page, and following
 
+> Operational detail: [Notifications](Notifications).
+
 A **notification system** replaces guessing what happened while you were away.
 
 - **A global bell** in the header, alongside the existing per-case updates bell
@@ -181,6 +196,8 @@ case header. Objects you cannot see are never revealed by a count.
 An **Overview** page gives a denser, sortable view of cases than the dashboard tiles.
 
 ## War rooms
+
+> Operational detail: [War Rooms](War-Rooms).
 
 A **war room** is a persistent, multi-case workspace for an incident that has outgrown one
 case — the first thing in IRIS-NG that is genuinely about several cases at once.

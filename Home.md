@@ -19,6 +19,13 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
+| Version 2 feature tour and status | [Version 2 Preview](Version-2-Preview) |
+| Mailbox → alerts: rules, ingest log, AI triage | [Mail Rules](Mail-Rules) |
+| Grouping related alerts, cluster triage workspace | [Alert Clusters](Alert-Clusters) |
+| Auto-attached checklists on alerts and clusters | [Investigation Flows](Investigation-Flows) |
+| One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
+| Multi-case incident workspaces, SitReps, stream | [War Rooms](War-Rooms) |
+| Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
@@ -74,6 +81,18 @@ IRIS-NG is community-maintained. Issues and pull requests are welcome.
 Migrating from vanilla DFIR-IRIS? See [Getting Started → Migrating from vanilla DFIR-IRIS](Getting-Started#migrating-from-vanilla-dfir-iris).
 
 ## What's new at a glance
+
+### Version 2 (`IRIS-NG-v2.0.0`, 2026-09-04)
+
+A detection-to-coordination pipeline on top of the existing case management: alerts
+arrive by [email](Mail-Rules), group themselves into [clusters](Alert-Clusters), carry
+[investigation checklists](Investigation-Flows), and — when an incident outgrows one
+case — get worked in a shared [war room](War-Rooms). Around that: a persistent
+[customer asset registry](Customer-Asset-Registry), a real
+[notification system](Notifications) with @mentions and following, a `/home` landing
+page, and a redesigned case interface. Full tour on
+[Version 2 Preview](Version-2-Preview); upgrade procedure on
+[Upgrading to Version 2](Upgrading-to-Version-2) — the jump is one-way, back up first.
 
 ### MISP integration
 - Native sync module (`IrisMISPSyncModule`) — case ↔ MISP event, IOC ↔ MISP attribute, TLP-driven distribution

@@ -172,6 +172,12 @@ external scan.
 |---|---|---|
 | 2026-08-05 | First internal review — 10 findings, all fixed | `IRIS-NG-v1.2.0` |
 | 2026-08-10 | External scanner — 3 further defects, all inherited from upstream | `IRIS-NG-v1.2.0` |
+| 2026-08/09 | Defects found during v2 development: a zero-access account could read the whole organisation's correlation data (and tag arbitrary cases), and a crafted `cid` URL parameter executed script (DOM XSS) on two pages | `IRIS-NG-v2.0.0` |
+
+> **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
+> image still carries the correlation access-control defect.** (The DOM-XSS pages are
+> v2-only surfaces; 1.4.x validates its equivalent parameters.) If you stay on 1.4.x,
+> weigh that against granting any account zero case access on a shared instance.
 
 The two that mattered most, both from the internal review:
 

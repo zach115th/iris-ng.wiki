@@ -1,22 +1,23 @@
 # Dashboard Analytics
 
-## Dashboard tabs
+## Where these views live
 
-`/dashboard` has four top-level tabs:
+> **Changed in `IRIS-NG-v2.0.0`.** The dashboard's tab bar is gone: `/dashboard` is
+> now purely the operational view (assigned cases, open alerts, recent activity,
+> attributed open tasks). The other three tabs became standalone pages, content
+> unchanged:
 
-| Tab | Purpose |
-|---|---|
-| **Operational** | Assigned cases, open alerts, recent activity, attributed open tasks |
-| **Metrics** | Sector matrices, case-tagging health, time-tracking aggregates |
-| **Correlation** | Cross-case IOC clusters, D3 graph, campaign tags, AI narratives |
-| **Inventory** | Physical evidence drive tracking, barcode lookup, drive lifecycle |
+| View | Now at | Covered in |
+|---|---|---|
+| **Metrics** — sector matrices, case-tagging health, time-tracking aggregates | `/manage/metrics` (sidebar: Manage) | this page, below |
+| **Correlation** — cross-case IOC clusters, graph, campaign tags, AI narratives | `/correlation` (sidebar: Intel) | [IOC Correlation](IOC-Correlation) |
+| **Inventory** — evidence drive tracking, barcode lookup, drive lifecycle | `/manage/inventory` (sidebar: Manage) | [Evidence Inventory](Evidence-Inventory) |
 
-> The Correlation tab is covered in [IOC Correlation](IOC-Correlation).  
-> The Inventory tab is covered in [Evidence Inventory](Evidence-Inventory).
+On 1.4.x, all four remain tabs on `/dashboard`.
 
 ---
 
-## Metrics tab
+## Metrics
 
 `GET /api/v2/dashboard/metrics?start=&end=&ci_year=&tag_year=`
 

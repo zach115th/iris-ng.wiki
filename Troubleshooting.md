@@ -22,6 +22,26 @@ expected, and it names nothing useful.
 
 ## Upgrading
 
+### Boot fails with `Can't locate revision <hex>`
+
+You are running 1.4.x code against a database that version 2 has already migrated. The
+v2 migrations are one-way — the choices are completing the upgrade, or restoring the
+pre-upgrade database backup. Full procedure and rollback commands:
+[Upgrading to Version 2](Upgrading-to-Version-2).
+
+### `git pull` fails with `Need to specify how to reconcile divergent branches`
+
+`main` is published as a sanitized snapshot whose history can be replaced, so a clone's
+history diverges from it. Update with:
+
+```bash
+git fetch --all
+git reset --hard origin/main
+```
+
+This discards local edits to tracked files; `.env`, certificates and the database live
+outside the tracked tree and are untouched.
+
 ### After an upgrade, background tasks fail but the app looks fine
 
 Typical shape: a module hook or a case-create task fails with a SQLAlchemy

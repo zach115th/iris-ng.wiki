@@ -8,8 +8,30 @@ All new IRIS-NG features are exposed under `/api/v2/`. The legacy API (`/case/..
 
 **Authentication:** API key via `Authorization: Bearer <key>`, or session cookie.
 
-**CSRF:** `POST/PUT/DELETE` requires `X-CSRFToken` header (read from `<input id="csrf_token">`),
-or `csrf_token` form field for `multipart/form-data` requests.
+**CSRF:** API-key clients need nothing — a request carrying `Authorization` is exempt
+from CSRF validation entirely. Browser/session-cookie `POST`s must carry `csrf_token`
+**in the request body** (a JSON field, or a form field for `multipart/form-data`), read
+from `<input id="csrf_token">`. The `X-CSRFToken` *header* is never read by any code
+path — sending only the header fails with `400 Invalid CSRF token`.
+
+---
+
+## New endpoint families in `IRIS-NG-v2.0.0`
+
+All additive; nothing existing changed shape. Each family is documented on its feature
+page:
+
+| Family | Prefix | Feature page |
+|---|---|---|
+| Alert clusters + clustering rules | `/api/v2/alert-clusters`, `/api/v2/alert-clustering-rules` | [Alert Clusters](Alert-Clusters) |
+| Investigation flows | `/api/v2/investigation-flows`, `/api/v2/flow-attachments` | [Investigation Flows](Investigation-Flows) |
+| Customer asset registry | `/api/v2/customer-assets` | [Customer Asset Registry](Customer-Asset-Registry) |
+| Mail rules, ingest log, mail connection tests | `/api/v2/mail-rules`, `/api/v2/mail` | [Mail Rules](Mail-Rules) |
+| Notifications, preferences, following | `/api/v2/notifications`, `/api/v2/follow` | [Notifications](Notifications) |
+| War rooms (stream, tasks, notes, SitReps, teams, correlation) | `/api/v2/war-rooms` | [War Rooms](War-Rooms) |
+| Case header / peek (read-scoped case summaries for the new UI) | `/api/v2/cases/<id>/header`, `/api/v2/cases/<id>/peek` | — |
+
+`/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).
 
 ---
 

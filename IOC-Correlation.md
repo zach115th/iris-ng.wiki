@@ -2,8 +2,14 @@
 
 ## Overview
 
-The **Correlation** tab on `/dashboard` surfaces IOCs that appear in multiple cases,
-groups them into clusters, and lets analysts apply campaign tags and generate AI narratives.
+The correlation workspace surfaces IOCs that appear in multiple cases, groups them into
+clusters, and lets analysts apply campaign tags and generate AI narratives.
+
+> **Where it lives.** Since `IRIS-NG-v2.0.0` the workspace is its own page at
+> `/correlation` (sidebar: **Intel**), and each [war room](War-Rooms) carries a
+> Correlation tab running the same views over the room's attached cases. On 1.4.x it is
+> the **Correlation** tab on `/dashboard`. Everything below applies to both — the
+> engine and every `/api/v2/correlation/` endpoint are identical.
 
 No new database tables — correlation is computed on-the-fly from the existing `Ioc` table
 using `(ioc_value, ioc_type_id)` equality.
