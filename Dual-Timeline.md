@@ -233,6 +233,30 @@ Clicking the pill calls `irisWorkingTimeline.toggleSort()`, which reverses
 
 Both sort toggles default to **newest-first** (`▼`) on page load.
 
+## Collapsible day groups
+
+> **On `main`, not yet released.** Lands in the next release after `IRIS-NG-v2.0.1` ([#105](https://github.com/zach115th/iris-ng/issues/105)).
+
+Every **date pill is clickable** — on the master timeline and in the working-timeline
+panel — and folds that day's events to cut scrolling on large timelines. A folded day
+keeps its pill with a caret state marker and an explicit **"N hidden"** count, so a
+collapsed day is never mistaken for an empty one. **Collapse all days / Expand all
+days** live in the case header's `⋯` menu under a *Days* section and act on both
+timelines.
+
+Behaviour worth knowing:
+
+- **Everything starts expanded.** Folded days are remembered **per case in your
+  browser** (localStorage) and survive reloads, filter re-renders and sort flips.
+  The memory is per browser — another analyst, or another machine, starts expanded.
+- **Deep links always win on arrival.** Opening a shared-event link whose target
+  sits in a remembered-folded day auto-opens that day before the scroll-and-highlight
+  runs. The lingering URL fragment does not pin the day open afterwards — folding it
+  again by hand sticks.
+- Folding is **display-only**: filters, search, exports and the AI timeline surfaces
+  see every event regardless of fold state.
+- The sort pill next to the first date badge is never folded.
+
 ## Adding a new ingest source
 
 1. Create `source/app/iris_engine/working_timeline/<source>_parser.py`

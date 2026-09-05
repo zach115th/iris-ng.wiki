@@ -93,8 +93,10 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
   summary and first SitRep from the correlation narrative you already reviewed.
   **Rooms are never created automatically**, and promoting the same group twice is
   refused while its room lives.
-- Inside a room, the **Correlation tab** runs the shared-indicator table, the graph,
-  campaign tagging, the per-IOC context drawer, the STIX export and the
+- Inside a room, the **Correlation tab** lists the shared indicators — as the same
+  cards the [correlation workspace](IOC-Correlation) shows, rendered by one shared
+  renderer, on `main` and not yet released — plus campaign tagging, the per-IOC
+  context drawer, the STIX export and the
   [MISP campaign push](MISP-Cluster-Publishing) over the room's attached cases.
 - Outbound sharing keeps the TLP rules: most-restrictive-wins, unset TLP is not
   shareable, and both exports report how many indicators were withheld — a partial

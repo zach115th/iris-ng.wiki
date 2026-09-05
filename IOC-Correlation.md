@@ -22,7 +22,8 @@ using `(ioc_value, ioc_type_id)` equality.
    A pair is linked when that count reaches the *Min shared IOCs per case pair* threshold
 3. Build clusters from the surviving links via union-find; `cluster_id = MD5[:8]` of sorted case IDs
 4. Compute per-cluster decay and confidence scores
-5. Render cluster cards, the Shared IOCs table and the D3 force-directed graph
+5. Render cluster cards, the Shared IOCs card list with its cross-case detail panel,
+   and the D3 force-directed graph
 
 **TLP is not a correlation filter.** Every indicator participates regardless of its TLP.
 The restriction applies when indicators *leave* the instance — see
@@ -152,20 +153,34 @@ draw to the `shown.bs.tab` event.
 D3 v7 is vendored locally at `ui/public/assets/js/plugin/d3.v7.min.js` — the
 `script-src 'self'` CSP blocks CDN loads.
 
-## Shared IOC click-through drawer
+## Shared IOC cards and the cross-case detail panel
 
-Clicking any row in the Shared IOCs table opens a slide-in drawer with per-case context:
+> **On `main`, not yet released.** The card layout below lands in the next release after `IRIS-NG-v2.0.1`; released images still show the earlier table + slide-in drawer.
+
+The Shared IOCs section is a **two-pane master/detail**: a card list on the left (IOC
+value, type chip, TLP badge, named case chips, case count) and a pinned detail panel on
+the right. Selecting a card loads its per-case context into the panel:
 - Case name / client / classification / severity / open-closed status
 - **That case's own TLP badge** for the indicator — see [TLP handling](#tlp-handling)
 - IOC tags and case-level tags (violet chips)
 - IOC description (`ioc_description` on the `Ioc` row)
 - Linked notes with rendered markdown snippets
 
+A **Table view** link in the section header brings back the earlier flat table; the
+cluster filter applies to both views. The [war-room Correlation tab](War-Rooms) renders
+the **same cards through the same shared renderer**
+(`includes/corr_ioc_shared.html`) and keeps its slide-in drawer for the detail — the
+two surfaces cannot drift because there is exactly one card builder and one per-case
+context renderer.
+
 `Ioc.ioc_tags` is **comma-separated** (e.g. `persistence,lateral-movement,T1053.005`).
 Split on `/[,|]/`, not `'|'` alone.
 
-The drawer is implemented in vanilla JS (`document.createElement` for escaping, `fetch()`
-for the API call) — jQuery (`$`) may not be loaded when inline scripts in content blocks run.
+The renderers are vanilla JS (`document.createElement` construction, `fetch()` for the
+API call) — jQuery (`$`) may not be loaded when inline scripts in content blocks run —
+and case ids are validated and re-derived before they reach any link. A per-element
+sequence guard drops stale responses, so selecting a second IOC while the first is
+still loading can never show the wrong details.
 
 Note snippets are server-rendered via `mistletoe` (`_render_md()`). When the matched line
 is inside a markdown table, `_extract_snippet()` expands upward/downward to the full
@@ -179,7 +194,7 @@ renders the same enriched per-case cards. Note references use:
 1. Formal `IocNoteLink` rows (labeled *sourced from*)
 2. Substring fallback (labeled *mentioned in*)
 
-Note chips show title only (per-IOC modal). The Shared IOC drawer shows title + snippet.
+Note chips show title only (per-IOC modal). The Shared IOC detail panel shows title + snippet.
 
 ## Applying a campaign tag
 
@@ -312,12 +327,13 @@ rather than handing back an empty bundle that looks like a cluster with nothing 
 
 ### TLP badge
 
-The Shared IOCs table carries a **TLP** column and each per-case card in the click-through
-drawer carries a badge. They deliberately show different things:
+Each Shared IOC card carries a **TLP** badge (as does the legacy table's TLP column) and
+each per-case card in the detail panel carries its own. They deliberately show different
+things:
 
-- **Table** — the most restrictive TLP across all of the indicator's appearances, because
-  that is what governs publication
-- **Drawer** — each case's own label, because seeing the disagreement is the point
+- **Card / table row** — the most restrictive TLP across all of the indicator's
+  appearances, because that is what governs publication
+- **Per-case detail** — each case's own label, because seeing the disagreement is the point
 
 A padlock marks indicators that will not be included in an export or push, so the handling
 rule is visible where the analyst is acting rather than only on the IOC record itself.
