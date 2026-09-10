@@ -95,7 +95,7 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
   refused while its room lives.
 - Inside a room, the **Correlation tab** lists the shared indicators — as the same
   cards the [correlation workspace](IOC-Correlation) shows, rendered by one shared
-  renderer, on `main` and not yet released — plus campaign tagging, the per-IOC
+  renderer since `IRIS-NG-v2.0.2` — plus campaign tagging, the per-IOC
   context drawer, the STIX export and the
   [MISP campaign push](MISP-Cluster-Publishing) over the room's attached cases.
 - Outbound sharing keeps the TLP rules: most-restrictive-wins, unset TLP is not

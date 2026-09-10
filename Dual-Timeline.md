@@ -235,7 +235,7 @@ Both sort toggles default to **newest-first** (`▼`) on page load.
 
 ## Collapsible day groups
 
-> **On `main`, not yet released.** Lands in the next release after `IRIS-NG-v2.0.1` ([#105](https://github.com/zach115th/iris-ng/issues/105)).
+> Added in [`IRIS-NG-v2.0.2`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.2) ([#105](https://github.com/zach115th/iris-ng/issues/105)).
 
 Every **date pill is clickable** — on the master timeline and in the working-timeline
 panel — and folds that day's events to cut scrolling on large timelines. A folded day

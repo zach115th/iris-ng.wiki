@@ -57,16 +57,46 @@ The clock starts at **case closure**, not at drive assignment — the intent is 
 
 No indicator appears when the policy is NULL.
 
-## Barcode lookup
+## Barcode and case lookup
 
-The **Scan / enter barcode** card at the top of the Inventory tab resolves a barcode to its
-drive, location, current case, and linked evidence items:
+The **Scan a bar code or search by case** card at the top of the Inventory page resolves a
+barcode to its drive, location, current case, and linked evidence items:
 
 ```
 GET /api/v2/dashboard/inventory/lookup?barcode=<value>
 ```
 
-Matching is exact first, then case-insensitive fallback.
+Matching is exact first, then case-insensitive fallback. This form is unchanged and is
+what the Register Evidence modal and the card view still call.
+
+Since `IRIS-NG-v2.0.2` ([#97](https://github.com/zach115th/iris-ng/issues/97)) the scan
+bar itself uses a search mode that also matches **a case**:
+
+```
+GET /api/v2/dashboard/inventory/lookup?q=<term>
+```
+
+`q` is tried as a barcode **and** as a case reference — a case name substring, a case
+number (`19` or `#19`) or a SOC id, case-insensitive. Case matches cover two relations:
+the drive's **assigned** case, and any case whose evidence items are **stored on** the
+drive (which is what answers "which drive holds case X's evidence" for drives registered
+before the one-case-per-drive rule). The response keeps the two results apart:
+
+```json
+{
+  "query": "19",
+  "barcode_match": { ...drive payload... } | null,
+  "case_matches": [ ...drive payloads... ],
+  "case_matches_truncated": false
+}
+```
+
+A term that is both a bar code and a case number returns **both** — neither shadows the
+other. The barcode-matched drive is not repeated inside `case_matches`, and
+`case_matches_truncated` is set when the list was capped (25), so a capped result never
+reads as a complete one. The page renders a single hit in full, a single case match with
+a *matched on the drive's case, not its bar code* note, and multiple hits as labelled
+**Bar code match** / **Case matches** sections with a chooser.
 
 ### Barcode auto-link in the Register Evidence modal
 
@@ -182,7 +212,8 @@ applies the migration and flushes the Jinja template cache.
 | `PUT` | `/api/v2/dashboard/inventory/drives/<id>` | Update drive (sparse) |
 | `DELETE` | `/api/v2/dashboard/inventory/drives/<id>` | Delete drive (evidence rows survive, `drive_id` → NULL) |
 | `POST` | `/api/v2/dashboard/inventory/drives/<id>/wipe` | Wipe and return to circulation |
-| `GET` | `/api/v2/dashboard/inventory/lookup?barcode=` | Resolve barcode → drive + case + evidence items |
+| `GET` | `/api/v2/dashboard/inventory/lookup?barcode=` | Resolve barcode → drive + case + evidence items (400 on miss) |
+| `GET` | `/api/v2/dashboard/inventory/lookup?q=` | Search by barcode **and** case name / number / SOC id → `barcode_match` + `case_matches` (since `IRIS-NG-v2.0.2`) |
 
 `GET drives` response includes `overdue: bool` on each drive object when a retention policy is
 configured. Clients that display a status should check this field.

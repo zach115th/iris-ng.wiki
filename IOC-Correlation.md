@@ -155,7 +155,7 @@ D3 v7 is vendored locally at `ui/public/assets/js/plugin/d3.v7.min.js` — the
 
 ## Shared IOC cards and the cross-case detail panel
 
-> **On `main`, not yet released.** The card layout below lands in the next release after `IRIS-NG-v2.0.1`; released images still show the earlier table + slide-in drawer.
+> Added in [`IRIS-NG-v2.0.2`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.2). Earlier releases show the table + slide-in drawer that the *Table view* toggle still reaches.
 
 The Shared IOCs section is a **two-pane master/detail**: a card list on the left (IOC
 value, type chip, TLP badge, named case chips, case count) and a pinned detail panel on
