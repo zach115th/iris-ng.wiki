@@ -77,7 +77,12 @@ GET /api/v2/dashboard/inventory/lookup?q=<term>
 ```
 
 `q` is tried as a barcode **and** as a case reference — a case name substring, a case
-number (`19` or `#19`) or a SOC id, case-insensitive. Case matches cover two relations:
+number (`19` or `#19`) or a SOC id, case-insensitive. The next release
+([#106](https://github.com/zach115th/iris-ng/issues/106), not yet released) also
+matches the case's **customer name** the same way, so a customer search lists every
+drive holding anything of that customer; each match then names the customer beside the
+case, and the drive-inventory list's own search box and cards gain the customer too.
+Case matches cover two relations:
 the drive's **assigned** case, and any case whose evidence items are **stored on** the
 drive (which is what answers "which drive holds case X's evidence" for drives registered
 before the one-case-per-drive rule). The response keeps the two results apart:
@@ -213,7 +218,7 @@ applies the migration and flushes the Jinja template cache.
 | `DELETE` | `/api/v2/dashboard/inventory/drives/<id>` | Delete drive (evidence rows survive, `drive_id` → NULL) |
 | `POST` | `/api/v2/dashboard/inventory/drives/<id>/wipe` | Wipe and return to circulation |
 | `GET` | `/api/v2/dashboard/inventory/lookup?barcode=` | Resolve barcode → drive + case + evidence items (400 on miss) |
-| `GET` | `/api/v2/dashboard/inventory/lookup?q=` | Search by barcode **and** case name / number / SOC id → `barcode_match` + `case_matches` (since `IRIS-NG-v2.0.2`) |
+| `GET` | `/api/v2/dashboard/inventory/lookup?q=` | Search by barcode **and** case name / number / SOC id → `barcode_match` + `case_matches` (since `IRIS-NG-v2.0.2`); customer name too, with `case.client_name` on each match (not yet released, #106) |
 
 `GET drives` response includes `overdue: bool` on each drive object when a retention policy is
 configured. Clients that display a status should check this field.
