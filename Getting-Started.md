@@ -212,6 +212,25 @@ can be replaced, so `git pull` may fail with a divergent-branches error. The res
 discards local edits to tracked files; `.env`, certificates and the database are
 untouched.)
 
+### Update notifications
+
+> Not yet released — this section describes the next release.
+
+When a newer release exists on GitHub, a strip at the top of every page except Home
+says so (the Home strip is reserved for your own announcements from Settings →
+Banners), and a small icon appears next to the version in the sidebar. Everyone sees
+the notice and can hide it for their browser until the next release; server
+administrators also get the release link and a **How to upgrade** panel with the
+commands above and the release notes. To pin to the announced release rather than the
+tip of `main`, the panel uses `git reset --hard IRIS-NG-v<version>` after
+`git fetch --all --tags`.
+
+The check reads `https://api.github.com/repos/zach115th/iris-ng/releases/latest`
+through the proxy configured on Server Settings → General, caches the answer for six
+hours, and shows nothing when GitHub is unreachable. **Server Settings → System →
+Updates** has the **Check for new releases** toggle (on by default; turn it off for
+air-gapped deployments) and a **Check now** button.
+
 **Do not omit `--force-recreate`.** A plain `up --build` can leave `worker`
 and `ai_worker` on the old container while only `app` is rebuilt, causing ORM
 mapper state mismatches that crash hook tasks with a `NotImplementedError` deep

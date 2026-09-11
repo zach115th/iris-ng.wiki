@@ -57,7 +57,7 @@ Everything in the [iris-ng repository](https://github.com/zach115th/iris-ng) and
 | **Telemetry** | None. IRIS-NG does not report usage anywhere |
 | **Hosting** | Self-hosted. Case data, evidence, and AI prompts stay on your infrastructure |
 
-If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network — and the AI layer is entirely optional, with every other feature working normally when no backend is configured. The one component that reaches the public internet on its own is the Sponsor tab in Server Settings, which reads the project's `FUNDING.yml` from GitHub; it degrades to an empty panel when that is unreachable.
+If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network — and the AI layer is entirely optional, with every other feature working normally when no backend is configured. Two components reach the public internet on their own, both read-only against GitHub and both silent when it is unreachable: the Sponsor tab in Server Settings (reads the project's `FUNDING.yml`) and the release check behind the update banner (reads the newest release; Server Settings → System → Updates turns it off).
 
 ## Contributing and support
 
@@ -148,5 +148,6 @@ page, and a redesigned case interface. Full tour on
 - Two-slot AI backend admin UI (primary + alt, hot-swap with no restart)
 - Per-feature AI backend overrides (pin individual surfaces to a specific slot)
 - Tabbed `/manage/settings` (General / Security / AI / Analyst / Storage / System)
-- Sponsor tab — funding links read from the project's GitHub `FUNDING.yml` at runtime; the one component that reaches the public internet, and it degrades to an empty panel when unreachable
+- Sponsor tab — funding links read from the project's GitHub `FUNDING.yml` at runtime; degrades to an empty panel when unreachable
+- Update banner (not yet released) — a strip on every page except Home when a newer release is available; administrators get the release link and upgrade commands, everyone can hide it until the next release; toggle under System → Updates. See [Getting Started](Getting-Started#update-notifications)
 - Data retention policy (Storage tab) — configures a threshold in months; evidence drives in use beyond the threshold receive an overdue indicator on the Inventory tab
