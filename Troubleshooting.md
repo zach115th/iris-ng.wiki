@@ -222,6 +222,19 @@ at one MISP attribute, which is what MISP models.
 
 ## Authentication
 
+### A user sees "ACCESS DENIED … case #1" right after logging in, and the switcher fails with a CSRF error
+
+Fixed in `IRIS-NG-v2.1.0`; on earlier versions the workaround was to grant every
+user access to the lowest-numbered case. Two inherited defects stacked: the session's
+starting case was the lowest case id in the database, chosen with no access check, so
+anyone without that case landed on the access-denied page on their first case-scoped
+click (the sidebar **Case** link, a bare `/case`); and the case switcher on that page —
+the only way out — posted no CSRF token because the page renders no form, so every
+switch returned `400 Invalid CSRF token`. Since 2.1.0 the starting case is the lowest
+one the user can actually open (a user with no case access lands on Home) and the
+switcher carries its own token on every page. If you granted everyone case #1 as a
+workaround, you can revoke it after upgrading.
+
 ### There is no MFA enrolment QR code on "My settings"
 
 There is not meant to be one. The profile page shows a **button** — *Set up MFA*, or

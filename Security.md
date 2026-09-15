@@ -47,7 +47,7 @@ contact the internet on their own, both read-only GET requests to GitHub carryin
 nothing about your instance beyond the running version string in the User-Agent: the
 Sponsor tab on Server Settings (reads the project's `FUNDING.yml` when you open that
 tab) and the release check behind the update banner (reads the newest release, cached
-for six hours; not yet released — turn it off under Server Settings → System → Updates
+for six hours; turn it off under Server Settings → System → Updates
 for air-gapped deployments). Both honour the configured proxy and fail silently.
 
 **Passwords** use bcrypt, which generates a per-password salt. `.iris-case` exports use

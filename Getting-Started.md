@@ -214,9 +214,7 @@ untouched.)
 
 ### Update notifications
 
-> Not yet released — this section describes the next release.
-
-When a newer release exists on GitHub, a strip at the top of every page except Home
+Since `IRIS-NG-v2.1.0`. When a newer release exists on GitHub, a strip at the top of every page except Home
 says so (the Home strip is reserved for your own announcements from Settings →
 Banners), and a small icon appears next to the version in the sidebar. Everyone sees
 the notice and can hide it for their browser until the next release; server

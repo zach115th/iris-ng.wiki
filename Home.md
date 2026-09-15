@@ -149,5 +149,5 @@ page, and a redesigned case interface. Full tour on
 - Per-feature AI backend overrides (pin individual surfaces to a specific slot)
 - Tabbed `/manage/settings` (General / Security / AI / Analyst / Storage / System)
 - Sponsor tab — funding links read from the project's GitHub `FUNDING.yml` at runtime; degrades to an empty panel when unreachable
-- Update banner (not yet released) — a strip on every page except Home when a newer release is available; administrators get the release link and upgrade commands, everyone can hide it until the next release; toggle under System → Updates. See [Getting Started](Getting-Started#update-notifications)
+- Update banner — a strip on every page except Home when a newer release is available; administrators get the release link and upgrade commands, everyone can hide it until the next release; toggle under System → Updates. See [Getting Started](Getting-Started#update-notifications)
 - Data retention policy (Storage tab) — configures a threshold in months; evidence drives in use beyond the threshold receive an overdue indicator on the Inventory tab
