@@ -69,30 +69,14 @@ survives every proxy that plain HTTPS survives.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
   appear read-only, viewer-access-checked.
-- **ICS forms** (not yet released) — when the first case is attached to a room, three
-  notes are seeded into an `ICS` folder from bundled Incident Command System templates:
-  **ICS 201** Incident Briefing, **ICS 202** Incident Objectives and **ICS 203**
-  Organization Assignment List. They are prefilled with what the room already knows —
-  incident name, date/time, the attached cases (customer, severity, state, opened,
-  owner), the lead as Incident Commander, the members and their room roles — and every
-  other field is left as `—` for the Incident Commander. One set per room: attaching
-  another case adds nothing and never edits a seeded note, which belongs to the analyst
-  from then on. The clipboard icon in the Notes rail header ("Seed ICS forms") adds any
-  form that is missing — a deleted one, or a room from before this feature — and leaves
-  the rest alone. Templates are bundled with the release; editing them per instance is
-  on the backlog.
-- **AI pass over the ICS forms** (not yet released) — three passes, in order:
-  the deterministic seed above, then the AI, then you. When an AI backend is configured
-  ([AI Features](AI-Features)), the seed is followed by a pass that proposes text for
-  the fields still marked `—` from the attached cases' material: the 201 situation
-  summary, objectives, actions and resources; the 202 objectives, command emphasis and
-  site-safety answer; and 203 positions, which may only name room members or case
-  owners (the lead is already Incident Commander, and one person holds one position —
-  anything else the model proposes is discarded). It fills only empty fields and never
-  rewrites what the seed or an analyst wrote, so running it again is safe. Every fill is
-  marked: a line at the top of the note lists what the AI filled, and each filled field
-  carries an "AI draft" line to delete once reviewed. The sparkle icon in the Notes rail
-  header runs the pass on demand; a failed call leaves the forms untouched.
+- **ICS forms** (not yet released) — when the first case is attached, three notes are
+  seeded into an `ICS` folder from bundled Incident Command System templates (**ICS
+  201** Incident Briefing, **ICS 202** Incident Objectives, **ICS 203** Organization
+  Assignment List), prefilled with what the room already knows, then completed by an
+  AI pass that fills only the fields still empty and marks every fill, then handed to
+  the Incident Commander. One set per room; a seeded note is never rewritten. The
+  clipboard and sparkle icons in the Notes rail header run the seed and the AI pass on
+  demand. Full detail on the [ICS Forms](ICS-Forms) page.
 
 ## Situation reports
 

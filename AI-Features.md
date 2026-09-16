@@ -255,6 +255,28 @@ failure rather than stored as content:
 > backend; the other new surfaces had been proven with injected test clients only —
 > plumbing verified, model output quality not yet reviewed.
 
+### AI pass over the ICS forms (not yet released)
+
+The [ICS forms](ICS-Forms) a war room seeds on its first case attach are completed in
+a second pass by the model: it proposes text for the fields the deterministic seed left
+empty — situation summary, objectives, actions, resources, command emphasis, and ICS
+203 positions — from the attached cases' descriptions, cached executive summaries,
+tasks and recent activity. Three properties make it safe to run unattended:
+
+- it fills **only empty fields**, so nothing a person wrote is ever rewritten, and a
+  re-run over unchanged data costs no model call;
+- **every fill is marked** — a header line on the note names what the AI filled, and
+  each filled block carries an *AI draft* line the Incident Commander deletes after
+  review;
+- **ICS 203 names are validated server-side** against room members and case owners
+  (the lead is already Incident Commander; one person, one position); an invented
+  name is dropped, never written.
+
+It runs automatically after the seed when a backend is configured and on demand from
+the Notes rail. A failed or unparseable reply changes nothing. Reasoning models get a
+6000-token budget and, when a reply comes back empty at the token limit, one retry on a
+trimmed payload — see [Reasoning model support](#reasoning-model-support).
+
 ## Manual override
 
 Two AI surfaces can be corrected by hand instead of re-rolling the model: the
@@ -376,7 +398,9 @@ GET /api/v2/ai/jobs?case_id=<id>&state=<state>   # list jobs
 
 **Adding a new async surface:** add one entry to the `FEATURES` registry in
 `source/app/iris_engine/ai/ai_jobs.py` (`{runner, kind: 'artifact'|'dict', priority}`).
-No dispatcher edits needed.
+No dispatcher edits needed — but restart **both** `worker` and `ai_worker` afterwards.
+Each holds its own copy of the registry in memory, and a worker started before the
+entry existed answers `Unknown AI feature '<name>'` for every job of that kind.
 
 ## Reasoning model support
 

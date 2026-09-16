@@ -25,6 +25,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Auto-attached checklists on alerts and clusters | [Investigation Flows](Investigation-Flows) |
 | One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
 | Multi-case incident workspaces, SitReps, stream | [War Rooms](War-Rooms) |
+| ICS 201/202/203 room notes, seeded then AI-completed | [ICS Forms](ICS-Forms) |
 | Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |

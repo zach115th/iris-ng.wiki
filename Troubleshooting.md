@@ -342,6 +342,25 @@ Not a failure. The version is stamped when the output was generated, and the pan
 the newest cached artifact. It changes on the next regeneration, not on upgrade. Use
 **Re-run** if you want it now.
 
+### An AI job fails with `Unknown AI feature '<name>'` after an upgrade
+
+A worker started before that feature existed is answering from a stale in-memory
+registry. Both `worker` and `ai_worker` keep their own copy, so restart both, not just the
+one you would expect to run AI jobs:
+
+```bash
+docker compose -f docker-compose.dev.yml restart worker ai_worker
+```
+
+### An AI pass reports "AI backend returned no JSON object" and the reply was empty
+
+Seen with small reasoning models on a large input: the model spends its whole completion
+budget thinking and emits nothing, so the reply is empty at `finish_reason: length`. The
+app logs the head of the reply, which for this case is `''`. The [ICS forms](ICS-Forms)
+pass already retries once on a trimmed payload; if it still comes back empty, use a
+larger model for that surface (**Settings → AI → per-feature overrides**) or a backend
+with a higher completion limit. Nothing is written to the forms on a failed call.
+
 ---
 
 ## Database
