@@ -81,6 +81,18 @@ survives every proxy that plain HTTPS survives.
   form that is missing — a deleted one, or a room from before this feature — and leaves
   the rest alone. Templates are bundled with the release; editing them per instance is
   on the backlog.
+- **AI pass over the ICS forms** (not yet released) — three passes, in order:
+  the deterministic seed above, then the AI, then you. When an AI backend is configured
+  ([AI Features](AI-Features)), the seed is followed by a pass that proposes text for
+  the fields still marked `—` from the attached cases' material: the 201 situation
+  summary, objectives, actions and resources; the 202 objectives, command emphasis and
+  site-safety answer; and 203 positions, which may only name room members or case
+  owners (the lead is already Incident Commander, and one person holds one position —
+  anything else the model proposes is discarded). It fills only empty fields and never
+  rewrites what the seed or an analyst wrote, so running it again is safe. Every fill is
+  marked: a line at the top of the note lists what the AI filled, and each filled field
+  carries an "AI draft" line to delete once reviewed. The sparkle icon in the Notes rail
+  header runs the pass on demand; a failed call leaves the forms untouched.
 
 ## Situation reports
 
