@@ -69,6 +69,18 @@ survives every proxy that plain HTTPS survives.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
   appear read-only, viewer-access-checked.
+- **ICS forms** (not yet released) — when the first case is attached to a room, three
+  notes are seeded into an `ICS` folder from bundled Incident Command System templates:
+  **ICS 201** Incident Briefing, **ICS 202** Incident Objectives and **ICS 203**
+  Organization Assignment List. They are prefilled with what the room already knows —
+  incident name, date/time, the attached cases (customer, severity, state, opened,
+  owner), the lead as Incident Commander, the members and their room roles — and every
+  other field is left as `—` for the Incident Commander. One set per room: attaching
+  another case adds nothing and never edits a seeded note, which belongs to the analyst
+  from then on. The clipboard icon in the Notes rail header ("Seed ICS forms") adds any
+  form that is missing — a deleted one, or a room from before this feature — and leaves
+  the rest alone. Templates are bundled with the release; editing them per instance is
+  on the backlog.
 
 ## Situation reports
 
