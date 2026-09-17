@@ -69,14 +69,17 @@ survives every proxy that plain HTTPS survives.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
   appear read-only, viewer-access-checked.
-- **ICS forms** (since `IRIS-NG-v2.1.1`) — when the first case is attached, three notes are
-  seeded into an `ICS` folder from bundled Incident Command System templates (**ICS
+- **ICS forms** (since `IRIS-NG-v2.1.1`) — when the first case is attached, Incident
+  Command System forms are seeded into an `ICS` folder from bundled templates (**ICS
   201** Incident Briefing, **ICS 202** Incident Objectives, **ICS 203** Organization
-  Assignment List), prefilled with what the room already knows, then completed by an
-  AI pass that fills only the fields still empty and marks every fill, then handed to
-  the Incident Commander. One set per room; a seeded note is never rewritten. The
-  clipboard and sparkle icons in the Notes rail header run the seed and the AI pass on
-  demand. Full detail on the [ICS Forms](ICS-Forms) page.
+  Assignment List; on `main` and not yet released: **ICS 204** Assignment List, **ICS
+  205A** Communications List, **ICS 209** Incident Status Summary, **ICS 214** Activity
+  Log), prefilled with what the room already knows, then completed by an AI pass that
+  fills only the fields still empty and marks every fill, then handed to the Incident
+  Commander. One set per room; a seeded note is never rewritten. The clipboard and
+  sparkle icons in the Notes rail header run the seed and the AI pass on demand, and
+  each ICS note downloads as the filled official FEMA PDF (not yet released). Full
+  detail on the [ICS Forms](ICS-Forms) page.
 
 ## Situation reports
 

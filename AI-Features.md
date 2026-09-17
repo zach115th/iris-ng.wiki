@@ -259,9 +259,12 @@ failure rather than stored as content:
 
 The [ICS forms](ICS-Forms) a war room seeds on its first case attach are completed in
 a second pass by the model: it proposes text for the fields the deterministic seed left
-empty — situation summary, objectives, actions, resources, command emphasis, and ICS
-203 positions — from the attached cases' descriptions, cached executive summaries,
-tasks and recent activity. Three properties make it safe to run unattended:
+empty — situation summary, objectives, actions, resources, command emphasis, ICS 203
+positions, and (on `main`, not yet released) the 204 work assignments and special
+instructions and the 209 status-summary blocks — from the attached cases' descriptions,
+cached executive summaries, tasks and recent activity. The 205A contact list and the
+214 activity log are records and are never drafted. Three properties make it safe to
+run unattended:
 
 - it fills **only empty fields**, so nothing a person wrote is ever rewritten, and a
   re-run over unchanged data costs no model call;
