@@ -27,21 +27,57 @@ staging entries in `case_working_event`.
 
 ## Importing events
 
-### Hayabusa (JSONL)
+### Hayabusa (CSV timeline)
+
+Produce the CSV with Hayabusa itself, in UTC:
+
+```
+# Hayabusa 4.x
+hayabusa dfir-timeline -t csv -d <evtx-dir> -o results.csv --utc
+# Hayabusa 3.x
+hayabusa csv-timeline -d <evtx-dir> -o results.csv --UTC
+```
+
+Any output profile works (`standard`, `verbose`, `super-verbose`, …): the column names
+are the same in 3.x and 4.x, and the importer needs only `Timestamp`, `RuleTitle`,
+`Level`, `Computer`, `Channel` and `EventID`. Whatever the other columns carry is kept
+on the card (`Details`, `ExtraFieldInfo`, `MitreTags`, `OtherTags`, `RuleFile`, `EvtxFile`).
 
 ```
 POST /api/v2/cases/<cid>/working-timeline/import/hayabusa
 Content-Type: multipart/form-data
 
-file=<hayabusa-results.jsonl>
+file=<results.csv>
 [begin_date=YYYY-MM-DD]   # optional, inclusive
 [end_date=YYYY-MM-DD]     # optional, inclusive
+[levels=low,med,high,crit]  # optional; omitted = every level (not yet released)
 csrf_token=<token>
 ```
 
 Hayabusa's sigma-rule fan-out (1 EVTX event → N matched rules) is collapsed on
 `(Timestamp, Computer, Channel, EventID, RecordID)` so the panel shows one reviewable
 event per source event, not one per matched rule.
+
+**Full-host runs (not yet released, `IRIS-NG-v2.1.1`).** A `dfir-timeline` export over a
+whole host is hundreds of megabytes and well over a million detections, almost all of
+them `info`. Three things make that importable:
+
+- The upload has no size limit on the import routes (earlier releases returned a bare
+  `413 Request Entity Too Large` from the reverse proxy above 100 MB, which read like a
+  format problem — it was not; see issue #119).
+- The import modal has a **severity filter**: critical / high / medium / low / info
+  checkboxes, info off by default. The filter is per event: a card keeps every rule that
+  fired on it and is dropped only when its highest-level rule is unticked. Send it as
+  `levels` on the API (`medium` and `critical` are accepted spellings). An unknown level
+  is refused with a 400 rather than silently importing everything.
+- Imports stop at **25,000 events**, the same cap as the EZ Tools import. The response
+  and the modal say when the cap stopped the import (`truncated`), how many events were
+  skipped by level and by date, and how many rows were read, so narrow the window or the
+  levels for the rest. The file is streamed, so memory does not grow with its size.
+
+Channel abbreviations follow Hayabusa's own table (`Sec`, `RDS-LSM`, `BitsCli`, and the
+generic `MS-Win-…/Op` shortening), with the older spellings still accepted, so the Event
+Source of a promoted event reads as the Windows log name either way.
 
 The EVTX filename in each card shows the **basename only** (full path preserved in
 `event_raw.evtx_file`). Collection paths from Windows tools use backslashes; always
