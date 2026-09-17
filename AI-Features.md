@@ -255,7 +255,7 @@ failure rather than stored as content:
 > backend; the other new surfaces had been proven with injected test clients only —
 > plumbing verified, model output quality not yet reviewed.
 
-### AI pass over the ICS forms (not yet released)
+### AI pass over the ICS forms (since `IRIS-NG-v2.1.1`)
 
 The [ICS forms](ICS-Forms) a war room seeds on its first case attach are completed in
 a second pass by the model: it proposes text for the fields the deterministic seed left

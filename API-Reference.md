@@ -29,7 +29,7 @@ page:
 | Mail rules, ingest log, mail connection tests | `/api/v2/mail-rules`, `/api/v2/mail` | [Mail Rules](Mail-Rules) |
 | Notifications, preferences, following | `/api/v2/notifications`, `/api/v2/follow` | [Notifications](Notifications) |
 | War rooms (stream, tasks, notes, SitReps, teams, correlation) | `/api/v2/war-rooms` | [War Rooms](War-Rooms) |
-| War-room ICS forms — seed + AI pass (not yet released) | `/api/v2/war-rooms/<id>/notes/ics` | [ICS Forms](ICS-Forms) |
+| War-room ICS forms — seed + AI pass (since `IRIS-NG-v2.1.1`) | `/api/v2/war-rooms/<id>/notes/ics` | [ICS Forms](ICS-Forms) |
 | Case header / peek (read-scoped case summaries for the new UI) | `/api/v2/cases/<id>/header`, `/api/v2/cases/<id>/peek` | — |
 
 `/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).

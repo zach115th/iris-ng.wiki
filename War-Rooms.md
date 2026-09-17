@@ -69,7 +69,7 @@ survives every proxy that plain HTTPS survives.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
   appear read-only, viewer-access-checked.
-- **ICS forms** (not yet released) — when the first case is attached, three notes are
+- **ICS forms** (since `IRIS-NG-v2.1.1`) — when the first case is attached, three notes are
   seeded into an `ICS` folder from bundled Incident Command System templates (**ICS
   201** Incident Briefing, **ICS 202** Incident Objectives, **ICS 203** Organization
   Assignment List), prefilled with what the room already knows, then completed by an

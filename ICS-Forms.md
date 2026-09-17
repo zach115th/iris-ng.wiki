@@ -1,9 +1,6 @@
 # ICS Forms
 
-> **Not yet released.** This feature is on `main` and ships in the next tagged
-> release. Images published before then do not carry it.
-
-Every [war room](War-Rooms) gets a set of Incident Command System forms as room
+Since `IRIS-NG-v2.1.1`. Every [war room](War-Rooms) gets a set of Incident Command System forms as room
 notes: **ICS 201** Incident Briefing, **ICS 202** Incident Objectives and **ICS 203**
 Organization Assignment List. They keep the FEMA numbering and field labels, so they
 read as the real forms, and they are filled in three passes, in this order:

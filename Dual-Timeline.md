@@ -50,7 +50,7 @@ Content-Type: multipart/form-data
 file=<results.csv>
 [begin_date=YYYY-MM-DD]   # optional, inclusive
 [end_date=YYYY-MM-DD]     # optional, inclusive
-[levels=low,med,high,crit]  # optional; omitted = every level (not yet released)
+[levels=low,med,high,crit]  # optional; omitted = every level (since IRIS-NG-v2.1.1)
 csrf_token=<token>
 ```
 
@@ -58,7 +58,7 @@ Hayabusa's sigma-rule fan-out (1 EVTX event → N matched rules) is collapsed on
 `(Timestamp, Computer, Channel, EventID, RecordID)` so the panel shows one reviewable
 event per source event, not one per matched rule.
 
-**Full-host runs (not yet released, `IRIS-NG-v2.1.1`).** A `dfir-timeline` export over a
+**Full-host runs (since `IRIS-NG-v2.1.1`).** A `dfir-timeline` export over a
 whole host is hundreds of megabytes and well over a million detections, almost all of
 them `info`. Three things make that importable:
 
