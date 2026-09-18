@@ -44,6 +44,8 @@ actually happened in the room — case attached, member added, SitRep published.
 - **@mentions** autocomplete over the room's members (by login) and its teams (by
   slug). A mention notifies — including a self-mention, since typing a login is an
   explicit address. While the autocomplete is open, Enter completes instead of sending.
+  Messages highlight the mentions that resolved *(not yet released)*; the same palette
+  now sits on every comment box outside the room — see [Notifications](Notifications#mentioning-someone).
 - **Teams** are named groups inside a room — `@ir-leads` reaches everyone in the team
   at send time. Teams accept **room members only**: they group, they never grant.
 - **Polls** — 2 to 20 options, single- or multiple-choice, optional auto-close,

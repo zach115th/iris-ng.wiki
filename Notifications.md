@@ -49,6 +49,24 @@ off*.
 - **Email delivery is off by default** and requires the SMTP settings from
   [Mail Rules](Mail-Rules)' Server settings → Mail tab. Turning email off also stops
   queued-but-unsent messages — the switch is checked at send time, not at queue time.
+- **Exception, not yet released: the *Mention* event ships with an org default of
+  in-app and email.** An @mention is an explicit address, so it reaches the mailbox
+  as soon as email delivery is enabled. An upgraded install gains that default on its
+  next boot unless an administrator has already saved the matrix — a saved choice is
+  never overwritten — and a personal override still wins.
+
+## Mentioning someone
+
+A mention is `@` followed by the person's **login** (not their display name — a typed
+display name notifies nobody). Every comment box — assets, IOCs, evidence, tasks, notes,
+timeline events, alerts, alert clusters — and the war-room composer opens a completion
+palette when you type `@` *(the comment boxes: not yet released)*: it lists the users who
+can see the object (case access for case objects, deny-all rows excluded; the users you
+can see for alerts and clusters), login first with the display name beside it. Arrow keys
+move, Tab or Enter complete, Escape dismisses, and while the palette is open Enter
+completes instead of posting. Rendered comments highlight the mentions that resolved, so
+a plain `@name` in a saved comment means exactly what it meant on the server: nobody was
+notified.
 
 ## The bell
 
