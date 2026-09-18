@@ -1,8 +1,6 @@
 # IOC Deduplication
 
-> **On `main`, not yet released.** The release after `IRIS-NG-v2.1.1` carries this page's
-> feature; until that tag exists, an installed image does not have it. See
-> [Changelog](Changelog).
+> **Available from `IRIS-NG-v2.2.0`.** See [Changelog](Changelog).
 
 A case collects indicators from several directions — typed by hand, pasted from a report,
 imported from CSV, escalated from alerts, extracted from notes, promoted off the working
@@ -63,7 +61,7 @@ each with the reason it was paired:
 **AI pass.** *Run AI pass* asks the configured model to read the whole list and propose the
 pairs a string comparison misses — a file by name and by path, a hash recorded under two
 types, `HKLM` beside `HKEY_LOCAL_MACHINE` — each with a confidence and a one-line reason.
-It is advisory and stateless; details on [AI Features](AI-Features#ioc-deduplication-pass-not-yet-released).
+It is advisory and stateless; details on [AI Features](AI-Features#ioc-deduplication-pass).
 Without an AI backend the button reports that and the other two sections work as before.
 
 Every pair, in any section, offers the same four choices: **Keep left**, **Merge into

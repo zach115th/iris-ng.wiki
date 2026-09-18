@@ -251,10 +251,10 @@ Navigation is re-sectioned — Operations (alerts, alert clusters), Investigatio
 gather under a single **Settings** entry with a shared rail, where mail rules, clustering
 rules, investigation flows and notification defaults each get their own page.
 Administrators can also publish **announcement banners** shown to every user until
-dismissed, and *(not yet released)* define the **default @-mention teams** every new war
+dismissed, and (since `IRIS-NG-v2.2.0`) define the **default @-mention teams** every new war
 room starts with — see [War Rooms](War-Rooms).
 
-Two later additions round out the case page *(not yet released)*: **@mention completion on
+Two later additions round out the case page (since `IRIS-NG-v2.2.0`): **@mention completion on
 every comment box** with the resolved mentions highlighted ([Notifications](Notifications#mentioning-someone)),
 and **IOC deduplication** — exact duplicates folded onto the first entry, near candidates
 and an advisory AI pass for review, every link carried over ([IOC Deduplication](IOC-Deduplication)).

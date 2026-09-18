@@ -260,7 +260,7 @@ failure rather than stored as content:
 The [ICS forms](ICS-Forms) a war room seeds on its first case attach are completed in
 a second pass by the model: it proposes text for the fields the deterministic seed left
 empty — situation summary, objectives, actions, resources, command emphasis, ICS 203
-positions, and (on `main`, not yet released) the 204 work assignments and special
+positions, and, since `IRIS-NG-v2.2.0`, the 204 work assignments and special
 instructions and the 209 status-summary blocks — from the attached cases' descriptions,
 cached executive summaries, tasks and recent activity. The 205A contact list and the
 214 activity log are records and are never drafted. Three properties make it safe to
@@ -280,9 +280,9 @@ the Notes rail. A failed or unparseable reply changes nothing. Reasoning models 
 6000-token budget and, when a reply comes back empty at the token limit, one retry on a
 trimmed payload — see [Reasoning model support](#reasoning-model-support).
 
-### IOC deduplication pass (not yet released)
+### IOC deduplication pass
 
-The feature itself — what counts as a duplicate, the modal, what a keep or a merge carries
+Since `IRIS-NG-v2.2.0`. The feature itself — what counts as a duplicate, the modal, what a keep or a merge carries
 over, the API — is on [IOC Deduplication](IOC-Deduplication); this section is the model's
 part of it.
 

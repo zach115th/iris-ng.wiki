@@ -44,12 +44,12 @@ actually happened in the room — case attached, member added, SitRep published.
 - **@mentions** autocomplete over the room's members (by login) and its teams (by
   slug). A mention notifies — including a self-mention, since typing a login is an
   explicit address. While the autocomplete is open, Enter completes instead of sending.
-  Messages highlight the mentions that resolved *(not yet released)*; the same palette
+  Messages highlight the mentions that resolved (since `IRIS-NG-v2.2.0`); the same palette
   now sits on every comment box outside the room — see [Notifications](Notifications#mentioning-someone).
 - **Teams** are named groups inside a room — `@ir-leads` reaches everyone in the team
   at send time. Teams accept **room members only**: they group, they never grant.
   Administrators can define **default teams** under Settings → War Room Teams (name,
-  description, colour, order, enabled) *(not yet released)*. Every *new* room — created or
+  description, colour, order, enabled) (since `IRIS-NG-v2.2.0`). Every *new* room — created or
   promoted from a correlation cluster — starts with one empty team per enabled default,
   and the lead adds the people; existing rooms are not changed, and a seeded team is an
   ordinary room team afterwards.
@@ -79,13 +79,13 @@ survives every proxy that plain HTTPS survives.
 - **ICS forms** (since `IRIS-NG-v2.1.1`) — when the first case is attached, Incident
   Command System forms are seeded into an `ICS` folder from bundled templates (**ICS
   201** Incident Briefing, **ICS 202** Incident Objectives, **ICS 203** Organization
-  Assignment List; on `main` and not yet released: **ICS 204** Assignment List, **ICS
+  Assignment List; since `IRIS-NG-v2.2.0`: **ICS 204** Assignment List, **ICS
   205A** Communications List, **ICS 209** Incident Status Summary, **ICS 214** Activity
   Log), prefilled with what the room already knows, then completed by an AI pass that
   fills only the fields still empty and marks every fill, then handed to the Incident
   Commander. One set per room; a seeded note is never rewritten. The clipboard and
   sparkle icons in the Notes rail header run the seed and the AI pass on demand, and
-  each ICS note downloads as the filled official FEMA PDF (not yet released). Full
+  each ICS note downloads as the filled official FEMA PDF (since `IRIS-NG-v2.2.0`). Full
   detail on the [ICS Forms](ICS-Forms) page.
 
 ## Situation reports

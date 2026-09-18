@@ -17,8 +17,8 @@ fillable PDF from what is written in the note (see [Exporting the official PDF](
 
 ## The seven forms
 
-`IRIS-NG-v2.1.1` seeds ICS 201, 202 and 203. The four other forms and the PDF export are
-on `main` and not yet released.
+`IRIS-NG-v2.1.1` seeds ICS 201, 202 and 203; `IRIS-NG-v2.2.0` adds the four other forms
+and the PDF export.
 
 | Form | What it is for on a cyber incident |
 |---|---|
@@ -164,7 +164,7 @@ API. A non-member gets a 404.
 | `GET` | `/notes/ics` | observer | Which forms are present and missing, with note ids |
 | `POST` | `/notes/ics/seed` | responder | Create the missing forms (deterministic seed); existing forms untouched. Returns `created`, `skipped`, `note_ids`, and `ai_task_id` when the AI pass was queued |
 | `POST` | `/notes/ics/ai-draft` | responder | Seed any missing form, then run the AI pass. Returns `202` with a `task_id` to poll at `/api/v2/ai/jobs/<task_id>`; `?sync=true` runs inline and returns what was filled (`filled`, `untouched`, `not_drafted`). Body `{"force": true}` bypasses the proposal cache |
-| `GET` | `/notes/room/<note_id>/ics-pdf` | observer | The filled FEMA PDF (not yet released). Headers `X-IRIS-ICS-Overflow` (JSON, rows that did not fit per block), `X-IRIS-ICS-Unreviewed` (AI-drafted fields still marked), `X-IRIS-ICS-Unmapped` (note sections with no block). `?format=json` returns the field values and the same report instead. A note whose title does not start with `ICS <number> - ` gets a 400 |
+| `GET` | `/notes/room/<note_id>/ics-pdf` | observer | The filled FEMA PDF (since `IRIS-NG-v2.2.0`). Headers `X-IRIS-ICS-Overflow` (JSON, rows that did not fit per block), `X-IRIS-ICS-Unreviewed` (AI-drafted fields still marked), `X-IRIS-ICS-Unmapped` (note sections with no block). `?format=json` returns the field values and the same report instead. A note whose title does not start with `ICS <number> - ` gets a 400 |
 
 The case-attach response carries `ics_seeded` (the titles created) and `ics_ai_task_id`
 (the queued AI job, or `null`). A closed room refuses the three writes; the export is a

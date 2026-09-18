@@ -166,7 +166,7 @@ both JSON and multipart bodies:
 
 ### A CSV import of IOCs reports "Skipped N duplicate(s)"
 
-Not an error. Since the release after `IRIS-NG-v2.1.1` *(not yet released)* the case keeps
+Not an error. Since `IRIS-NG-v2.2.0` the case keeps
 its **first** entry for an indicator: a row whose type and normalised value (trimmed,
 refanged, case-folded) match one the case already holds is reported with the existing
 indicator's id and not added again. The other rows of the file were imported. To fold
@@ -177,8 +177,8 @@ duplicates that are already in the case, use *Find duplicates* on the IOC page �
 
 Mentions resolve against the person's **login**, never their display name — `@Jane Doe`
 finds nobody, `@jdoe` does. Type `@` in the comment box and pick the person from the
-completion palette *(the palette on comment boxes is not yet released; war-room chat has
-had it since `IRIS-NG-v2.0.0`)*; a rendered comment highlights the mentions that resolved,
+completion palette *(on comment boxes since `IRIS-NG-v2.2.0`; war-room chat has had it
+since `IRIS-NG-v2.0.0`)*; a rendered comment highlights the mentions that resolved,
 so a plain `@name` in a saved comment means exactly that nobody was notified. Whether the
 notification also went by e-mail depends on the Mention event's channels —
 [Notifications](Notifications#channels-your-preferences-over-org-defaults).

@@ -29,7 +29,7 @@ page:
 | Mail rules, ingest log, mail connection tests | `/api/v2/mail-rules`, `/api/v2/mail` | [Mail Rules](Mail-Rules) |
 | Notifications, preferences, following | `/api/v2/notifications`, `/api/v2/follow` | [Notifications](Notifications) |
 | War rooms (stream, tasks, notes, SitReps, teams, correlation) | `/api/v2/war-rooms` | [War Rooms](War-Rooms) |
-| War-room ICS forms — seed + AI pass (since `IRIS-NG-v2.1.1`); filled FEMA PDF per note (not yet released) | `/api/v2/war-rooms/<id>/notes/ics`, `/notes/room/<note_id>/ics-pdf` | [ICS Forms](ICS-Forms) |
+| War-room ICS forms — seed + AI pass (since `IRIS-NG-v2.1.1`); filled FEMA PDF per note (since `IRIS-NG-v2.2.0`) | `/api/v2/war-rooms/<id>/notes/ics`, `/notes/room/<note_id>/ics-pdf` | [ICS Forms](ICS-Forms) |
 | Case header / peek (read-scoped case summaries for the new UI) | `/api/v2/cases/<id>/header`, `/api/v2/cases/<id>/peek` | — |
 
 `/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).
@@ -119,7 +119,7 @@ Link types: `blocks` / `depends_on`. Direction: `forward` or `inverse` (stored i
 | `GET` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | List notes linked to an IOC |
 | `POST` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | Link a note to an IOC |
 
-### IOC deduplication (not yet released)
+### IOC deduplication (since `IRIS-NG-v2.2.0`)
 
 | Method | Path | Description |
 |---|---|---|
@@ -280,7 +280,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 | `POST /case/summary/update?cid=<id>` | Update case summary |
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
 | `POST /case/timeline/events/flag/<id>?cid=<id>` | Toggle event flag (v1 only) |
-| `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; not yet released) — legacy envelope, no `/api/v2/` surface yet |
+| `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; since `IRIS-NG-v2.2.0`) — legacy envelope, no `/api/v2/` surface yet |
 
 **Note:** the `cid` parameter is always a **query-string parameter** in the legacy API,
 not a body field. Putting it in the body silently fails ACL checks.
