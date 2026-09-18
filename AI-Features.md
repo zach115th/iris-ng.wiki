@@ -280,6 +280,34 @@ the Notes rail. A failed or unparseable reply changes nothing. Reasoning models 
 6000-token budget and, when a reply comes back empty at the token limit, one retry on a
 trimmed payload — see [Reasoning model support](#reasoning-model-support).
 
+### IOC deduplication pass (not yet released)
+
+*Find duplicates* in the IOC page's ⋮ menu first does the deterministic work without a
+model: **exact** duplicates — same type and the same value after trimming, refanging
+(`hxxp://`, `[.]`, `[at]`, `\.` and the like) and case-folding — are grouped with the
+first entry as the survivor and collapsed in one click, and **near** candidates (a URL
+whose host is another indicator, `host:port` beside `host`, the same value under two
+types, close spellings within a type) are listed for review. **Run AI pass** then sends
+the model the case's indicators (id, type, normalised value, a short description —
+capped at 400 rows) and asks for the pairs that are the same indicator written two ways:
+the things a string comparison misses, such as a file by name and by path, a hash
+recorded under two types, or `HKLM` beside `HKEY_LOCAL_MACHINE`. Each proposal carries a
+confidence and a one-line reason.
+
+The pass is **advisory and stateless**: nothing is applied by the model, its pairs are
+validated server-side (both ids must exist in the case, no self pairs, exact pairs are
+dropped because the deterministic scan owns them, confidence is clamped), and no cached
+verdict is kept — the list changes as you merge, and a stale opinion about it would be
+worse than a fresh call. For every pair, from any of the three sections, you choose
+*Keep left*, *Merge into left/right*, *Keep right* or *Keep both*. A keep and a merge
+both carry the removed row's links — assets, timeline events, note provenance, alert
+association, comments, and the MISP attribute link when the survivor has none — onto the
+survivor; a merge also unions the tags and appends a differing description, and the
+survivor's history records what was folded in. Scope is one case: cross-case matches are
+what [IOC Correlation](IOC-Correlation) is for. The same first-entry rule now holds at
+ingestion — a CSV import skips and reports a row the case already holds, and escalating
+an alert links the existing indicator instead of minting a second one.
+
 ## Manual override
 
 Two AI surfaces can be corrected by hand instead of re-rolling the model: the
