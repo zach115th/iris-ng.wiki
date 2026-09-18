@@ -95,60 +95,13 @@ page, and a redesigned case interface. Full tour on
 [Version 2 Preview](Version-2-Preview); upgrade procedure on
 [Upgrading to Version 2](Upgrading-to-Version-2) — the jump is one-way, back up first.
 
-### MISP integration
-- Native sync module (`IrisMISPSyncModule`) — case ↔ MISP event, IOC ↔ MISP attribute, TLP-driven distribution
-- `IocType.type_taxonomy` — every IOC type maps to a MISP attribute type; LLM fallback for edge cases
-- Bundled MISP catalog (169 taxonomies, 122 galaxies, 66k machine-tags) powers tag autocomplete everywhere
-- Publish a cross-case correlation cluster to MISP as one campaign event — narrative as an Event Report, notes as analyst Notes on their indicator, entity names redacted automatically — see [MISP Cluster Publishing](MISP-Cluster-Publishing)
+### Since the 1.x line
 
-### AI assistant layer
-- Async AI request queue — AI calls never block web workers; poll `GET /api/v2/ai/jobs/<id>`
-- Executive case summary (multi-pass map-reduce, 5 domain specialists) — including an **Evidence Preservation** section covering what was preserved and how defensible it is; counts are computed server-side rather than by the model, and no artifact is ever named in a briefing
-- Case-scoped chat on six tabs with per-tab specialized prompts, over the whole case rather than just the active tab
-- Per-event analysis right-drawer (cached per event)
-- Running master-timeline narrative panel (flag-aware confidence)
-- MITRE ATT&CK + Unified Kill Chain v1.3 suggestions on event create/edit
-- IOC extraction from notes (type-validated, noise-flagged, deduped)
-- AI-suggested evidence type (auto-fires on upload, analyst can override)
-- AI-suggested case template on alert escalation
-- AI tag suggester (MISP taxonomies + galaxies) on all object modals
-- AI cluster narrative on the Correlation tab (cached, per-cluster)
-- Manual override of the executive summary and the cluster narrative — correct AI output by hand, keep the original, revert any time; regeneration is guarded so edits are never silently discarded
+Each of these has its own page (see the table above):
 
-### Dual timeline
-- Working timeline panel alongside the master timeline
-- Hayabusa (JSONL) and EZ Tools/KAPE CSV ingest (11 sub-formats auto-detected)
-- Master-timeline CSV → working timeline destination picker
-- Promote-time: asset materialization + AI IOC extraction + cross-links
-- Date sort toggle on both master and working timelines (oldest/newest first, violet pill)
-
-### Case relationships
-- Jira-style task linking (blocks / depends-on, cycle-warning advisory, tree view)
-- IOC ↔ Note provenance links
-- Object history — timeline events, IOCs and assets each record their own lifecycle and surface it as a History panel on their modal, with an *Added by* line naming the creator rather than the last editor — see [Object History](Object-History)
-- Asset ↔ Evidence linking (M2M, inverse chips in both modals)
-- Knowledge map on the case Graph tab — note and evidence layers plus direct link-table edges, with per-layer toggles — see [Knowledge Map](Knowledge-Map)
-
-### Notifications
-- Case-updates bell in the header, scoped to the case you are working — per-case read watermarks that survive logout, your own interactive edits filtered out while API and automation changes still notify — see [Case Notifications](Case-Notifications)
-
-### Dashboard
-- Metrics tab: sector / case-tagging quarterly matrices, 3-state flip card (table → donut → multi-year bar); time-tracking aggregates (by customer / person / sector / incident type + CSV)
-- Correlation tab: shared IOC clusters, D3 force-directed graph, campaign-tag application, AI cluster narrative, STIX 2.1 bundle export, and a TLP column marking which indicators may leave the instance — correlation itself shows every TLP, since case access and permission to redistribute are different questions
-- Inventory tab: physical evidence drive tracking, barcode lookup, custody lifecycle, status donut chart + stat tiles, data retention overdue indicators, sortable column headers (numeric capacity sort)
-- Operational tab: attributed open tasks now excludes tasks in closed cases
-
-### Operations
-- Case export/import (AES-256-GCM encrypted `.iris-case` format) — see [Case Export / Import](Case-Export-Import)
-- Analyst time tracking (15-min increments, locked on case close) — see [Analyst Time Tracking](Analyst-Time-Tracking)
-- Analyst skills catalog (34 skills / 8 categories) + per-case team building (greedy set-cover suggest) — see [Analyst Skills and Teams](Analyst-Skills-and-Teams)
-- Mandatory sector tag enforcement (DHS CIIP + threatmatch multi-taxonomy)
-- Master timeline events flag-by-default (unflag = reviewed)
-
-### Settings
-- Two-slot AI backend admin UI (primary + alt, hot-swap with no restart)
-- Per-feature AI backend overrides (pin individual surfaces to a specific slot)
-- Tabbed `/manage/settings` (General / Security / AI / Analyst / Storage / System)
-- Sponsor tab — funding links read from the project's GitHub `FUNDING.yml` at runtime; degrades to an empty panel when unreachable
-- Update banner — a strip on every page except Home when a newer release is available; administrators get the release link and upgrade commands, everyone can hide it until the next release; toggle under System → Updates. See [Getting Started](Getting-Started#update-notifications)
-- Data retention policy (Storage tab) — configures a threshold in months; evidence drives in use beyond the threshold receive an overdue indicator on the Inventory tab
+- **MISP** — native case ↔ event and IOC ↔ attribute sync with TLP-driven distribution; every IOC type mapped to a MISP attribute type; the bundled catalog (169 taxonomies, 122 galaxies) behind tag autocomplete; and [cluster publishing](MISP-Cluster-Publishing) with entity names redacted.
+- **AI layer** — executive case summary with server-computed evidence counts, case chat on six tabs, per-event analysis, the running timeline narrative, ATT&CK + Unified Kill Chain suggestions, IOC extraction from notes, evidence-type and case-template suggesters, the tag suggester, cluster narratives, [manual override](AI-Features#manual-override) of AI output, and an async job queue so AI calls never block web workers.
+- **Dual timeline** — a working timeline for Hayabusa (CSV) and EZ Tools/KAPE ingest, promotion with asset materialization and IOC extraction, deduplication, [event triage verdicts](Event-Triage).
+- **Case relationships** — task linking with a dependency tree, IOC ↔ note provenance, asset ↔ evidence links, [object history](Object-History), the [knowledge map](Knowledge-Map).
+- **Operations** — the [per-case updates bell](Case-Notifications), [encrypted case export/import](Case-Export-Import), [time tracking](Analyst-Time-Tracking), [skills and teams](Analyst-Skills-and-Teams), sector tagging, [evidence drive inventory](Evidence-Inventory) with retention and capacity planning, [dashboard metrics](Dashboard-Analytics), the [reviewer-before-close rule](Case-Lifecycle).
+- **Settings** — a two-slot AI backend with per-feature overrides, the tabbed settings page, the Sponsor tab, and the [update banner](Getting-Started#update-notifications).

@@ -25,23 +25,11 @@ Each area has its own operational page: [Mail Rules](Mail-Rules) ·
 
 ## Status at a glance
 
-| Area | State |
-|---|---|
-| Mail ingestion, mail rules, AI mail triage | Code complete — pending a live mailbox test |
-| Alert clusters and clustering rules | Code complete — including the cluster triage workspace |
-| Investigation flows | Code complete |
-| Customer asset registry | Code complete |
-| Notifications, Home, Following | Code complete |
-| War rooms, situation reports | Code complete |
-| Case UI refresh | Largely done — Assets, Indicators, Tasks, Evidence and Summary rebuilt; Notes and Graph pending |
-| Settings shell, announcement banners | Code complete |
-| Upgrade rehearsal from 1.4.x | Done — full migration chain verified against cloned real data |
-| Live AI backend pass | Not yet done |
-| Full browser pass | Not yet done |
-| Release (bump, images, tag) | **Released 2026-09-04 as [`IRIS-NG-v2.0.0`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.0)** |
-
-"Code complete" means the feature is built and covered by automated checks and targeted
-two-account experiments, not that it has been through a full analyst walk-through. See
+Everything on this page shipped in
+[`IRIS-NG-v2.0.0`](https://github.com/zach115th/iris-ng/releases/tag/IRIS-NG-v2.0.0)
+(2026-09-04) and has been refined in every release since — see the
+[Changelog](Changelog). The upgrade from 1.4.x was rehearsed against cloned real data before
+release. Three validation items were deliberately left open at release and are listed in
 [What was still open at release](#what-was-still-open-at-release).
 
 ---
