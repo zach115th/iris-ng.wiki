@@ -48,6 +48,11 @@ actually happened in the room — case attached, member added, SitRep published.
   now sits on every comment box outside the room — see [Notifications](Notifications#mentioning-someone).
 - **Teams** are named groups inside a room — `@ir-leads` reaches everyone in the team
   at send time. Teams accept **room members only**: they group, they never grant.
+  Administrators can define **default teams** under Settings → War Room Teams (name,
+  description, colour, order, enabled) *(not yet released)*. Every *new* room — created or
+  promoted from a correlation cluster — starts with one empty team per enabled default,
+  and the lead adds the people; existing rooms are not changed, and a seeded team is an
+  ordinary room team afterwards.
 - **Polls** — 2 to 20 options, single- or multiple-choice, optional auto-close,
   optional anonymity. Anonymous polls withhold voter names **server-side**, not merely
   in the UI. Everyone with room access votes, observers included.
