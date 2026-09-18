@@ -27,7 +27,7 @@ on `main` and not yet released.
 | **ICS 203** Organization Assignment List | Who holds which ICS position |
 | **ICS 204** Assignment List | Who is assigned to what: resources, work assignments, special instructions, how to reach people |
 | **ICS 205A** Communications List | The contact list, alphabetized |
-| **ICS 209** Incident Status Summary | The upward status report to the emergency-management reporting chain (Cal OES and the like) |
+| **ICS 209** Incident Status Summary | The upward status report to the emergency-management reporting chain (FEMA and the like) |
 | **ICS 214** Activity Log | The unit's log of notable activities — the documentation record |
 
 The blocks of the 209 that cannot apply to a cyber incident (structures threatened,
