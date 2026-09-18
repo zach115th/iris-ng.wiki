@@ -119,6 +119,18 @@ Link types: `blocks` / `depends_on`. Direction: `forward` or `inverse` (stored i
 | `GET` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | List notes linked to an IOC |
 | `POST` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | Link a note to an IOC |
 
+### IOC deduplication (not yet released)
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/v2/cases/<cid>/iocs/dedup/scan` | Exact groups + near candidates; read-only |
+| `POST` | `/api/v2/cases/<cid>/iocs/dedup/auto-exact` | Fold every exact group onto its first entry (links transferred, fields unioned) |
+| `POST` | `/api/v2/cases/<cid>/iocs/dedup/resolve` | Body `{"action": "keep"\|"merge", "keep_id", "delete_ids": [...]}` — both transfer links; `merge` also unions fields |
+| `POST` | `/api/v2/cases/<cid>/iocs/dedup/ai-scan` | Advisory AI pass — `202 {task_id}`, poll `/api/v2/ai/jobs/<task_id>` for `result.pairs`; `?sync=true` inline |
+
+Scan and AI pass need read access; auto-exact and resolve need full access. Details on
+[IOC Deduplication](IOC-Deduplication).
+
 ### IOC creator field — behaviour change
 
 An IOC's `user_id` used to be **reassigned to the caller on every update**. It is now left
@@ -268,6 +280,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 | `POST /case/summary/update?cid=<id>` | Update case summary |
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
 | `POST /case/timeline/events/flag/<id>?cid=<id>` | Toggle event flag (v1 only) |
+| `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; not yet released) — legacy envelope, no `/api/v2/` surface yet |
 
 **Note:** the `cid` parameter is always a **query-string parameter** in the legacy API,
 not a body field. Putting it in the body silently fails ACL checks.

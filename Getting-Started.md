@@ -212,6 +212,11 @@ can be replaced, so `git pull` may fail with a divergent-branches error. The res
 discards local edits to tracked files; `.env`, certificates and the database are
 untouched.)
 
+> **The release after `IRIS-NG-v2.1.1` (not yet released) carries a database migration**
+> — the first since `IRIS-NG-v2.0.0` — and a new Python dependency. Back the database up
+> before that upgrade (migrations are one-way), and keep `--build`: the rebuild is what
+> installs the dependency and bakes the new static assets.
+
 ### Update notifications
 
 Since `IRIS-NG-v2.1.0`. When a newer release exists on GitHub, a strip at the top of every page except Home

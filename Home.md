@@ -30,6 +30,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
+| Finding and merging duplicate indicators in a case, links carried over | [IOC Deduplication](IOC-Deduplication) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
@@ -103,5 +104,5 @@ Each of these has its own page (see the table above):
 - **AI layer** — executive case summary with server-computed evidence counts, case chat on six tabs, per-event analysis, the running timeline narrative, ATT&CK + Unified Kill Chain suggestions, IOC extraction from notes, evidence-type and case-template suggesters, the tag suggester, cluster narratives, [manual override](AI-Features#manual-override) of AI output, and an async job queue so AI calls never block web workers.
 - **Dual timeline** — a working timeline for Hayabusa (CSV) and EZ Tools/KAPE ingest, promotion with asset materialization and IOC extraction, deduplication, [event triage verdicts](Event-Triage).
 - **Case relationships** — task linking with a dependency tree, IOC ↔ note provenance, asset ↔ evidence links, [object history](Object-History), the [knowledge map](Knowledge-Map).
-- **Operations** — the [per-case updates bell](Case-Notifications), [encrypted case export/import](Case-Export-Import), [time tracking](Analyst-Time-Tracking), [skills and teams](Analyst-Skills-and-Teams), sector tagging, [evidence drive inventory](Evidence-Inventory) with retention and capacity planning, [dashboard metrics](Dashboard-Analytics), the [reviewer-before-close rule](Case-Lifecycle).
+- **Operations** — the [per-case updates bell](Case-Notifications), [encrypted case export/import](Case-Export-Import), [time tracking](Analyst-Time-Tracking), [skills and teams](Analyst-Skills-and-Teams), sector tagging, [evidence drive inventory](Evidence-Inventory) with retention and capacity planning, [dashboard metrics](Dashboard-Analytics), the [reviewer-before-close rule](Case-Lifecycle), [IOC deduplication](IOC-Deduplication) and [@mention completion on every comment box](Notifications#mentioning-someone).
 - **Settings** — a two-slot AI backend with per-feature overrides, the tabbed settings page, the Sponsor tab, and the [update banner](Getting-Started#update-notifications).

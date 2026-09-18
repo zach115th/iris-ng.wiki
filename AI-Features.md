@@ -282,6 +282,10 @@ trimmed payload — see [Reasoning model support](#reasoning-model-support).
 
 ### IOC deduplication pass (not yet released)
 
+The feature itself — what counts as a duplicate, the modal, what a keep or a merge carries
+over, the API — is on [IOC Deduplication](IOC-Deduplication); this section is the model's
+part of it.
+
 *Find duplicates* in the IOC page's ⋮ menu first does the deterministic work without a
 model: **exact** duplicates — same type and the same value after trimming, refanging
 (`hxxp://`, `[.]`, `[at]`, `\.` and the like) and case-folding — are grouped with the

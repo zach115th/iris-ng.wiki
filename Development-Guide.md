@@ -292,6 +292,25 @@ if not existing:
     db.session.add(Skill(slug=slug, ...))
 ```
 
+### Removing an object that has links is a merge in disguise
+
+Deleting an IOC (or any object other rows point at) without moving its links first
+silently orphans timeline events, asset links and note provenance — nothing errors, the
+references just vanish. The IOC dedup code (`datamgmt/case/case_iocs_db.py::transfer_ioc_links`)
+is the pattern: move every link kind onto the survivor, idempotently per kind, using raw
+SQL with `ON CONFLICT DO NOTHING` for association tables that have no ORM row class, and
+report the counts. Only then delete. One definition of "the same indicator" lives in
+`iris_engine/utils/ioc_normalise.py`, a pure module with no app import, because datamgmt
+(the ingestion guard), business (the scanner) and the AI layer (the validator) all need it
+and datamgmt cannot import business.
+
+### Seed rows inside the caller's transaction
+
+A helper that seeds rows on creation (default war-room teams, ICS forms) should only add
+to the session and let the caller commit — a room and its defaults then commit together,
+and a failure leaves neither behind. Helpers in `datamgmt` that also bump case state read
+`current_user`; a suite seeding fixtures outside a request uses `db.session.add` directly.
+
 ### `User.user` is the login field — there is no `User.user_login`
 
 The `User` ORM model stores the login name in `.user`, not `.user_login`. Using

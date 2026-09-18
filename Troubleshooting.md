@@ -162,7 +162,33 @@ both JSON and multipart bodies:
 
 ---
 
-## MISP
+## Indicators and comments
+
+### A CSV import of IOCs reports "Skipped N duplicate(s)"
+
+Not an error. Since the release after `IRIS-NG-v2.1.1` *(not yet released)* the case keeps
+its **first** entry for an indicator: a row whose type and normalised value (trimmed,
+refanged, case-folded) match one the case already holds is reported with the existing
+indicator's id and not added again. The other rows of the file were imported. To fold
+duplicates that are already in the case, use *Find duplicates* on the IOC page —
+[IOC Deduplication](IOC-Deduplication).
+
+### An @mention in a comment notified nobody
+
+Mentions resolve against the person's **login**, never their display name — `@Jane Doe`
+finds nobody, `@jdoe` does. Type `@` in the comment box and pick the person from the
+completion palette *(the palette on comment boxes is not yet released; war-room chat has
+had it since `IRIS-NG-v2.0.0`)*; a rendered comment highlights the mentions that resolved,
+so a plain `@name` in a saved comment means exactly that nobody was notified. Whether the
+notification also went by e-mail depends on the Mention event's channels —
+[Notifications](Notifications#channels-your-preferences-over-org-defaults).
+
+### Deleting a case fails with `violates foreign key constraint "ioc_comments_comment_ioc_id_fkey"`
+
+The case holds an indicator that carries a comment, and the case-delete path removes
+indicators without clearing their comment links first. Known gap, not yet fixed. Workaround:
+delete the commented indicator (or its comments) from the IOC page, then delete the case.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
