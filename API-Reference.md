@@ -66,13 +66,16 @@ Two consequences for API clients:
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/v2/cases/<cid>/ai/summary` | Executive case summary (async, returns 202 + task_id) |
-| `POST` | `/api/v2/cases/<cid>/ai/ask` | Case-scoped chat (async, returns 202 + task_id) |
+| `POST` | `/api/v2/cases/<cid>/ai/ask` | Case-scoped chat (async, returns 202 + task_id). The result also carries `followups` (up to three suggested next questions) and `truncated` (the version after `IRIS-NG-v2.2.0`, not yet released) |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline-analysis` | Running timeline narrative |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline/events/<eid>/analysis` | Per-event analysis drawer |
 | `POST` | `/api/v2/cases/<cid>/ai/ioc-extraction` | Extract IOCs from note text |
 | `POST` | `/api/v2/cases/<cid>/ai/attack-suggestion` | MITRE ATT&CK + UKC suggestion |
 | `POST` | `/api/v2/cases/<cid>/ai/tag-suggestion` | Tag suggestion (MISP taxonomies + galaxies) |
 | `POST` | `/api/v2/cases/<cid>/ai/evidence-type-suggestion` | Evidence type suggestion |
+| `GET` | `/api/v2/cases/<cid>/ai/task-suggestions` | Newest stored task-suggester run, assignees ranked live; **404** when it never ran (the version after `IRIS-NG-v2.2.0`, not yet released) — see [AI Task Suggester](AI-Task-Suggester) |
+| `POST` | `/api/v2/cases/<cid>/ai/task-suggestions` | Propose next tasks — `202 {task_id}`, poll the job for `result.suggestions`; `?sync=true` inline, `?force=true` bypasses the cache. Creates nothing (the version after `IRIS-NG-v2.2.0`, not yet released) |
+| `POST` | `/api/v2/cases/<cid>/ai/task-suggestions/accept` | Create tasks + `depends_on` links from accepted suggestions (body: `tasks: [{ref, title, description, assignee_id, depends_on}]`); per-item `created` / `failed` / `links_dropped` (the version after `IRIS-NG-v2.2.0`, not yet released) |
 | `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save an analyst correction to the summary (body: `content`) |
 | `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Discard the correction, restore the AI original |
 
@@ -106,7 +109,7 @@ See [Case Notifications](Case-Notifications).
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/v2/cases/<cid>/tasks/<tid>/links` | Get links for a task |
-| `POST` | `/api/v2/cases/<cid>/tasks/<tid>/links` | Create a link (body: `to_task_id`, `link_type`, `direction`) |
+| `POST` | `/api/v2/cases/<cid>/tasks/<tid>/links` | Create a link (body: `target_task_id`, `link_type` = `blocks` \| `depends_on`, `direction` = `forward` \| `inverse`) |
 | `DELETE` | `/api/v2/cases/<cid>/tasks/<tid>/links/<link_id>` | Remove a link |
 | `GET` | `/api/v2/cases/<cid>/tasks/links` | Bulk — all links for a case (one round-trip) |
 

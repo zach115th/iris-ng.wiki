@@ -389,6 +389,41 @@ with a higher completion limit. Nothing is written to the forms on a failed call
 
 ---
 
+### A chat answer stops mid-sentence
+
+The model hit its output limit. Reasoning models spend tokens on a thinking step before the
+visible answer, and on a large case that step alone can exhaust a small budget — measured:
+1 912 of 2 000 tokens, leaving a few lines of answer. Releases up to `IRIS-NG-v2.2.0` give
+the chat 2 000 tokens and show the cut-off answer with no warning. From the version after `IRIS-NG-v2.2.0`, not yet released,
+the budget is 6 000, a cut-off answer is labelled as such and offers a
+**Continue** chip. On an affected release, pin the *Case Chat assistant* to a non-reasoning
+model with a per-feature override ([AI Features](AI-Features#backend-configuration)).
+
+### The chat shows no follow-up question chips
+
+*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The chips are optional by design: a reply
+without the follow-up block is shown as a plain answer. A small model skips the block now
+and then, and always skips it when the answer was cut off before reaching it (previous
+entry). If chips never appear, the backend is ignoring the instruction — typical of a
+gateway that replaces the system prompt with its own; see *A model declines the request*
+on [AI Features](AI-Features#a-model-declines-the-request).
+
+### Every task suggestion comes back with no proposed assignee
+
+*(The version after `IRIS-NG-v2.2.0`, not yet released.)* Proposals come from skill overlap, and
+only among active users with **full** access to the case. No proposal means nobody who can
+work the case has a matching skill recorded — on a fresh install, usually that nobody has
+any. Record skills under [Analyst Skills and Teams](Analyst-Skills-and-Teams); the picker
+meanwhile defaults to the analyst accepting. See [AI Task Suggester](AI-Task-Suggester#who-gets-proposed).
+
+### Task suggestions fail with `AI backend did not return JSON`
+
+*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The backend answered with prose — a
+refusal, a policy notice, an error page — and the message quotes what it said. Nothing is
+stored from such a reply, deliberately: read leniently it would become "no tasks needed".
+If the quoted text ends abruptly the reply hit the output limit instead; the message says
+so.
+
 ## Database
 
 ### After migrating from vanilla DFIR-IRIS, no account can log in

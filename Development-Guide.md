@@ -262,6 +262,37 @@ never lands. Always define CHECK + UNIQUE constraints on the ORM model's `__tabl
 advances. A field like `hours_since_last_activity` (derived from `utcnow()`) changes
 every call — hash the underlying `updated_at` timestamps instead.
 
+### A structured tail on a prose answer: instruct late, parse loosely, budget for thinking
+
+*(This entry and the two after it describe code that is on `main`, not yet released.)*
+
+The case chat's follow-up chips ask the model to end a free-text answer with a delimited
+block. Three failures, all found by reading the RAW reply instead of blaming the parser:
+the instruction at the top of the system prompt was ignored (the question was ~8k tokens of
+case JSON later) until it was restated on the current turn; the model wrote the delimiter
+with a bracket missing, so an exact-match parser discarded a perfectly good block — match
+the delimiter by shape and keep negative controls for look-alikes; and a reasoning model
+spent 1 912 of 2 000 tokens before its first visible word. Return `finish_reason == 'length'`
+to the UI as a fact (`truncated`) rather than showing a half answer as a whole one.
+
+### A reply that is not the contract is an error, not an empty result
+
+`validate_suggestions()` in `task_suggester.py` raises when the reply has no `suggestions`
+list, and the orchestrator persists nothing. `{"suggestions": []}` is a legitimate stored
+answer — the model looked and found nothing. The two must never share a code path: a
+lenient parse in front of a persist turns a refusal or an auth error into a statement
+about the case ("no tasks needed") that outlives the outage.
+
+### Let the model emit structure; let the server pick the person
+
+The task suggester's model tags the SKILLS a task needs and never sees an analyst.
+`rank_assignee()` chooses among `assignable_users()` (active, human, full case access) by
+overlap, then open-task load, then id — at read time, so a cached run never carries a stale
+name and no staff data reaches a third-party backend. Testing note: a tie-break test needs a
+fixture in which each tie-break changes the winner on its own (give the lowest id the
+heaviest load), and when two guards overlap — a self-reference is caught by both the self
+check and the loop check — removing one is an equivalent mutant; remove both.
+
 ### Thread pool workers need their own Flask app context
 
 Workers in a `ThreadPoolExecutor` do not inherit the calling thread's app context:

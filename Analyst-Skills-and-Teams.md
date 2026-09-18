@@ -48,6 +48,16 @@ are set, it falls back to ranking by skill count.
 The suggestion pool **excludes the case owner, the reviewer, and anyone already
 assigned**, so suggestions are always genuinely unassigned candidates.
 
+### Skills also drive task-assignee proposals
+
+*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The [AI task suggester](AI-Task-Suggester) tags each
+proposed task with skills from this catalog, and the server proposes the analyst with full
+access to the case whose recorded skills overlap most (ties go to whoever holds fewer open
+tasks on the case). The skill profiles on this page are therefore what makes those
+proposals useful: with no skills recorded, every suggestion comes back without a proposed
+assignee and defaults to the analyst accepting it. Analyst names and skill profiles are
+never sent to the AI backend.
+
 ## `/manage/teams`
 
 A coverage page with two sections:

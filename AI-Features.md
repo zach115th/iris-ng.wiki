@@ -125,6 +125,31 @@ evidence — the full case, not just the tab you are on, so cross-referencing wo
 
 **`?sync=true`** bypasses the job queue for scripted use.
 
+**Follow-up questions** *(the version after `IRIS-NG-v2.2.0`, not yet released)*. Under its newest answer the assistant offers up to
+three follow-up questions as chips, styled like the starter suggestions; one click asks.
+They come from the same model call as the answer — no second job on the queue. The model
+ends its reply with a delimited block, the server lifts that block out of the answer and
+returns it separately as `followups`, so the block never appears in the conversation and
+is never sent back as history. Questions already asked in the conversation are not
+offered again, and a reply with no block is simply an answer with no chips. Three things
+turned out to matter with small models, and they apply to any surface that appends a
+structured tail to a prose answer:
+
+- **The instruction is restated next to the question.** At the top of the system prompt it
+  sits several thousand tokens of case JSON away from the question, and a small model
+  ignores it there. The server appends a one-line reminder to the current turn only; the
+  history keeps the analyst's own words.
+- **The delimiter is matched by shape, not byte for byte.** A 2.6B model wrote the marker
+  with one bracket missing, consistently. Stray `<<` in an answer and the bare word are
+  still not a marker.
+- **The reply needs room.** See the token budget note below.
+
+**Answers that hit the output limit** *(the version after `IRIS-NG-v2.2.0`, not yet released)*. The chat's budget is 6 000 tokens (was
+2 000): a reasoning model was measured spending 1 912 of 2 000 on its thinking step, which
+left the visible answer to stop mid-sentence. When a reply still ends on the limit the
+result carries `truncated: true`, the bubble says the answer was cut off, and a **Continue**
+chip asks the model to carry on from where it stopped.
+
 ### Per-event AI analysis drawer
 
 **Endpoint:** `POST /api/v2/cases/<id>/ai/timeline/events/<eid>/analysis`  
@@ -317,6 +342,17 @@ what [IOC Correlation](IOC-Correlation) is for. The same first-entry rule now ho
 ingestion — a CSV import skips and reports a row the case already holds, and escalating
 an alert links the existing indicator instead of minting a second one.
 
+### Task suggester
+
+*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The sparkle button on the Tasks tab proposes the tasks a
+case is missing — findings with no follow-through, scope questions the data raises,
+evidence with no analysis task — with a rationale, a priority, the skills each task needs
+and what it depends on. It is advisory: a task exists only when an analyst accepts it.
+The model never sees an analyst; it tags skills and the server ranks who is proposed. A
+reply that is not the expected JSON is an error and is never stored, so a refusal cannot
+read as "nothing to do". The panel, the assignee rule, the cache and the API are on
+[AI Task Suggester](AI-Task-Suggester).
+
 ## Manual override
 
 Two AI surfaces can be corrected by hand instead of re-rolling the model: the
@@ -462,6 +498,10 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
 - The ATT&CK suggester uses `default_max_tokens = 2 000` (was 800 — reasoning models
   hit `finish_reason=length` mid-JSON fence at 800)
 - Short JSON responses still need at least 200–400 tokens above expected output size
+- The case chat and the task suggester use 6 000 (the version after `IRIS-NG-v2.2.0`, not yet released); the chat's
+  earlier 2 000 was measured leaving under 100 tokens for the answer on a 43-indicator case.
+  The 500–1 000 figure above is a floor, not a ceiling — a small reasoning model thinking
+  over a large case payload spent close to 3 000
 - When adding a new orchestrator, test with a small `max_tokens` first to surface truncation
 
 **Diagnostic:** `"AI backend returned non-JSON content (parse error: Expecting value: line 1 column 1 (char 0))"` → model completed its thinking channel but emitted nothing in the output channel; either `max_tokens` is too low or `_last_json_object` found no valid JSON in the thought.
@@ -480,7 +520,7 @@ Per-surface client timeouts:
 
 | Surface | Timeout |
 |---|---|
-| Executive case summary, case chat | 600 s |
+| Executive case summary, case chat, task suggester | 600 s |
 | Tag / ATT&CK / evidence-type / case-template suggesters, IOC extractor | 180 s |
 | Cluster narrative | 120 s |
 
@@ -519,6 +559,16 @@ error rather than "unknown model". Two things to check:
 Some hosted models apply safety classification and will refuse security content — IOCs,
 compromise details, attacker infrastructure — returning prose rather than the JSON the
 orchestrator expects. This is a decision by the model provider, not a fault in IRIS-NG.
+
+The same happens behind an **organisational AI gateway** that injects its own system
+prompt — an internal assistant with a fixed persona and data-handling rules. Your own
+system message does not override it, and the symptoms differ by surface: a JSON surface
+fails cleanly with `AI backend did not return JSON`, but the **case chat renders prose**, so
+a gateway that is declining or answering in its own voice can look as though it works. One
+specialist of a multi-stage surface can refuse while the others succeed — the executive
+summary then reports that domain as unavailable rather than inventing it. A tell-tale is
+a large prompt-token count on a trivial question. Judge a new backend on a surface with a
+strict contract, not on the chat.
 
 Options: switch the slot to a backend that does not classify this content (a local model
 is the usual answer), pin only the affected surface with a **per-feature override**, or
