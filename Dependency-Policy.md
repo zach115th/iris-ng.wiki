@@ -74,6 +74,14 @@ patch (`source/patches/depatch_pkg_resources.py`) rewrites those imports to `imp
 equivalents. It is content-matched and fails the build loudly if a future version moves the
 code, rather than regressing silently.
 
+`pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
+and kept current. It publishes security advisories often, almost all of the
+crafted-PDF denial-of-service class (unbounded loops or memory on malformed input).
+None of those reaches IRIS: pypdf is only ever opened on the bundled FEMA forms, which
+ship with the image, never on a file a user uploads. A bump is validated by rendering
+all seven forms under the old and the new version from the same note and comparing
+page counts, field names and every field value read back, before the image is rebuilt.
+
 ## Verifying a dependency change
 
 A green build is not evidence that a Python dependency upgrade worked. The `pkg_resources`
