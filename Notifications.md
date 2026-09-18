@@ -8,7 +8,8 @@ changed in *this case*", and the two coexist in the header.
 
 ## The event catalog
 
-Twelve events, each individually configurable:
+Twelve events, each individually configurable (thirteen in the version after
+`IRIS-NG-v2.2.0`, not yet released — the leadership SitRep event below):
 
 | Event | Fires when |
 |---|---|
@@ -22,7 +23,8 @@ Twelve events, each individually configurable:
 | Review requested | You are named reviewer on a case |
 | War-room membership | You are added to a [war room](War-Rooms) |
 | War-room message | A message is posted in a room you belong to — **off by default** (it fires per message; opt in per room-heavy workflows) |
-| SitRep published | A situation report is published in your room |
+| SitRep published | A situation report is published in your room (in-app teaser) |
+| SitRep published (leadership team / room lead) | *(not yet released)* You are on the room's `@leadership` team — or a room lead when the room has no such team — and a SitRep is published: the **full report**, **in-app and by email by default** |
 | Module notification | An installed module emits a notification addressed to you |
 
 A few deliberate semantics:
@@ -54,6 +56,9 @@ off*.
   as soon as email delivery is enabled. An upgraded install gains that default on its
   next boot unless an administrator has already saved the matrix — a saved choice is
   never overwritten — and a personal override still wins.
+- **Same shape for the leadership SitRep event** (not yet released): its code default is
+  in-app and email, so the `@leadership` team gets the report by mail as soon as email
+  delivery is enabled; the org matrix row and a personal override still win.
 
 ## Mentioning someone
 

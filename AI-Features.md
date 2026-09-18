@@ -249,7 +249,12 @@ failure rather than stored as content:
   explicit click.
 - **AI-drafted situation reports** — composes a draft from the linked cases' cached
   summaries and the room's activity; the draft lands in the editor as a draft, and
-  **AI never publishes**. See [War Rooms](War-Rooms).
+  **AI never publishes**. See [War Rooms](War-Rooms). *(not yet released)* Once a room
+  has a published SitRep, the draft is a **delta** against it — the model receives the
+  previous report in full and is told to write only what changed, carrying still-open
+  decisions forward; the server writes the "Delta since …" line itself and counts the
+  draft lines that repeat the previous report verbatim, which the editor shows so a
+  model that re-narrated anyway is caught before review.
 
 > At release, the asset and indicator profiles had produced real output against a live
 > backend; the other new surfaces had been proven with injected test clients only —
