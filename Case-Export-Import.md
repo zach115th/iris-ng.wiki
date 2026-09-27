@@ -64,5 +64,8 @@ password-recovery path; the password is only held by whoever performed the expor
 ## Notes
 
 - Encryption is mandatory — there is no plaintext export path in the current UI.
+- Note tags travel with each note (`tags`, comma-separated) and are re-registered for
+  autocomplete on import *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*; an export from an earlier release simply has no
+  `tags` key and imports as before.
 - Because import always creates a new case, re-importing the same file twice yields
   two independent cases.

@@ -424,6 +424,17 @@ stored from such a reply, deliberately: read leniently it would become "no tasks
 If the quoted text ends abruptly the reply hit the output limit instead; the message says
 so.
 
+### Suggest tags reports "exhausted its output budget before answering"
+
+*(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)* The backend is a reasoning model and spent the whole completion budget on
+its thinking step, twice — once on the normal request and once on the automatic retry that
+asks for the answer first. The message names `finish_reason=length`. Give the *Tag
+suggester* a non-reasoning model with a per-feature override (**Settings → AI**), or a
+backend with a higher completion limit. Releases up to `IRIS-NG-v2.2.1` asked for 1 200
+tokens and reported this as *AI backend returned empty response (finish_reason=length)* on
+the first attempt, for every object type; a reply that started but was cut off before its
+JSON closed now says *truncated* instead of *did not return JSON*.
+
 ## Database
 
 ### After migrating from vanilla DFIR-IRIS, no account can log in

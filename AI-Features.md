@@ -233,7 +233,34 @@ Regression harness: `scripts/sim_alert_template_pick.py --all` (exit 2 on any no
 **Stateless** (not cached)
 
 Validates output against the bundled MISP catalog (169 taxonomies + 122 galaxies = 66,109
-records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals.
+records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals — and, *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*, on the **Notes** page.
+
+**Notes** *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*. Every case note carries tags the way IOCs, assets, tasks and
+events do: a tag input under the note title with the usual autocomplete, saved with the
+note and on every add or remove; the directory tree shows each note's tags as chips, a
+chip click filters the tree to notes carrying it, and the notes search box matches tags
+as well as titles and content. The pill sends the note's title, folder and text with
+`object_type: "note"`. Two things differ from the other objects:
+
+- **The case's own vocabulary is allowed.** Besides the MISP catalog, the model is handed
+  `case_vocabulary` — every tag already in use anywhere in the case (the case itself, its
+  notes, IOCs, assets, tasks and timeline events, first-seen spelling, capped at 80) — and
+  may propose any of them verbatim; such a suggestion comes back with `kind: "case"` and
+  the description *Already used in this case*. A tag in neither the catalog nor the
+  vocabulary is still refused server-side. Narrative notes are where analysts label by
+  case convention (`meeting`, `client-call`) rather than by taxonomy, and this keeps those
+  labels consistent across a case without letting the model invent new ones.
+- **Nothing is written until a chip is accepted.** Accepting appends to the input, which
+  saves the note; tags then travel into the AI summary and chat payloads, the report
+  (`note.note_tags`) and the [case export](Case-Export-Import).
+
+**Budget.** *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)* The suggester asks for 6 000 output tokens (it was 1 200) and,
+when a reply comes back empty at `finish_reason: length`, retries once asking for the
+answer first with short reasons. On a reasoning backend the old cap was spent entirely on
+the thinking step — the reply was empty for every object type, not only notes — see
+[`max_tokens` for reasoning models](#max_tokens-for-reasoning-models). An empty reply at
+`finish_reason: stop` is not retried; a reply cut off before its JSON closed is reported
+as truncated rather than as "did not return JSON".
 
 ### AI cluster narrative
 
@@ -498,6 +525,9 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
 - The ATT&CK suggester uses `default_max_tokens = 2 000` (was 800 — reasoning models
   hit `finish_reason=length` mid-JSON fence at 800)
 - Short JSON responses still need at least 200–400 tokens above expected output size
+- The tag suggester used 1 200 up to `IRIS-NG-v2.2.1` — measured empty at
+  `finish_reason: length` with all 1 200 spent as reasoning tokens on a note-sized payload;
+  6 000 plus one compact retry *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*
 - The case chat and the task suggester use 6 000 (since `IRIS-NG-v2.2.1`); the chat's
   earlier 2 000 was measured leaving under 100 tokens for the answer on a 43-indicator case.
   The 500–1 000 figure above is a floor, not a ceiling — a small reasoning model thinking

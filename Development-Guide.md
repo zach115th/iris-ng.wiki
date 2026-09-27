@@ -273,6 +273,19 @@ the delimiter by shape and keep negative controls for look-alikes; and a reasoni
 spent 1 912 of 2 000 tokens before its first visible word. Return `finish_reason == 'length'`
 to the UI as a fact (`truncated`) rather than showing a half answer as a whole one.
 
+### A shared AI surface keeps the budget of the day it was written
+
+The tag suggester was written against a non-reasoning model with `default_max_tokens=1200`
+and served IOC, asset, task, case and event forms for months; on a reasoning backend every
+one of those calls was returning empty at `finish_reason=length` with all 1 200 tokens
+counted as `reasoning_tokens`, and nobody looked until a note-sized payload made it obvious.
+Read `usage.completion_tokens_details` before blaming the parser, budget the thinking step
+(6 000 here, as for the chat and the task suggester), retry once with a compact instruction
+when the reply is empty at `length`, and run the real backend once per slice — a stubbed
+suite cannot find this. Two smaller traps from the same slice: a `str(row)` fallback on an
+ORM object leaks its repr (`<Tags 6>` reached the model as a case tag), and `add_db_tag()`
+commits — appending to a relationship after it is silently lost, link the row by SQL.
+
 ### A reply that is not the contract is an error, not an empty result
 
 `validate_suggestions()` in `task_suggester.py` raises when the reply has no `suggestions`
