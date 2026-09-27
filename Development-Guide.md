@@ -264,8 +264,6 @@ every call — hash the underlying `updated_at` timestamps instead.
 
 ### A structured tail on a prose answer: instruct late, parse loosely, budget for thinking
 
-*(This entry and the two after it describe code that is on `main`, not yet released.)*
-
 The case chat's follow-up chips ask the model to end a free-text answer with a delimited
 block. Three failures, all found by reading the RAW reply instead of blaming the parser:
 the instruction at the top of the system prompt was ignored (the question was ~8k tokens of

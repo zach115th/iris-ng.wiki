@@ -125,7 +125,7 @@ evidence — the full case, not just the tab you are on, so cross-referencing wo
 
 **`?sync=true`** bypasses the job queue for scripted use.
 
-**Follow-up questions** *(the version after `IRIS-NG-v2.2.0`, not yet released)*. Under its newest answer the assistant offers up to
+**Follow-up questions** *(since `IRIS-NG-v2.2.1`)*. Under its newest answer the assistant offers up to
 three follow-up questions as chips, styled like the starter suggestions; one click asks.
 They come from the same model call as the answer — no second job on the queue. The model
 ends its reply with a delimited block, the server lifts that block out of the answer and
@@ -144,7 +144,7 @@ structured tail to a prose answer:
   still not a marker.
 - **The reply needs room.** See the token budget note below.
 
-**Answers that hit the output limit** *(the version after `IRIS-NG-v2.2.0`, not yet released)*. The chat's budget is 6 000 tokens (was
+**Answers that hit the output limit** *(since `IRIS-NG-v2.2.1`)*. The chat's budget is 6 000 tokens (was
 2 000): a reasoning model was measured spending 1 912 of 2 000 on its thinking step, which
 left the visible answer to stop mid-sentence. When a reply still ends on the limit the
 result carries `truncated: true`, the bubble says the answer was cut off, and a **Continue**
@@ -274,7 +274,7 @@ failure rather than stored as content:
   explicit click.
 - **AI-drafted situation reports** — composes a draft from the linked cases' cached
   summaries and the room's activity; the draft lands in the editor as a draft, and
-  **AI never publishes**. See [War Rooms](War-Rooms). *(not yet released)* Once a room
+  **AI never publishes**. See [War Rooms](War-Rooms). *(since `IRIS-NG-v2.2.1`)* Once a room
   has a published SitRep, the draft is a **delta** against it — the model receives the
   previous report in full and is told to write only what changed, carrying still-open
   decisions forward; the server writes the "Delta since …" line itself and counts the
@@ -344,7 +344,7 @@ an alert links the existing indicator instead of minting a second one.
 
 ### Task suggester
 
-*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The sparkle button on the Tasks tab proposes the tasks a
+*(Since `IRIS-NG-v2.2.1`.)* The sparkle button on the Tasks tab proposes the tasks a
 case is missing — findings with no follow-through, scope questions the data raises,
 evidence with no analysis task — with a rationale, a priority, the skills each task needs
 and what it depends on. It is advisory: a task exists only when an analyst accepts it.
@@ -498,7 +498,7 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
 - The ATT&CK suggester uses `default_max_tokens = 2 000` (was 800 — reasoning models
   hit `finish_reason=length` mid-JSON fence at 800)
 - Short JSON responses still need at least 200–400 tokens above expected output size
-- The case chat and the task suggester use 6 000 (the version after `IRIS-NG-v2.2.0`, not yet released); the chat's
+- The case chat and the task suggester use 6 000 (since `IRIS-NG-v2.2.1`); the chat's
   earlier 2 000 was measured leaving under 100 tokens for the answer on a 43-indicator case.
   The 500–1 000 figure above is a floor, not a ceiling — a small reasoning model thinking
   over a large case payload spent close to 3 000

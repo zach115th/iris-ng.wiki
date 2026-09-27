@@ -96,7 +96,7 @@ preview), seeded from a Situation / Actions / Next-steps skeleton.
 - **Publishing is lead-only** and notifies the room. Every edit of a published SitRep
   snapshots the pre-edit state as a **revision** — the version history is complete by
   construction. A lead can also delete a published SitRep.
-- **Who is told** *(the version after `IRIS-NG-v2.2.0`, not yet released)*: the members
+- **Who is told** *(since `IRIS-NG-v2.2.1`)*: the members
   of the room's **`@leadership` team** receive the **full report** in the mailbox and by
   email (the *SitRep published (leadership team / room lead)* event, on for both
   channels by default; the org matrix and personal settings still win). Everyone else
@@ -106,7 +106,7 @@ preview), seeded from a Situation / Actions / Next-steps skeleton.
 - **Exports**: Markdown, HTML, and print-to-PDF.
 - **AI drafts** ([AI Features](AI-Features)): the model composes a draft from the linked
   cases' cached summaries and the room's own activity, and it lands **as a draft in the
-  editor**. AI never publishes. *(not yet released)* After a room's first published SitRep,
+  editor**. AI never publishes. *(since `IRIS-NG-v2.2.1`)* After a room's first published SitRep,
   drafts are **deltas** — what changed since that report, opened by a server-written
   "Delta since …" line, with still-open decisions carried forward; the status line under
   the AI button reports how many draft lines repeat the previous SitRep verbatim, so a
@@ -135,6 +135,6 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
 
 Room events ride the normal catalog ([Notifications](Notifications)): being added,
 being mentioned, task assignment, and published SitReps (with a separate, email-on
-**leadership** event for the `@leadership` team, not yet released — see *Situation
+**leadership** event for the `@leadership` team since `IRIS-NG-v2.2.1` — see *Situation
 reports* above). **Per-message stream notifications exist but default to off** — they
 fire once per message, so members opt in rather than being opted in.

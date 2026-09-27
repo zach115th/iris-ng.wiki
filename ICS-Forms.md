@@ -119,7 +119,7 @@ How it behaves:
 
 ## Exporting the official PDF
 
-Not yet released. Each ICS note has a download icon in its header. It fills the
+Since `IRIS-NG-v2.2.0`. Each ICS note has a download icon in its header. It fills the
 **official FEMA fillable PDF** of that form — the files published at
 [training.fema.gov](https://training.fema.gov/emiweb/is/icsresource/icsforms/), bundled
 with iris-ng as downloaded — from the note's text, and hands you the form alone (FEMA's

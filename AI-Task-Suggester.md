@@ -1,8 +1,6 @@
 # AI Task Suggester
 
-> **On `main`, not yet released.** The release after `IRIS-NG-v2.2.0` carries this page's
-> feature; until that tag exists, an installed image does not have it. See
-> [Changelog](Changelog).
+> **Available from `IRIS-NG-v2.2.1`.** See [Changelog](Changelog).
 
 A case accumulates findings faster than it accumulates a plan: a webshell is confirmed and
 nobody opens the eradication task, a command-and-control domain is recorded and nobody is

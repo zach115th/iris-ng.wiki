@@ -50,7 +50,7 @@ assigned**, so suggestions are always genuinely unassigned candidates.
 
 ### Skills also drive task-assignee proposals
 
-*(The version after `IRIS-NG-v2.2.0`, not yet released.)* The [AI task suggester](AI-Task-Suggester) tags each
+*(Since `IRIS-NG-v2.2.1`.)* The [AI task suggester](AI-Task-Suggester) tags each
 proposed task with skills from this catalog, and the server proposes the analyst with full
 access to the case whose recorded skills overlap most (ties go to whoever holds fewer open
 tasks on the case). The skill profiles on this page are therefore what makes those
