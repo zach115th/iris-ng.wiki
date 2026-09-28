@@ -273,6 +273,18 @@ the delimiter by shape and keep negative controls for look-alikes; and a reasoni
 spent 1 912 of 2 000 tokens before its first visible word. Return `finish_reason == 'length'`
 to the UI as a fact (`truncated`) rather than showing a half answer as a whole one.
 
+### A page global declared with `let` is not a window property
+
+`case.notes.js` says `let note_editor;`. That is a script-scope lexical binding: visible to
+every classic script on the page as a free identifier, but `window.note_editor` is
+`undefined`. The first browser test of the note-to-IOC linker linked nothing — the module
+reached the editor through `window`, found nothing, and reported "no unlinked mention" for
+a text it never read — while every stubbed check passed, because the stub had set the
+editor *as* a sandbox property, the one shape the page never has. Reach page globals as
+free identifiers (`typeof note_editor !== 'undefined'`), make the vm fixture declare them
+with a prior `let` script the way the page does, and prove the harness sees the defect by
+running it against the old module.
+
 ### A shared AI surface keeps the budget of the day it was written
 
 The tag suggester was written against a non-reasoning model with `default_max_tokens=1200`

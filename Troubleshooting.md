@@ -424,9 +424,21 @@ stored from such a reply, deliberately: read leniently it would become "no tasks
 If the quoted text ends abruptly the reply hit the output limit instead; the message says
 so.
 
+### "Link known IOCs" says there is no unlinked mention, but the value is in the note
+
+*(Since `IRIS-NG-v2.3.0`.)* Mentions are matched against the IOC's **canonical** value with the
+usual defanged spellings tolerated (`hxxp`, `[.]`, `(.)`, `{.}`, `[dot]`, `[at]`, `(at)`,
+`[:]`), case-insensitively and at word boundaries. Four things are deliberately not a
+mention: the value inside a longer hostname or hash (`x.c2.example.invalid` for
+`c2.example.invalid`), text already inside a markdown link, a code span or a fenced block,
+text inside an HTML tag, and a spelling the matcher does not know (a value split across
+lines, a zero-width character, a defang shape not listed above). Edit the mention into one
+of the recognised shapes, or link it by hand with *Copy MD link* on the IOC. A value shorter
+than three characters is never linked.
+
 ### Suggest tags reports "exhausted its output budget before answering"
 
-*(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)* The backend is a reasoning model and spent the whole completion budget on
+*(since `IRIS-NG-v2.3.0`)* The backend is a reasoning model and spent the whole completion budget on
 its thinking step, twice — once on the normal request and once on the automatic retry that
 asks for the answer first. The message names `finish_reason=length`. Give the *Tag
 suggester* a non-reasoning model with a per-feature override (**Settings → AI**), or a

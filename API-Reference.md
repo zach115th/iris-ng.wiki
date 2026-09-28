@@ -69,9 +69,9 @@ Two consequences for API clients:
 | `POST` | `/api/v2/cases/<cid>/ai/ask` | Case-scoped chat (async, returns 202 + task_id). The result also carries `followups` (up to three suggested next questions) and `truncated` (since `IRIS-NG-v2.2.1`) |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline-analysis` | Running timeline narrative |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline/events/<eid>/analysis` | Per-event analysis drawer |
-| `POST` | `/api/v2/cases/<cid>/ai/ioc-extraction` | Extract IOCs from note text |
+| `POST` | `/api/v2/cases/<cid>/ai/ioc-extraction` | Extract IOCs from note text. Each item carries `already_in_case` and, since `IRIS-NG-v2.3.0`, `existing_ioc_id` (the case's row for that value, `null` when it is not in the case) |
 | `POST` | `/api/v2/cases/<cid>/ai/attack-suggestion` | MITRE ATT&CK + UKC suggestion |
-| `POST` | `/api/v2/cases/<cid>/ai/tag-suggestion` | Tag suggestion (MISP taxonomies + galaxies). Body `{object_type, object_id}`; `object_type` is `ioc`, `asset`, `task`, `case`, `event` or, *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*, `note` — for a note the model may also return a tag already used in the case, flagged `kind: "case"` |
+| `POST` | `/api/v2/cases/<cid>/ai/tag-suggestion` | Tag suggestion (MISP taxonomies + galaxies). Body `{object_type, object_id}`; `object_type` is `ioc`, `asset`, `task`, `case`, `event` or, *(since `IRIS-NG-v2.3.0`)*, `note` — for a note the model may also return a tag already used in the case, flagged `kind: "case"` |
 | `POST` | `/api/v2/cases/<cid>/ai/evidence-type-suggestion` | Evidence type suggestion |
 | `GET` | `/api/v2/cases/<cid>/ai/task-suggestions` | Newest stored task-suggester run, assignees ranked live; **404** when it never ran (since `IRIS-NG-v2.2.1`) — see [AI Task Suggester](AI-Task-Suggester) |
 | `POST` | `/api/v2/cases/<cid>/ai/task-suggestions` | Propose next tasks — `202 {task_id}`, poll the job for `result.suggestions`; `?sync=true` inline, `?force=true` bypasses the cache. Creates nothing (since `IRIS-NG-v2.2.1`) |
@@ -120,7 +120,7 @@ Link types: `blocks` / `depends_on`. Direction: `forward` or `inverse` (stored i
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | List notes linked to an IOC |
-| `POST` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | Link a note to an IOC |
+| `POST` | `/api/v2/cases/<cid>/iocs/<iid>/source-notes` | Link a note to an IOC (body `{note_id, source?}`; idempotent per pair). `source` is `ai_extractor` by default; the notes page writes `note_link` when it links mentions without an extraction (since `IRIS-NG-v2.3.0`) |
 
 ### IOC deduplication (since `IRIS-NG-v2.2.0`)
 
@@ -284,7 +284,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
 | `POST /case/timeline/events/flag/<id>?cid=<id>` | Toggle event flag (v1 only) |
 | `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; since `IRIS-NG-v2.2.0`) — legacy envelope, no `/api/v2/` surface yet |
-| `POST /case/notes/add?cid=<id>`, `POST /case/notes/update/<note_id>?cid=<id>`, `GET /case/notes/<note_id>?cid=<id>`, `GET /case/notes/search?search_input=…&cid=<id>`, `GET /case/notes/directories/filter?cid=<id>` | Case notes. *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*: the add/update bodies accept `note_tags` (a comma-separated string or a list; absent = unchanged, `""` = cleared), the note and search payloads carry `note_tags`, the search matches tags, and the directory tree lists `tags` per note |
+| `POST /case/notes/add?cid=<id>`, `POST /case/notes/update/<note_id>?cid=<id>`, `GET /case/notes/<note_id>?cid=<id>`, `GET /case/notes/search?search_input=…&cid=<id>`, `GET /case/notes/directories/filter?cid=<id>` | Case notes. *(since `IRIS-NG-v2.3.0`)*: the add/update bodies accept `note_tags` (a comma-separated string or a list; absent = unchanged, `""` = cleared), the note and search payloads carry `note_tags`, the search matches tags, and the directory tree lists `tags` per note |
 
 **Note:** the `cid` parameter is always a **query-string parameter** in the legacy API,
 not a body field. Putting it in the body silently fails ACL checks.

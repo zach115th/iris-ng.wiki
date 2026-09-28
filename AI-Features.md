@@ -202,6 +202,22 @@ Returns up to 10 IOC candidates with:
 Available in both the modal note editor and the inline (full-page) note editor.
 `+ add` auto-fires `POST /api/v2/cases/<id>/iocs/<id>/source-notes` to create the IOC ↔ Note provenance link.
 
+**Mentions become links** (since `IRIS-NG-v2.3.0`). When an extracted IOC is added, every
+mention of it in the note text is rewritten as the *Copy MD link* shape with the value as
+the link text — a tag glyph followed by the value as written, pointing at that IOC on the
+IOC tab — and the note is saved. An extracted IOC the case already holds shows a **link**
+action instead of *in case* (the extractor returns its `existing_ioc_id`), and *Accept all*
+links those too. A **Link known IOCs** button beside *Extract IOCs* does the same for every
+IOC already on the case without calling the model — for notes written after the IOCs
+existed. Defanged spellings in the note (`hxxp`, `[.]`, `(.)`, `[dot]`, `[at]`, `[:]`) are
+recognised and **kept** as the link text, so the note stays safe to paste; matching is
+case-insensitive and bounded (a value inside a longer hostname or hash is not a mention);
+a mention already inside a link, a code span, a fenced block or an HTML tag is left alone;
+a URL wins over the domain inside it; running it twice changes nothing. Each linked IOC
+records the note as a source (`note_link`, or `ai_extractor` when the link came with the
+add), so the IOC's Notes tab shows where it was mentioned. On the IOC tab a
+`?shared=<id>` link now selects that indicator and opens its side panel.
+
 ### AI-suggested evidence type
 
 **Endpoint:** `POST /api/v2/cases/<id>/ai/evidence-type-suggestion`  
@@ -233,9 +249,9 @@ Regression harness: `scripts/sim_alert_template_pick.py --all` (exit 2 on any no
 **Stateless** (not cached)
 
 Validates output against the bundled MISP catalog (169 taxonomies + 122 galaxies = 66,109
-records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals — and, *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*, on the **Notes** page.
+records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals — and, *(since `IRIS-NG-v2.3.0`)*, on the **Notes** page.
 
-**Notes** *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*. Every case note carries tags the way IOCs, assets, tasks and
+**Notes** *(since `IRIS-NG-v2.3.0`)*. Every case note carries tags the way IOCs, assets, tasks and
 events do: a tag input under the note title with the usual autocomplete, saved with the
 note and on every add or remove; the directory tree shows each note's tags as chips, a
 chip click filters the tree to notes carrying it, and the notes search box matches tags
@@ -254,7 +270,7 @@ as well as titles and content. The pill sends the note's title, folder and text 
   saves the note; tags then travel into the AI summary and chat payloads, the report
   (`note.note_tags`) and the [case export](Case-Export-Import).
 
-**Budget.** *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)* The suggester asks for 6 000 output tokens (it was 1 200) and,
+**Budget.** *(since `IRIS-NG-v2.3.0`)* The suggester asks for 6 000 output tokens (it was 1 200) and,
 when a reply comes back empty at `finish_reason: length`, retries once asking for the
 answer first with short reasons. On a reasoning backend the old cap was spent entirely on
 the thinking step — the reply was empty for every object type, not only notes — see
@@ -527,7 +543,7 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
 - Short JSON responses still need at least 200–400 tokens above expected output size
 - The tag suggester used 1 200 up to `IRIS-NG-v2.2.1` — measured empty at
   `finish_reason: length` with all 1 200 spent as reasoning tokens on a note-sized payload;
-  6 000 plus one compact retry *(on `main`, not yet released — the version after `IRIS-NG-v2.2.1`)*
+  6 000 plus one compact retry *(since `IRIS-NG-v2.3.0`)*
 - The case chat and the task suggester use 6 000 (since `IRIS-NG-v2.2.1`); the chat's
   earlier 2 000 was measured leaving under 100 tokens for the answer on a 43-indicator case.
   The 500–1 000 figure above is a floor, not a ceiling — a small reasoning model thinking
