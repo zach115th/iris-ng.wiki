@@ -28,6 +28,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | ICS room notes (201/202/203; 204/205A/209/214), seeded then AI-completed, exported as the official FEMA PDFs | [ICS Forms](ICS-Forms) |
 | Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
+| Case notes: folders, editor, revisions, tags, indicators extracted and linked | [Case Notes](Case-Notes) |
 | Working timeline, Hayabusa/EZ Tools ingest | [Dual Timeline](Dual-Timeline) |
 | Event verdicts — what the AI, the report and the graph consider | [Event Triage](Event-Triage) |
 | AI-proposed next tasks, reviewed and accepted by the analyst | [AI Task Suggester](AI-Task-Suggester) |

@@ -202,7 +202,7 @@ Returns up to 10 IOC candidates with:
 Available in both the modal note editor and the inline (full-page) note editor.
 `+ add` auto-fires `POST /api/v2/cases/<id>/iocs/<id>/source-notes` to create the IOC ↔ Note provenance link.
 
-**Mentions become links** (since `IRIS-NG-v2.3.0`). When an extracted IOC is added, every
+**Mentions become links** (since `IRIS-NG-v2.3.0`; see also [Case Notes](Case-Notes)). When an extracted IOC is added, every
 mention of it in the note text is rewritten as the *Copy MD link* shape with the value as
 the link text — a tag glyph followed by the value as written, pointing at that IOC on the
 IOC tab — and the note is saved. An extracted IOC the case already holds shows a **link**
@@ -251,7 +251,7 @@ Regression harness: `scripts/sim_alert_template_pick.py --all` (exit 2 on any no
 Validates output against the bundled MISP catalog (169 taxonomies + 122 galaxies = 66,109
 records). ✨ Suggest tags pill appears on IOC, asset, task, and event modals — and, *(since `IRIS-NG-v2.3.0`)*, on the **Notes** page.
 
-**Notes** *(since `IRIS-NG-v2.3.0`)*. Every case note carries tags the way IOCs, assets, tasks and
+**Notes** *(since `IRIS-NG-v2.3.0`; the tab itself is on [Case Notes](Case-Notes))*. Every case note carries tags the way IOCs, assets, tasks and
 events do: a tag input under the note title with the usual autocomplete, saved with the
 note and on every add or remove; the directory tree shows each note's tags as chips, a
 chip click filters the tree to notes carrying it, and the notes search box matches tags
