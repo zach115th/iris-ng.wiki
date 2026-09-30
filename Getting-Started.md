@@ -199,9 +199,46 @@ docker compose -f docker-compose.dev.yml up -d --force-recreate --no-deps app wo
 > first — follow [Upgrading to Version 2](Upgrading-to-Version-2) instead of the
 > commands below.
 
+### With the update script *(not yet released: on `main` after `IRIS-NG-v2.3.0`)*
+
+`scripts/update.sh` does the whole procedure below in one go, from the clone
+directory on the Docker host: it checks it is inside the clone with no local edits
+the reset would lose, fetches, prints what the update brings (commits, database
+migrations, whether the db and nginx images changed, the version before and after),
+backs the database up with `pg_dump` into `backups/` (gitignored; the restore command
+is printed with it), resets the checkout, rebuilds and recreates `app`, `worker`,
+`ai_worker` and `nginx` (and `db` only when its image changed), starts the
+[guest-portal](Guest-Portal) tunnel agent when `PORTAL_TUNNEL_AGENT_KEY` is set, and
+waits for the app's ready line. It asks for confirmation once and stops at the first
+failure.
+
+```bash
+bash scripts/update.sh                        # to the tip of main
+bash scripts/update.sh --ref IRIS-NG-v2.3.0   # to a release tag
+bash scripts/update.sh --dry-run              # print the plan, change nothing
+bash scripts/update.sh --enable-portal        # also generate the tunnel key and start the agent
+```
+
+On a checkout that predates the script, fetch the one file first and let it update
+the rest:
+
+```bash
+git fetch origin && git show origin/main:scripts/update.sh > scripts/update.sh
+bash scripts/update.sh
+```
+
+`--skip-backup` when you keep your own backups, `--discard-local` to let the reset
+throw away local edits to tracked files, `--yes` for unattended runs, `--help` for the
+rest. Installs that run compose with a project name or extra override files pass them
+through `IRIS_COMPOSE_PROJECT` and `IRIS_COMPOSE_EXTRA` (for example
+`IRIS_COMPOSE_EXTRA="-f my.override.yml"`).
+
+### By hand
+
 Always use `--build --force-recreate` together:
 
 ```bash
+docker compose -f docker-compose.dev.yml exec -T db pg_dump -U postgres -Fc iris_db > ../iris-backup-$(date +%F).dump
 git fetch --all
 git reset --hard origin/main
 docker compose -f docker-compose.dev.yml up -d --build --force-recreate
@@ -210,7 +247,9 @@ docker compose -f docker-compose.dev.yml up -d --build --force-recreate
 (`git reset --hard`, not `git pull`: `main` is published as a snapshot whose history
 can be replaced, so `git pull` may fail with a divergent-branches error. The reset
 discards local edits to tracked files; `.env`, certificates and the database are
-untouched.)
+untouched. The dump is the only road back once a migration has run, so take it every
+time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
+`.env`.)
 
 > **`IRIS-NG-v2.2.0` and `IRIS-NG-v2.3.0` each carry a database migration** (the first since
 > `IRIS-NG-v2.0.0`; 2.2.0 also adds a Python dependency). Back the database up before those

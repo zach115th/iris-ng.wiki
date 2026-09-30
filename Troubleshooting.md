@@ -40,7 +40,27 @@ git reset --hard origin/main
 ```
 
 This discards local edits to tracked files; `.env`, certificates and the database live
-outside the tracked tree and are untouched.
+outside the tracked tree and are untouched. `scripts/update.sh` *(not yet released)*
+does the same with a backup first — see [Getting Started](Getting-Started#upgrading-iris-ng).
+
+### `scripts/update.sh` stops with "the working tree has local edits to tracked files"
+
+Something tracked by git was changed in place — usually a compose file or an nginx
+conf edited by hand. The reset would silently throw that away, so the script refuses.
+Move the change into an override file (`IRIS_COMPOSE_EXTRA="-f my.override.yml"`),
+commit or stash it, or pass `--discard-local` when you mean to drop it. Untracked files
+(`.env`, `backups/`, certificates) never trigger this.
+
+### `scripts/update.sh` stops with "the app did not report ready"
+
+The containers were rebuilt but the app never logged its ready line within the wait
+(ten minutes by default; `IRIS_READY_TIMEOUT=1200` for slow hosts). The script prints
+`docker compose ps` and the app's last log lines: a failed migration shows there. The
+checkout is already on the new version; fix the cause and run
+`docker compose -f docker-compose.dev.yml up -d --force-recreate app worker ai_worker`,
+or go back by restoring the dump the script wrote to `backups/` (the restore command is
+in its output) and resetting the checkout to the previous commit named in the dump's
+file name.
 
 ### After an upgrade, background tasks fail but the app looks fine
 

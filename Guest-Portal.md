@@ -119,6 +119,12 @@ becomes reachable from outside:
 docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml up -d --build tunnel
 ```
 
+Or let the update script do it: `bash scripts/update.sh --enable-portal` generates the
+key into `.env`, recreates the app so it reads it, and starts the agent — also on an
+install that is already up to date. Once the key is in `.env`, every later run of the
+script keeps the agent rebuilt alongside the rest (see
+[Getting Started](Getting-Started#upgrading-iris-ng)).
+
 The Helm chart does not carry this: it has no nginx pod, so the portal server block and the
 tunnel overlay are Docker Compose features.
 

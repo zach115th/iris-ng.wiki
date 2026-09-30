@@ -9,6 +9,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Topic | Page |
 |---|---|
 | Install and run (Docker Compose) | [Getting Started](Getting-Started) |
+| Updating a version 2 clone (one command, backup included) *(not yet released)* | [Getting Started](Getting-Started#upgrading-iris-ng) |
 | Upgrading a 1.4.x install to version 2 | [Upgrading to Version 2](Upgrading-to-Version-2) |
 | Something is broken — symptom-first index | [Troubleshooting](Troubleshooting) |
 | Using your own TLS certificate (Let's Encrypt, internal CA) | [TLS Certificates](TLS-Certificates) |
