@@ -31,7 +31,7 @@ where it always was, on the case.
 - **Deleting a room is lead-only** and removes the room and its own content (stream,
   tasks, notes, SitReps, room timelines). Linked cases are untouched — the room only
   ever referenced them.
-- **Guests** *(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* Outside participants — the affected
+- **Guests** *(since `IRIS-NG-v2.4.0`)* Outside participants — the affected
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
   at responder level on the room's own content (stream, polls, room tasks, room notes,
@@ -99,7 +99,7 @@ survives every proxy that plain HTTPS survives.
 
 ## The Summary tab
 
-*(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* The tab carries an **operational summary** of the
+*(Since `IRIS-NG-v2.4.0`.)* The tab carries an **operational summary** of the
 room's cases at ICS / Emergency Support Function level, maintained by the AI and editable
 by the analyst: eight ICS-209-shaped sections (situation, significant events, life safety
 and threat, projected activity, objectives, critical resource needs, planned actions,

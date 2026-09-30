@@ -40,7 +40,7 @@ git reset --hard origin/main
 ```
 
 This discards local edits to tracked files; `.env`, certificates and the database live
-outside the tracked tree and are untouched. `scripts/update.sh` *(not yet released)*
+outside the tracked tree and are untouched. `scripts/update.sh` (since `IRIS-NG-v2.4.0`)
 does the same with a backup first — see [Getting Started](Getting-Started#upgrading-iris-ng).
 
 ### `scripts/update.sh` stops with "the working tree has local edits to tracked files"
@@ -227,8 +227,7 @@ configuration and connectivity are correct and TLS trust is the only blocker.
 Chrome's wording for any 5xx on a download. The app log shows `NameError: _app` at the
 TLP-withheld branch of the export: every release up to `IRIS-NG-v2.3.0` fails on a cluster
 with at least one shared indicator that TLP withholds (RED, AMBER or unset), while an
-all-GREEN cluster exports. Fixed on `main` (not yet released); until then, only all-GREEN
-clusters export.
+all-GREEN cluster exports. Fixed in `IRIS-NG-v2.4.0`.
 
 ### A tag never appears on a synced attribute
 
@@ -348,7 +347,7 @@ OIDC with local fallback gets MFA on the fallback path only. See
 
 ---
 
-## Guest portal *(not yet released)*
+## Guest portal
 
 ### The invitation link uses the instance's own address
 

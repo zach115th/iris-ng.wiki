@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.3.0`, appVersion `IRIS-NG-v2.3.0`).
+(chart `1.4.0`, appVersion `IRIS-NG-v2.4.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, and a normal cluster volume instead of a node-local one.
@@ -39,8 +39,8 @@ unaffected.
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.3.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.3.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.4.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.4.0
 ```
 
 > **The image tag matches the release name** under the current
@@ -214,4 +214,4 @@ parts a single-node test cannot exercise.
 
 Reports from a real install are welcome — see
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).
-- **Guest portal** *(not yet released)*: its portal-only nginx server block and the tunnel agent overlay are Docker Compose features; the chart has no nginx pod, so guests are not reachable on a Helm install. See [Guest Portal](Guest-Portal).
+- **Guest portal** (since `IRIS-NG-v2.4.0`): its portal-only nginx server block and the tunnel agent overlay are Docker Compose features; the chart has no nginx pod, so guests are not reachable on a Helm install. See [Guest Portal](Guest-Portal).

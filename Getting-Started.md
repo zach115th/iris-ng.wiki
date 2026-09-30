@@ -199,7 +199,7 @@ docker compose -f docker-compose.dev.yml up -d --force-recreate --no-deps app wo
 > first — follow [Upgrading to Version 2](Upgrading-to-Version-2) instead of the
 > commands below.
 
-### With the update script *(not yet released: on `main` after `IRIS-NG-v2.3.0`)*
+### With the update script (since `IRIS-NG-v2.4.0`)
 
 `scripts/update.sh` does the whole procedure below in one go, from the clone
 directory on the Docker host: it checks it is inside the clone with no local edits
@@ -251,12 +251,11 @@ untouched. The dump is the only road back once a migration has run, so take it e
 time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
 `.env`.)
 
-> **`IRIS-NG-v2.2.0` and `IRIS-NG-v2.3.0` each carry a database migration** (the first since
-> `IRIS-NG-v2.0.0`; 2.2.0 also adds a Python dependency). Back the database up before those
-> upgrades (migrations are one-way), and keep `--build`: the rebuild is what installs the
-> dependency and bakes the new static assets. **`main` after 2.3.0 carries four more**
-> (the guest portal) and changes the nginx image, so updating a clone from `main` already
-> needs the backup and the full rebuild above; the next release will too.
+> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0` and `IRIS-NG-v2.4.0` each carry database migrations**
+> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image).
+> Back the database up before those upgrades (migrations are one-way), and keep `--build`:
+> the rebuild is what installs the dependency, bakes the new static assets and rebuilds
+> nginx. `scripts/update.sh` does all of that.
 
 ### Update notifications
 

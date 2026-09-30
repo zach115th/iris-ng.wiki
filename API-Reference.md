@@ -34,9 +34,9 @@ page:
 
 `/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).
 
-## Not yet released
+## Added in IRIS-NG-v2.4.0
 
-On `main` after `IRIS-NG-v2.3.0`; part of the next release. All additive.
+All additive.
 
 | Family | Endpoints | Feature page |
 |---|---|---|
@@ -233,7 +233,7 @@ distinguishable from a complete one. The correlation *report* is not filtered by
 scoped by case access instead. See
 [IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
 
-> **STIX export fixed on `main`, not yet released:** every release up to `IRIS-NG-v2.3.0`
+> **STIX export fixed in `IRIS-NG-v2.4.0`:** every release up to `IRIS-NG-v2.3.0`
 > answers **500** on `GET /clusters/<id>/stix` for any cluster with at least one shared
 > indicator that TLP withholds (RED, AMBER or unset) — an undefined name in the withheld
 > branch. All-GREEN clusters export fine. The browser shows the download as "Site wasn't

@@ -1,9 +1,9 @@
 # Guest Portal
 
-> **Not yet released.** Everything on this page is on `main` after `IRIS-NG-v2.3.0` and
-> ships with the next release. Installing from a tag or the Helm chart does not include it
-> yet; a clone-based install updated from `main` has it (back the database up first — the
-> feature carries four migrations).
+> **Since `IRIS-NG-v2.4.0`.** Upgrading to it applies four one-way migrations — back the
+> database up first — and rebuilds the nginx image. The portal itself stays off until the
+> tunnel agent's key is set (see *How the portal is exposed* below); an instance that
+> never sets it is unchanged.
 
 War rooms can admit **guests**: people outside your IRIS-NG instance — the affected
 organisation's incident lead, a partner agency's liaison — who take part in one room and

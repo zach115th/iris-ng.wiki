@@ -370,11 +370,9 @@ cluster ships a bare campaign object. Keep organization and client names out of 
 narrative you intend to share either way. See
 [AI Features → Manual override](AI-Features#manual-override).
 
-**Export fails with "Site wasn't available" — fixed on `main`, not yet released.** Every
+**Export fails with "Site wasn't available" — fixed in `IRIS-NG-v2.4.0`.** Every
 release up to `IRIS-NG-v2.3.0` answers 500 for a cluster whose shared indicators include
-one that TLP withholds (RED, AMBER or unset); an all-GREEN cluster exports fine. The fix is
-on `main`; a clone-based install updated from `main` has it, tagged installs get it with the
-next release.
+one that TLP withholds (RED, AMBER or unset); an all-GREEN cluster exports fine. Upgrade.
 
 **`CaseAiArtifact` field names (load-bearing):** the model text is in `.content` (not
 `.artifact_content`) and the timestamp column is `.generated_at` (not `.created_at`).

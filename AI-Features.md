@@ -398,7 +398,7 @@ read as "nothing to do". The panel, the assignee rule, the cache and the API are
 
 ### War-room operational summary
 
-*(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* The war room's Summary tab holds an ongoing summary
+*(Since `IRIS-NG-v2.4.0`.)* The war room's Summary tab holds an ongoing summary
 of the room's cases for emergency-management leadership rather than for analysts: eight
 fixed ICS-209-shaped sections written in ICS / ESF vocabulary, with the Emergency Support
 Functions derived on the server from the attached cases' sector tags (the California list
