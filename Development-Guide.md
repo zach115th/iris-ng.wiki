@@ -803,6 +803,30 @@ welcome.
 An older `develop` branch exists in some clones but is **retired** — it has unrelated
 history to `main` (no common ancestor) and should not be used as a PR base.
 
+### Quote a regex `location` that contains braces
+
+nginx reads `{` as a block opener. `location ~ ^/([a-z0-9-]{0,62})$ {` fails with
+"missing closing parenthesis" and the container crash-loops; write
+`location ~ "^/([a-z0-9-]{0,62})$" {`. Test with `nginx -t` inside the container before
+relying on the health check.
+
+### A long-running AI route needs `/ai/` in its path
+
+nginx applies its ten-minute `proxy_read_timeout` only to paths matching
+`^/api/v2/.+/(ai/|working-timeline/events/[^/]+/explain)`; everything else gets 90 seconds.
+A synchronous AI endpoint without that segment answers 504 through the proxy while the model
+call keeps running server-side (and persists its result). Name the route with `/ai/` rather
+than editing nginx.
+
+### Guests are a principal, not a user
+
+The war-rooms blueprint runs on `ac_room_api_requires`: a user session behaves as before,
+and a portal session bound to the URL's room becomes a guest principal in `flask.g`. The
+resolver **denies guests unless the route passes `guests=True`**, so a new room route is
+closed to guests until someone decides otherwise. Read the acting identity through the
+blueprint's `_uid()` / `_gid()` helpers, never `current_user.id`, on any route that admits
+guests; guest authorship goes into the `*guest_id` columns beside the user foreign keys.
+
 ### Before opening a PR
 
 1. Check the [roadmap](https://github.com/users/zach115th/projects/4/views/1) and

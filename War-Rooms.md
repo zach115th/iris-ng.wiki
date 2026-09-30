@@ -31,6 +31,13 @@ where it always was, on the case.
 - **Deleting a room is lead-only** and removes the room and its own content (stream,
   tasks, notes, SitReps, room timelines). Linked cases are untouched — the room only
   ever referenced them.
+- **Guests** *(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* Outside participants — the affected
+  organisation's lead, a partner liaison — can be invited into one room without becoming
+  IRIS-NG users. They sign in through the guest portal with email and password, take part
+  at responder level (stream, polls, room tasks, room notes, read-only tabs), never see case
+  data, and lose access at expiry, on revoke, or when the room closes. Rooms also carry a
+  **slug** (Edit dialog) for their portal address. Everything about them is on
+  [Guest Portal](Guest-Portal).
 
 ## The stream
 
@@ -87,6 +94,22 @@ survives every proxy that plain HTTPS survives.
   sparkle icons in the Notes rail header run the seed and the AI pass on demand, and
   each ICS note downloads as the filled official FEMA PDF (since `IRIS-NG-v2.2.0`). Full
   detail on the [ICS Forms](ICS-Forms) page.
+
+## The Summary tab
+
+*(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* The tab carries an **operational summary** of the
+room's cases at ICS / Emergency Support Function level, maintained by the AI and editable
+by the analyst: eight ICS-209-shaped sections (situation, significant events, life safety
+and threat, projected activity, objectives, critical resource needs, planned actions,
+cooperating agencies and ESFs). The ESFs are derived on the server from the attached cases'
+sector tags, using the California ESF list with CA-ESF 18 Cybersecurity on every room. The
+summary regenerates itself on room events (case attached or detached, status change, SitRep
+publish, ICS note save) as long as nobody has edited it; an edit freezes it until *Revert to
+AI*. An amber badge says when the inputs have changed since the text was written. It never
+reads the SitReps, and the SitRep drafter never reads it, so the two cannot feed each other.
+The short export description (the campaign text on STIX export and MISP push) stays a
+separate field under it, edited from the room's *Edit* button. Detail on
+[AI Features → War-room operational summary](AI-Features#war-room-operational-summary).
 
 ## Situation reports
 

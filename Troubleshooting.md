@@ -202,6 +202,14 @@ configuration and connectivity are correct and TLS trust is the only blocker.
    lab MISP, not on anything crossing a network you do not control.
 2. Add the MISP CA to the `app` and `worker` container trust stores.
 
+### Export STIX fails and the browser says "Site wasn't available"
+
+Chrome's wording for any 5xx on a download. The app log shows `NameError: _app` at the
+TLP-withheld branch of the export: every release up to `IRIS-NG-v2.3.0` fails on a cluster
+with at least one shared indicator that TLP withholds (RED, AMBER or unset), while an
+all-GREEN cluster exports. Fixed on `main` (not yet released); until then, only all-GREEN
+clusters export.
+
 ### A tag never appears on a synced attribute
 
 MISP's `GET /tags/search/<term>` returns an empty list for any tag name containing a colon
@@ -319,6 +327,31 @@ OIDC with local fallback gets MFA on the fallback path only. See
 [Single Sign-On](Single-Sign-On).
 
 ---
+
+## Guest portal *(not yet released)*
+
+### The invitation link uses the instance's own address
+
+No public URL is set on Settings → Guest Portal and no connected tunnel has reported a
+hostname. Start the tunnel agent (in quick mode its hostname is picked up automatically) or
+set the public URL. Existing links are not rewritten — issue a *New link*.
+
+### Settings → Guest Portal says the agent is silent
+
+The `tunnel` container is not running, cannot reach `app`, or carries a different
+`PORTAL_TUNNEL_AGENT_KEY` than the app. `docker logs iriswebapp_tunnel` says which. The app
+reads the key at container start, so after changing it recreate `app` too.
+
+### Named tunnel: "not connected" with "Provided Tunnel token is not valid."
+
+The token was pasted incompletely or belongs to a deleted tunnel. Paste it again; the agent
+retries every fifteen seconds and the status card updates.
+
+### A guest gets 503 on the invitation link or the sign-in
+
+The join and sign-in paths are rate-limited to ten per minute per client. Wait a minute.
+Ten *failed* sign-ins lock the guest for fifteen minutes instead (the Members tab shows
+`locked`); a password reset clears that.
 
 ## AI surfaces
 

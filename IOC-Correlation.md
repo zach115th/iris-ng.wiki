@@ -362,13 +362,19 @@ anchored to `min(cluster.case_ids)`) before building the bundle. If found:
 The endpoint falls through silently when no narrative is cached — the bundle is always
 generated, enrichment is best-effort.
 
-**Manual edits are exported.** The lookup reads `display_content`, so if the narrative has
-been corrected by hand your title becomes `campaign.name` and your prose becomes
-`campaign.description`. Partners receive the analyst's version rather than superseded model
-text. Note that the v2 prompt's entity-name prohibition constrains what the *model* writes;
-text you type by hand is your own responsibility, so keep organization and client names out
-of a narrative you intend to share. See
+**Manual edits and the export — a known defect.** The lookup is meant to read the
+corrected narrative so partners receive the analyst's version; in every release so far the
+correction is stored as plain text, the endpoint fails to parse it as JSON and exports
+**no narrative at all**, not even the model's. Until this is fixed, a hand-corrected
+cluster ships a bare campaign object. Keep organization and client names out of any
+narrative you intend to share either way. See
 [AI Features → Manual override](AI-Features#manual-override).
+
+**Export fails with "Site wasn't available" — fixed on `main`, not yet released.** Every
+release up to `IRIS-NG-v2.3.0` answers 500 for a cluster whose shared indicators include
+one that TLP withholds (RED, AMBER or unset); an all-GREEN cluster exports fine. The fix is
+on `main`; a clone-based install updated from `main` has it, tagged installs get it with the
+next release.
 
 **`CaseAiArtifact` field names (load-bearing):** the model text is in `.content` (not
 `.artifact_content`) and the timestamp column is `.generated_at` (not `.created_at`).

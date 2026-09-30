@@ -396,6 +396,31 @@ reply that is not the expected JSON is an error and is never stored, so a refusa
 read as "nothing to do". The panel, the assignee rule, the cache and the API are on
 [AI Task Suggester](AI-Task-Suggester).
 
+### War-room operational summary
+
+*(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* The war room's Summary tab holds an ongoing summary
+of the room's cases for emergency-management leadership rather than for analysts: eight
+fixed ICS-209-shaped sections written in ICS / ESF vocabulary, with the Emergency Support
+Functions derived on the server from the attached cases' sector tags (the California list
+ships in `resources/ca_esf_map.json`; a deployment can swap it; CA-ESF 18 Cybersecurity is
+on every room) so the model quotes them and never invents one. The payload is built from
+stored rows only — cases with their cached executive summaries (explicitly `null` when none
+exists), the room's ICS 201/202/209 notes, room tasks, the stream and case activity — and
+never from a SitRep; the SitRep drafter in turn never reads this artifact, so the two
+reports cannot feed each other. It is its own artifact: `room.summary`, the short text that
+becomes the campaign description on STIX export and MISP push, is untouched and shown under
+it as "Export description".
+
+*Ongoing* means event-driven while untouched: attaching or detaching a case, changing the
+room status, publishing a SitRep or saving an ICS note queues a regeneration through the
+async queue, with the input-hash cache so an unchanged room costs nothing. The first
+*Generate* is the per-room opt-in. An analyst edit freezes the text until *Revert to AI*;
+regenerating over an edit answers 409 unless the caller confirms the discard. A
+server-computed "inputs changed" badge shows in every mode. The budget is 6000 tokens with
+one compact retry when a reasoning model spends it all thinking; a reply that is not the
+contract is an error and is never stored. Endpoints on [API Reference](API-Reference#not-yet-released);
+the generate route carries `/ai/` in its path so nginx applies its ten-minute timeout.
+
 ## Manual override
 
 Two AI surfaces can be corrected by hand instead of re-rolling the model: the

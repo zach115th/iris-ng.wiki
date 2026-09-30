@@ -34,6 +34,20 @@ page:
 
 `/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).
 
+## Not yet released
+
+On `main` after `IRIS-NG-v2.3.0`; part of the next release. All additive.
+
+| Family | Endpoints | Feature page |
+|---|---|---|
+| War-room operational summary | `GET/PUT /api/v2/war-rooms/<id>/summary`, `POST …/summary/ai/generate` (202 + `task_id`; `?sync=true`; **409** `manual_edit_present` over an analyst edit unless `discard_edit`), `POST …/summary/revert` | [AI Features](AI-Features#war-room-operational-summary) |
+| War-room guests (lead) | `GET/POST /api/v2/war-rooms/<id>/guests` (POST: `display_name`, `organisation`, `email`, `days`, optional `password`, `send_email` → the link and password **once**), `POST …/guests/<gid>/rotate`, `…/reset-password`, `…/extend`, `…/revoke`, `DELETE …/guests/<gid>`; room objects gain `slug`, `portal_room_url`, `portal_room_short`, `guests[]`; `PUT /api/v2/war-rooms/<id>` accepts `slug` | [Guest Portal](Guest-Portal) |
+| Guest portal pages | `GET /portal/join/<secret>`, `POST /portal/login`, `GET /portal/r/<slug>`, `GET /portal/rooms/<id>`, `GET /portal/leave` — a portal session is accepted by the war-rooms API only for its own room and only on the routes that admit guests | [Guest Portal](Guest-Portal) |
+| Tunnel agent + settings | `GET /api/v2/portal/tunnel/config`, `POST …/tunnel/status` (header `X-IRIS-Portal-Agent-Key`); admin `GET/POST /api/v2/portal/tunnel` (token write-only) | [Guest Portal](Guest-Portal#settings--guest-portal) |
+
+Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
+`Name (Organisation)`; `user_id` is null on them.
+
 ---
 
 ## Cases
@@ -215,6 +229,12 @@ push body, `X-IRIS-TLP-Withheld` on the STIX download — so a partial result is
 distinguishable from a complete one. The correlation *report* is not filtered by TLP; it is
 scoped by case access instead. See
 [IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
+
+> **STIX export fixed on `main`, not yet released:** every release up to `IRIS-NG-v2.3.0`
+> answers **500** on `GET /clusters/<id>/stix` for any cluster with at least one shared
+> indicator that TLP withholds (RED, AMBER or unset) — an undefined name in the withheld
+> branch. All-GREEN clusters export fine. The browser shows the download as "Site wasn't
+> available".
 
 > **Error status caveat, whole blueprint.** `response_api_error(message, data)` always
 > returns **HTTP 400**; its second argument is a body field, not a status. Several handlers

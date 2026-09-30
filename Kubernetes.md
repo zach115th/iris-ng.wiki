@@ -214,3 +214,4 @@ parts a single-node test cannot exercise.
 
 Reports from a real install are welcome — see
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).
+- **Guest portal** *(not yet released)*: its portal-only nginx server block and the tunnel agent overlay are Docker Compose features; the chart has no nginx pod, so guests are not reachable on a Helm install. See [Guest Portal](Guest-Portal).

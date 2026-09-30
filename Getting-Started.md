@@ -215,7 +215,9 @@ untouched.)
 > **`IRIS-NG-v2.2.0` and `IRIS-NG-v2.3.0` each carry a database migration** (the first since
 > `IRIS-NG-v2.0.0`; 2.2.0 also adds a Python dependency). Back the database up before those
 > upgrades (migrations are one-way), and keep `--build`: the rebuild is what installs the
-> dependency and bakes the new static assets.
+> dependency and bakes the new static assets. **`main` after 2.3.0 carries three more**
+> (the guest portal) and changes the nginx image, so updating a clone from `main` already
+> needs the backup and the full rebuild above; the next release will too.
 
 ### Update notifications
 
