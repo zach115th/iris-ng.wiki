@@ -3,14 +3,16 @@
 > **Not yet released.** Everything on this page is on `main` after `IRIS-NG-v2.3.0` and
 > ships with the next release. Installing from a tag or the Helm chart does not include it
 > yet; a clone-based install updated from `main` has it (back the database up first — the
-> feature carries three migrations).
+> feature carries four migrations).
 
 War rooms can admit **guests**: people outside your IRIS-NG instance — the affected
 organisation's incident lead, a partner agency's liaison — who take part in one room and
 nothing else. A guest is not a user account. They never see the login page, hold no
-permissions, have no case access, and cannot reach any page or API outside the room they
-were invited to. They enter through the **guest portal**, a stripped-down view of the
-room, reached through a Cloudflare tunnel that exposes only that portal.
+permissions, have no case access of their own, and cannot reach any page or API outside
+the room they were invited to. Inside the room they take part at the same level as a
+responder, and they see the cases the room's leads have attached, read-only. They enter
+through the **guest portal**, a stripped-down view of the room, reached through a
+Cloudflare tunnel that exposes only that portal.
 
 ## What a guest is
 
@@ -19,19 +21,35 @@ room, reached through a Cloudflare tunnel that exposes only that portal.
 | Account | `user` row, roles, permissions, case ACL | none: a row in the room's guest list |
 | Signs in at | `/login` (password, MFA, SSO) | the portal, with email + password |
 | Sees | the whole product per their permissions | one war room, in the portal layout |
-| Case data | per case ACL | never; case names are withheld even inside the room |
-| Room role | lead / responder / observer | participates at responder level, never lead |
+| Case data | per case ACL | every case attached to the room, read-only, through the room only |
+| Room role | lead / responder / observer | responder level, never lead |
 | Ends | account deactivation | expiry (14 days by default), revoke, or the room closing |
 
-A guest can read and post in the stream (threads, pins, decisions and notes included),
-vote in polls, create and update room tasks, create and edit room notes, and read the
-room's SitReps, summary, timelines and member list. A guest cannot create polls, SitReps
-or ICS forms, run any AI feature, manage members or teams, attach cases, change the room's
-status or settings, or see the Cases and Correlation tabs. The server enforces all of
+A guest does what a responder does with the room's own content: read and post in the
+stream (threads, pins, decisions and notes included), create polls and close their own,
+vote, create, update and delete room tasks, create, edit and delete room notes and
+folders, draft and edit SitReps (with preview and the revision trail), add room timelines
+and their events, create and edit teams, seed the ICS forms and export them as PDF, and
+read the operational summary and the member list.
+
+A guest also sees **every case attached to the room**, read-only: the Cases tab lists
+each with its name, state, open date and attachment note (never the customer, the owner
+or task counts, and no link into the case pages); the Timelines tab shows the cases'
+events; the Tasks tab lists the case tasks; the Notes tab lists the case notes and opens
+them; the stream carries the case activity lane. **Attaching a case to a room with
+guests is the sharing decision** — there is no per-case switch, so a lead attaches a
+case only when its content may reach every guest in the room.
+
+A guest cannot publish or delete a SitRep, delete a timeline, manage members or guests,
+attach, detach or annotate cases, open a case peek, change the room's status, name or
+settings, use correlation, STIX or MISP, or run any AI feature (SitRep draft, ICS draft,
+operational summary); the Correlation tab is not shown. A guest who seeds the ICS forms
+gets the plain forms, and the AI pass waits for an analyst. The server enforces all of
 this; the portal only hides what would be refused.
 
-Guest-authored content is attributed as **Name (Organisation)** with a `guest` badge in the
-stream, and stays in the room after the guest is removed.
+Guest-authored content — messages, polls, SitReps and their revisions, tasks, notes,
+timelines and events, teams — is attributed as **Name (Organisation)**, with a `guest`
+badge in the stream, and stays in the room after the guest is removed.
 
 ## Inviting a guest
 
@@ -147,8 +165,13 @@ link* on each room afterwards.
   ignored), and treat the quick tunnel as a demo.
 - A guest's messages reach every room member through the normal notification events; a
   guest receives no notifications, only the invitation and password emails.
-- Granular per-guest permissions, guest-created polls and SitReps, and AI features for
-  guests are not part of this version.
+- Granular per-guest permissions and a per-case "share with guests" switch are not part
+  of this version; AI features are never offered to guests.
+- The tunnel does not watch the rooms: with no room, every room closed or every room
+  deleted it stays up and the hostname keeps answering (room addresses 404 or 410, the
+  sign-in paths stay reachable, rate limited). Stop the tunnel container, or switch to a
+  named tunnel behind Cloudflare Access, when nothing is open. An explicit off mode is
+  under consideration.
 
 ## Troubleshooting
 
@@ -170,3 +193,7 @@ fifteen seconds.
 
 **A guest sees "Sign-in failed" with the right password.** Ten failures lock the guest for
 fifteen minutes; the Members tab shows `locked`. A password reset clears it immediately.
+
+**A guest can see a case they should not.** The case is attached to the room: attaching
+shares a case with every guest in that room. Detach it, or move the guests to a room
+that only carries the cases they may see.

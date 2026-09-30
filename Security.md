@@ -21,7 +21,7 @@ accident.
 | Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings. Since `IRIS-NG-v1.4.1` the built-in administrator is **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
 | Review case access grants | Default is `deny_all` — new users see nothing until granted, so grants are the thing that accumulates |
 | Restrict who can reach port 443 | A VPN or allowlist in front of the instance is worth more than any single setting below |
-| Expose only the guest portal, never port 443, through a tunnel *(not yet released)* | The [Guest Portal](Guest-Portal) has its own nginx server block that serves nothing but the portal, refuses user sessions and API keys, and rate-limits sign-in. Point a Cloudflare tunnel at that port, use a named tunnel with Cloudflare Access for anything beyond a test, and keep `PORTAL_TUNNEL_AGENT_KEY` in `.env` |
+| Expose only the guest portal, never port 443, through a tunnel *(not yet released)* | The [Guest Portal](Guest-Portal) has its own nginx server block that serves nothing but the portal, refuses user sessions and API keys, and rate-limits sign-in. Point a Cloudflare tunnel at that port, use a named tunnel with Cloudflare Access for anything beyond a test, and keep `PORTAL_TUNNEL_AGENT_KEY` in `.env`. Every case attached to a room is shared read-only with that room's guests, so attach a case to a guest room only when its content may reach every guest there |
 
 `IRIS_SECRET_KEY` is **not** on that list, because it now handles itself — see below.
 

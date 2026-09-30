@@ -34,8 +34,10 @@ where it always was, on the case.
 - **Guests** *(Not yet released: on `main` after `IRIS-NG-v2.3.0`.)* Outside participants — the affected
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
-  at responder level (stream, polls, room tasks, room notes, read-only tabs), never see case
-  data, and lose access at expiry, on revoke, or when the room closes. Rooms also carry a
+  at responder level on the room's own content (stream, polls, room tasks, room notes,
+  SitRep drafts, room timelines, teams, ICS forms), see every attached case read-only
+  (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
+  revoke, or when the room closes. Rooms also carry a
   **slug** (Edit dialog) for their portal address. Everything about them is on
   [Guest Portal](Guest-Portal).
 

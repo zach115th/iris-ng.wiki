@@ -42,11 +42,14 @@ On `main` after `IRIS-NG-v2.3.0`; part of the next release. All additive.
 |---|---|---|
 | War-room operational summary | `GET/PUT /api/v2/war-rooms/<id>/summary`, `POST …/summary/ai/generate` (202 + `task_id`; `?sync=true`; **409** `manual_edit_present` over an analyst edit unless `discard_edit`), `POST …/summary/revert` | [AI Features](AI-Features#war-room-operational-summary) |
 | War-room guests (lead) | `GET/POST /api/v2/war-rooms/<id>/guests` (POST: `display_name`, `organisation`, `email`, `days`, optional `password`, `send_email` → the link and password **once**), `POST …/guests/<gid>/rotate`, `…/reset-password`, `…/extend`, `…/revoke`, `DELETE …/guests/<gid>`; room objects gain `slug`, `portal_room_url`, `portal_room_short`, `guests[]`; `PUT /api/v2/war-rooms/<id>` accepts `slug` | [Guest Portal](Guest-Portal) |
-| Guest portal pages | `GET /portal/join/<secret>`, `POST /portal/login`, `GET /portal/r/<slug>`, `GET /portal/rooms/<id>`, `GET /portal/leave` — a portal session is accepted by the war-rooms API only for its own room and only on the routes that admit guests | [Guest Portal](Guest-Portal) |
+| Guest portal pages | `GET /portal/join/<secret>`, `POST /portal/login`, `GET /portal/r/<slug>`, `GET /portal/rooms/<id>`, `GET /portal/leave` — a portal session is accepted by the war-rooms API only for its own room and only on the routes that admit guests: the stream, messages, pins, polls (create, vote, close own), room tasks, room notes and folders, SitReps (create, edit, preview, revisions), room timelines and events, teams, ICS state / seed / PDF, the read-only tabs and `GET …/cases`. Membership, room settings, publish, timeline delete, case attach / detach / note / peek, correlation, STIX, MISP push and every AI route answer 403 | [Guest Portal](Guest-Portal) |
 | Tunnel agent + settings | `GET /api/v2/portal/tunnel/config`, `POST …/tunnel/status` (header `X-IRIS-Portal-Agent-Key`); admin `GET/POST /api/v2/portal/tunnel` (token write-only) | [Guest Portal](Guest-Portal#settings--guest-portal) |
 
 Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
-`Name (Organisation)`; `user_id` is null on them.
+`Name (Organisation)`; `user_id` is null on them. For a guest viewer the room's `cases[]`
+(and `GET …/cases`) carry a reduced shape — `case_id`, `case_name`, `state_name`, `closed`,
+`open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
+and stream payloads include every attached case's rows.
 
 ---
 

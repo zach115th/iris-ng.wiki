@@ -826,6 +826,13 @@ resolver **denies guests unless the route passes `guests=True`**, so a new room 
 closed to guests until someone decides otherwise. Read the acting identity through the
 blueprint's `_uid()` / `_gid()` helpers, never `current_user.id`, on any route that admits
 guests; guest authorship goes into the `*guest_id` columns beside the user foreign keys.
+Case-derived room payloads (timeline, tasks, notes, stream activity, a case note) go
+through `room_visible_case_ids(room_id, viewer_id, guest=...)`: a user is bound by their
+case ACL, a guest gets every attached case, and a caller that does not pass
+`guest=_is_guest()` hands a guest nothing. The portal layout hides only what the API
+refuses (membership, settings, publish, correlation, exports, AI); everything else the
+page renders for a guest exactly as for a responder, with case deep links turned into
+text because a guest holds no case session.
 
 ### Before opening a PR
 
