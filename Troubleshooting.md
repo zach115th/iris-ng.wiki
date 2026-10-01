@@ -273,6 +273,22 @@ at one MISP attribute, which is what MISP models.
 
 ---
 
+## Modules and webhooks
+
+### A webhook (or any module) did not run when a case Summary was edited
+
+In every release up to and including `IRIS-NG-v2.4.0` the summary route saves the text and
+returns without calling the module layer, so a webhook registered on
+`on_postload_case_update` sees the new summary only when something else fires that hook
+later — a rename, a close or a reopen — which is why an n8n flow syncing to Jira seemed to
+pick the change up "one edit late". No webhook or n8n configuration can change this: the
+module layer runs only when the core calls the hook ([#128](https://github.com/zach115th/iris-ng/issues/128)).
+The fix is on `main`, not yet released — the version after `IRIS-NG-v2.4.0`: the hook fires
+after the commit, and only when the stored text actually changed, so the editor's autosave
+and an API client writing the same summary back do not re-fire it. Until then, any case edit
+(for example re-saving the case with no change through *Edit case*) pushes the current summary
+through the hook.
+
 ## Authentication
 
 ### A user sees "ACCESS DENIED … case #1" right after logging in, and the switcher fails with a CSRF error

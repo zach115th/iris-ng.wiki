@@ -303,7 +303,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 |---|---|
 | `GET /manage/cases/list` | Case list (used by n8n) |
 | `GET /case/export?cid=<id>` | Full case JSON export (LLM input) |
-| `POST /case/summary/update?cid=<id>` | Update case summary |
+| `POST /case/summary/update?cid=<id>` | Update case summary (JSON body `{"case_description": "..."}`; returns the CRC32 of the stored text). Fires `on_postload_case_update` when the text changed *(on `main`, not yet released — the version after `IRIS-NG-v2.4.0`)*; an unchanged save fires nothing |
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
 | `POST /case/timeline/events/flag/<id>?cid=<id>` | Toggle event flag (v1 only) |
 | `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; since `IRIS-NG-v2.2.0`) — legacy envelope, no `/api/v2/` surface yet |

@@ -13,6 +13,7 @@ being closed, this is the page.
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
 | **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
+| **SQLAlchemy** | 2.0.x | SQLAlchemy 2.1 installs but the app cannot boot: SQLAlchemy-Utils has no release that imports under it |
 
 ### PostgreSQL
 
@@ -63,10 +64,36 @@ upgrade.
 `docxtpl`. Bumping any of them breaks `.docx` report generation. This stack is deliberately
 frozen; see [Development Guide](Development-Guide).
 
+### SQLAlchemy
+
+SQLAlchemy 2.1 is a new minor series, and it rides in the same automated "minor and patch"
+group as everything else — but installing it produces an image whose app **fails at boot**,
+not at build. Two independent reasons, both outside this codebase:
+
+- **SQLAlchemy-Utils** (used for `create_database` / `database_exists` at first boot, and
+  imported by graphene-sqlalchemy's type converter) subclasses an internal attribute class
+  that 2.1 made private. Its newest release, 0.42.1, raises `AttributeError` on import under
+  2.1; the fix (kvesteri/sqlalchemy-utils#829, PR #831) is not released.
+- **greenlet** is no longer installed by default with 2.1, while **graphene-sqlalchemy**
+  imports `sqlalchemy.ext.asyncio` unconditionally — that needs the `SQLAlchemy[asyncio]`
+  extra.
+
+`pip` resolves all of this happily, because none of those packages declares an upper bound.
+The automated bump is therefore ignored for `sqlalchemy >= 2.1.0` until a SQLAlchemy-Utils
+release supports 2.1; the two will move together. The 2.0.x line keeps receiving its patch
+releases. For this project's own code the 2.1 changes checked so far are inert: the database
+URLs name `psycopg2` explicitly (2.1 changed the default PostgreSQL driver), and the
+`filter_by()` ambiguity rule applies only to 2.0-style `select()` statements, not the legacy
+`Query` API used throughout.
+
 ## Kept current
 
-Everything else tracks upstream, including `SQLAlchemy`, `alembic`, `celery`, `Flask` and
+Everything else tracks its latest release, including `alembic`, `celery`, `Flask` and
 its extensions, `cryptography`, `requests`, and the nginx and Python base images.
+Dependency updates arrive grouped (Python, npm, GitHub Actions, base images), are applied
+in the development tree, validated against a running stack — a rebuilt image, a lockstep
+restart, before/after behaviour snapshots — and published; a proposed update that only
+proves the image *builds* has proven nothing yet.
 
 `setuptools` is kept current despite a complication worth knowing about: **setuptools 81
 removed `pkg_resources`**, which two dependencies still import at module load. A build-time

@@ -81,7 +81,7 @@ they detach ORM objects handed in by `task_hook_wrapper`.
 | Hook | Trigger |
 |---|---|
 | `on_postload_case_create` | Case created |
-| `on_postload_case_update` | Case updated |
+| `on_postload_case_update` | Case edited (the case-edit modal, `PUT /api/v2/cases/<id>`), closed, reopened — and a Summary edit that changes the stored text *(on `main`, not yet released — the version after `IRIS-NG-v2.4.0`; before that, a summary edit fired nothing, [#128](https://github.com/zach115th/iris-ng/issues/128))* |
 | `on_postload_ioc_create` | IOC created |
 | `on_postload_ioc_update` | IOC updated |
 
