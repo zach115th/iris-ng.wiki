@@ -283,11 +283,10 @@ returns without calling the module layer, so a webhook registered on
 later — a rename, a close or a reopen — which is why an n8n flow syncing to Jira seemed to
 pick the change up "one edit late". No webhook or n8n configuration can change this: the
 module layer runs only when the core calls the hook ([#128](https://github.com/zach115th/iris-ng/issues/128)).
-The fix is on `main`, not yet released — the version after `IRIS-NG-v2.4.0`: the hook fires
-after the commit, and only when the stored text actually changed, so the editor's autosave
-and an API client writing the same summary back do not re-fire it. Until then, any case edit
-(for example re-saving the case with no change through *Edit case*) pushes the current summary
-through the hook.
+Fixed in `IRIS-NG-v2.4.1`: the hook fires after the commit, and only when the stored text
+actually changed, so the editor's autosave and an API client writing the same summary back do
+not re-fire it. On `IRIS-NG-v2.4.0` and earlier, any case edit (for example re-saving the case
+with no change through *Edit case*) pushes the current summary through the hook.
 
 ## Authentication
 
