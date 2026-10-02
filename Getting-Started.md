@@ -251,8 +251,8 @@ untouched. The dump is the only road back once a migration has run, so take it e
 time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
 `.env`.)
 
-> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0` and `IRIS-NG-v2.4.1` each carry database migrations**
-> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1 carries one).
+> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1` and `IRIS-NG-v2.4.4` each carry database migrations**
+> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1 and 2.4.4 carry one each).
 > Back the database up before those upgrades (migrations are one-way), and keep `--build`:
 > the rebuild is what installs the dependency, bakes the new static assets and rebuilds
 > nginx. `scripts/update.sh` does all of that.

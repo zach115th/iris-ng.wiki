@@ -81,7 +81,13 @@ survives every proxy that plain HTTPS survives.
   a read-only aggregation of the linked cases' tasks, per-viewer filtered.
 - **Timelines** — read-only, toggleable views of each linked case's timeline, plus
   **room-level timelines** for coordination annotations (colour-coded rails). Case
-  timelines are only ever read; the case pages remain the source of truth.
+  timelines are only ever read; the case pages remain the source of truth. Since
+  `IRIS-NG-v2.4.4` a room entry is created like a case event — date, time and the
+  `+HH:MM` offset it is entered in (default `+00:00`) — stored in UTC with the offset
+  remembered, and the whole tab displays UTC (`HH:MM:SS UTC`, UTC day separators) for
+  room and case entries alike; an entry typed in another zone carries an info hint with
+  the local time and offset, and the editor reopens with what was typed. Entries saved
+  before 2.4.4 keep their stored value as UTC.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
   appear read-only, viewer-access-checked.
