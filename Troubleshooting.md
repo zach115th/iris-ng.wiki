@@ -182,6 +182,17 @@ both JSON and multipart bodies:
 
 ---
 
+## Assets
+
+### A changed Compromise Status reverts after *Save Changes* on the Assets page
+
+On `IRIS-NG-v2.4.1` and earlier, the Assets page's inline editor saved every field except
+the Compromise Status of an asset that already had one: the save helper wrote the asset's
+existing status back over the form's value, the request succeeded, and the list re-read the
+old status from the server. Fixed in `IRIS-NG-v2.4.2` (an image rebuild, since the page
+script is baked). On an older version, the **Full editor** link under the form opens the
+legacy asset modal, whose save carries the status you pick.
+
 ## Indicators and comments
 
 ### A CSV import of IOCs reports "Skipped N duplicate(s)"
