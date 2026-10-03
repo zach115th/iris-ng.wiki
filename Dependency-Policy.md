@@ -151,6 +151,11 @@ The distinction is not obvious from the advisory, and it cuts both ways:
 - `socket.io-parser` is a transitive dependency of `socket.io`, whose browser file ships
   **prebuilt inside the tarball** with the parser already compiled in. Bumping the parser
   clears the advisory in the lockfile and changes nothing in the browser.
+- `engine.io` (the `IRIS-NG-v2.4.5` bump) is the **server** half of `socket.io`. IRIS never
+  runs a Node socket server — the browser client is the prebuilt file above — so a server
+  advisory is closed in the lockfile and reaches no running code. The bump was still
+  verified against a real server per version (the patched one refuses the mismatched
+  upgrade the old one accepted), because "never runs here" is a claim worth a probe.
 - `marked` **is** the source of the copied file. Bumping it changes what users load.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
