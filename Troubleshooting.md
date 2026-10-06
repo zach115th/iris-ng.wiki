@@ -299,6 +299,26 @@ actually changed, so the editor's autosave and an API client writing the same su
 not re-fire it. On `IRIS-NG-v2.4.0` and earlier, any case edit (for example re-saving the case
 with no change through *Edit case*) pushes the current summary through the hook.
 
+### A webhook did not run when the Executive Case Summary was edited
+
+The Summary tab has two cards. The right-hand *Case Summary* is the case description and is
+covered above. The left-hand *Executive Case Summary* is the AI-generated card: a stored
+artifact with its own save path, which in every release up to and including `IRIS-NG-v2.4.5`
+never called the module layer — an analyst's correction, a revert or a fresh generation reached
+a webhook only when something else fired `on_postload_case_update` later ([#138](https://github.com/zach115th/iris-ng/issues/138)).
+Fixed in `IRIS-NG-v2.4.6`: all three fire the hook after the commit, only when the text the
+card displays actually changed (saving identical text, or a generation served from cache, fires
+nothing), and the case payload now carries the summary itself as `executive_summary`, so the
+consumer does not need a second call. Two things to know when it still seems silent:
+
+- **A hook fired from a worker is attributed to `system`.** Before `IRIS-NG-v2.4.6` the
+  dispatcher read the signed-in user's name unconditionally, which does not exist inside a
+  worker — a hook fired while the AI worker finished a summary raised before it reached the
+  module, and nothing was logged at the default log level. If the Modules Tasks page shows a
+  `system` task after a generation, that is this path working.
+- **The webhook body's `executive_summary` is the displayed text**: the analyst's correction
+  when one exists, otherwise the model's output, `null` when the case never had a summary.
+
 ## Authentication
 
 ### A user sees "ACCESS DENIED … case #1" right after logging in, and the switcher fails with a CSRF error

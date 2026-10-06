@@ -73,6 +73,12 @@ Multi-pass map-reduce:
 Because each specialist is cached on a hash of its own input, adding one IOC re-runs the
 IOC specialist and the synthesis — not the other four.
 
+**Module hooks.** Since `IRIS-NG-v2.4.6` a change to what this card displays — an analyst
+correction, a revert, a generation that stores a new summary — fires `on_postload_case_update`
+after the commit, only when the text actually changed; a cached generation fires nothing. Case
+details payloads carry the displayed text as `executive_summary`, so a webhook consumer (an n8n
+flow syncing to Jira, for example) reads it from the hook body ([#138](https://github.com/zach115th/iris-ng/issues/138)).
+
 > **Available from `IRIS-NG-v1.3.0`.** On `IRIS-NG-v1.2.2` and earlier you will see four
 > specialists and no Evidence Preservation section — that is expected, not a fault. The
 > same applies to evidence in the case chat assistant, described below.

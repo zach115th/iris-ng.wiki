@@ -81,7 +81,7 @@ they detach ORM objects handed in by `task_hook_wrapper`.
 | Hook | Trigger |
 |---|---|
 | `on_postload_case_create` | Case created |
-| `on_postload_case_update` | Case edited (the case-edit modal, `PUT /api/v2/cases/<id>`), closed, reopened — and a Summary edit that changes the stored text *(since `IRIS-NG-v2.4.1`; before that, a summary edit fired nothing, [#128](https://github.com/zach115th/iris-ng/issues/128))* |
+| `on_postload_case_update` | Case edited (the case-edit modal, `PUT /api/v2/cases/<id>`), closed, reopened — and a Summary edit that changes the stored text *(since `IRIS-NG-v2.4.1`; before that, a summary edit fired nothing, [#128](https://github.com/zach115th/iris-ng/issues/128))*; and a change to the **Executive Case Summary** — an analyst edit, a revert, a completed generation — when the displayed text changed *(since `IRIS-NG-v2.4.6`, [#138](https://github.com/zach115th/iris-ng/issues/138))*. The case payload carries `executive_summary` from the same release. A hook fired from a worker (the AI worker finishing a summary) is attributed to `system` |
 | `on_postload_ioc_create` | IOC created |
 | `on_postload_ioc_update` | IOC updated |
 

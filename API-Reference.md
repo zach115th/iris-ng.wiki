@@ -83,7 +83,7 @@ Two consequences for API clients:
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/api/v2/cases/<cid>/ai/summary` | Executive case summary (async, returns 202 + task_id) |
+| `POST` | `/api/v2/cases/<cid>/ai/summary` | Executive case summary (async, returns 202 + task_id). A completed generation that stores a new summary fires `on_postload_case_update`; a cached result fires nothing *(since `IRIS-NG-v2.4.6`)* |
 | `POST` | `/api/v2/cases/<cid>/ai/ask` | Case-scoped chat (async, returns 202 + task_id). The result also carries `followups` (up to three suggested next questions) and `truncated` (since `IRIS-NG-v2.2.1`) |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline-analysis` | Running timeline narrative |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline/events/<eid>/analysis` | Per-event analysis drawer |
@@ -94,12 +94,17 @@ Two consequences for API clients:
 | `GET` | `/api/v2/cases/<cid>/ai/task-suggestions` | Newest stored task-suggester run, assignees ranked live; **404** when it never ran (since `IRIS-NG-v2.2.1`) — see [AI Task Suggester](AI-Task-Suggester) |
 | `POST` | `/api/v2/cases/<cid>/ai/task-suggestions` | Propose next tasks — `202 {task_id}`, poll the job for `result.suggestions`; `?sync=true` inline, `?force=true` bypasses the cache. Creates nothing (since `IRIS-NG-v2.2.1`) |
 | `POST` | `/api/v2/cases/<cid>/ai/task-suggestions/accept` | Create tasks + `depends_on` links from accepted suggestions (body: `tasks: [{ref, title, description, assignee_id, depends_on}]`); per-item `created` / `failed` / `links_dropped` (since `IRIS-NG-v2.2.1`) |
-| `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save an analyst correction to the summary (body: `content`) |
-| `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Discard the correction, restore the AI original |
+| `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save an analyst correction to the summary (body: `content`). Fires `on_postload_case_update` when the displayed text changed *(since `IRIS-NG-v2.4.6`)* |
+| `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Discard the correction, restore the AI original. Fires `on_postload_case_update` when that changes the displayed text *(since `IRIS-NG-v2.4.6`)* |
 
 `POST .../ai/summary` returns **409** (`reason: manual_edit_present`) when the stored
 summary has been manually edited; pass `?discard_edit=true` to regenerate anyway. See
 [AI Features → Manual override](AI-Features#manual-override).
+
+Since `IRIS-NG-v2.4.6` every **case details** payload — the body the webhooks module sends on a
+case hook and `GET /case/meta?cid=<id>` — carries a read-only `executive_summary` key: the
+Executive Case Summary as the card displays it (an analyst's correction over the model text),
+`null` when the case never had one. Additive; existing clients are unaffected ([#138](https://github.com/zach115th/iris-ng/issues/138)).
 
 ### Notifications
 
