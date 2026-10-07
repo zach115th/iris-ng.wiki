@@ -6,7 +6,9 @@ All AI surfaces share a common infrastructure:
 
 - **`OpenAIClient`** (`source/app/iris_engine/ai/openai_client.py`) — thin wrapper
   around the OpenAI-compatible HTTP API; backends can be LM Studio or any
-  OpenAI-compatible endpoint
+  OpenAI-compatible endpoint. **`BedrockConverseClient`** (`bedrock_client.py`, since
+  `IRIS-NG-v2.5.0`) subclasses it and speaks the AWS Bedrock Converse API while returning
+  the same reply shape, so no surface knows which provider answered
 - **`case_ai_artifact` table** — content-addressed cache keyed on `input_hash` (MD5 of
   prompt + payload); adding one IOC re-runs only the affected specialist, not the whole summary
 - **Async job queue** — `POST` to any AI endpoint returns `202 + task_id`; a dedicated
@@ -20,18 +22,74 @@ All AI surfaces share a common infrastructure:
 `/manage/settings` → **AI tab**
 
 Two-slot design — a **Primary** backend and an **Alt** backend. The active-slot radio
-switches all AI calls with no restart.
+switches all AI calls with no restart. Each slot has a **Provider** select (since
+`IRIS-NG-v2.5.0`): *OpenAI-compatible* or *AWS Bedrock*.
 
 **Per-feature overrides:** a collapsible table at the bottom of the AI tab lets you pin
 individual surfaces to a specific slot regardless of the global radio.
+
+**API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
+settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
+the field blank on Save keeps it. To replace a key, type the new one. A stored key cannot be
+cleared to empty from the page — switch the slot or disable the AI features instead.
 
 ### Supported backends
 
 | Backend | How to configure |
 |---|---|
-| LM Studio (local) | Primary slot URL: `http://host.docker.internal:1234/v1` |
-| OpenAI / Azure OpenAI | Any OpenAI-compatible URL + API key |
-| Anthropic API | Any OpenAI-compatible gateway in front of the Claude API |
+| LM Studio (local) | Provider *OpenAI-compatible*; URL `http://host.docker.internal:1234/v1` |
+| OpenAI / Azure OpenAI / OpenRouter | Provider *OpenAI-compatible*; any `/v1/chat/completions` URL + API key |
+| Anthropic API | Any OpenAI-compatible gateway in front of the Claude API, or **AWS Bedrock** below |
+| AWS Bedrock (Claude, GPT, Kimi, GLM, Qwen, …) | Provider *AWS Bedrock*; see the next section |
+
+### AWS Bedrock
+
+Since `IRIS-NG-v2.5.0`. Bedrock's OpenAI-compatible route does not serve every model
+(Anthropic models are not on it), so IRIS speaks the **Converse API**, which every
+text model on Bedrock supports:
+
+```
+POST https://bedrock-runtime.<region>.amazonaws.com/model/<modelId>/converse
+Authorization: Bearer <Bedrock API key>
+```
+
+| Field | What to enter |
+|---|---|
+| Region | An AWS region code such as `us-west-2`. The server builds `bedrock-runtime.<region>.amazonaws.com` (inference) and `bedrock.<region>.amazonaws.com` (the profile listing). A full `https://` URL is accepted instead, for a VPC or private endpoint — the listing is then unavailable unless the host follows the public `bedrock-runtime.<region>` pattern |
+| Model | An **inference profile ARN** (`arn:aws:bedrock:<region>:<account>:application-inference-profile/<id>`, pasted plain or URL-encoded exactly as the console copies it), a system-defined profile id such as `us.anthropic.claude-sonnet-5-5`, or a model id. The short id at the end of an application profile's ARN does not route on its own |
+| API Key | A **Bedrock API key** (Bedrock console → API keys). A *long-term* key suits an unattended server; *short-term* keys expire within 12 hours |
+
+**Load models** lists the inference profiles the key can see and turns the Model field into
+a dropdown: your *application* profiles first, by the names you gave them in the console
+(with the foundation model beside each), then the *system-defined* cross-region profiles.
+The chosen entry's ARN or id is what the slot stores; the names are cached on the slot so
+the page renders the dropdown without an AWS call, and *Load models* refreshes. *Other*
+reveals the text field for a pasted value. The listing uses the key typed in the field
+when there is one, otherwise the stored key, resolved on the server. It needs
+`bedrock:ListInferenceProfiles` (and `bedrock:GetInferenceProfile`) on the key's IAM user —
+a console-generated long-term key does **not** have it, and the error names the policy to
+attach; pasting the ARN under *Other* works meanwhile.
+
+What the adapter does with the reply:
+
+- **Reasoning content** from thinking models (Kimi K3, GLM, Claude with thinking) arrives
+  in its own `reasoningContent` blocks and is dropped structurally — only `text` blocks
+  become the answer. The `max_tokens` guidance under
+  [Reasoning model support](#reasoning-model-support) applies in full: a reasoning model
+  on Bedrock spends its budget thinking first.
+- **No Bedrock Guardrail is applied** — IRIS sends no `guardrailConfig`. A
+  `guardrail_intervened` stop can therefore only come from an account-level policy, and the
+  provider's own `content_filtered` stop cannot be switched off; both are raised as errors
+  and never cached as an artifact.
+- **`temperature`.** Some models reject the field outright (Kimi K3: *"This model doesn't
+  support the temperature field"*). The adapter retries once without it and omits it for
+  the rest of that client's calls, so a multi-stage surface pays the retry once, not per
+  stage.
+- **Token usage.** Bedrock reports prompt tokens served from its prompt cache separately;
+  the adapter folds them into `prompt_tokens` and details the cached share, so a 4 KB prompt
+  does not log as 7 tokens.
+- The `SYNTHESIZER_FAST_MODEL_MAP` routing below keys on model ids, so a slot whose Model
+  is an inference profile ARN uses the same model for every stage.
 
 ### Synthesizer model routing
 
@@ -561,6 +619,7 @@ to orchestrators. Callers receive clean JSON/text and need no per-feature handli
 |---|---|---|
 | Gemma-4 channel format | Gemma-4, Gemma-4-e4b | Extracts everything after the last `<\|channel>output` marker; if the output channel is empty, falls back to `_last_json_object(thought)` which walks the thought channel backwards for the last valid JSON block |
 | `<think>` tags | DeepSeek R1, Qwen-thinking | Strips `<think>…</think>` with `re.DOTALL`; also handles truncated (unclosed) tags |
+| Converse `reasoningContent` blocks | Any thinking model on AWS Bedrock (since `IRIS-NG-v2.5.0`) | Dropped structurally by the Bedrock adapter before the envelope is built; the two regex passes above still run on what remains |
 
 `content = None` is normalised to `""` before stripping.
 

@@ -834,6 +834,18 @@ refuses (membership, settings, publish, correlation, exports, AI); everything el
 page renders for a guest exactly as for a responder, with case deep links turned into
 text because a guest holds no case session.
 
+### A provider adapter returns the chat-completions envelope, nothing else changes
+
+Twenty orchestrators read `choices[0].message.content` and `finish_reason`. A new backend
+provider therefore subclasses `OpenAIClient` and overrides only the round trip
+(`_post_chat`), mapping the provider's reply back into that envelope — the Bedrock adapter
+(`bedrock_client.py`) is the model: Converse `stopReason` → `finish_reason` (`max_tokens` →
+`length`), `output.message.content[].text` → `content`, provider refusal stops raised as
+`AIClientError` so nothing caches them. Keep provider quirks inside the adapter too: a model
+that rejects `temperature` is retried once and remembered per client instance, an
+already-URL-encoded model id is decoded before it is encoded once. A client built per job
+is the right scope for such memory.
+
 ### Before opening a PR
 
 1. Check the [roadmap](https://github.com/users/zach115th/projects/4/views/1) and

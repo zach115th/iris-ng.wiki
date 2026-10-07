@@ -436,6 +436,37 @@ docker ps --filter name=iriswebapp_ai_worker
 docker logs --tail 40 iriswebapp_ai_worker
 ```
 
+A different shape — **"AI summary failed. job poll failed: HTTP 502 `<!DOCTYPE html>`…"** —
+is nginx answering while the app container was restarting (an update, a `docker restart`).
+The job itself keeps running in `ai_worker`; press *Refresh* on the panel once the app is
+back and the finished artifact is there.
+
+### *Load models* on a Bedrock slot says the key "is not authorized to perform: bedrock:ListInferenceProfiles"
+
+Since `IRIS-NG-v2.5.0`. The key can run inference but not list the inference profiles,
+which is a separate control-plane permission that a console-generated long-term API key
+does not get. In the Bedrock console open **API keys → Long-term**, select the key,
+**Manage in IAM Console**, and attach a policy allowing `bedrock:ListInferenceProfiles` and
+`bedrock:GetInferenceProfile` on resource `*`. Until then pick **Other** in the Model row and
+paste the inference profile ARN — the whole value, plain or URL-encoded as the console
+copies it. See [AI Features → AWS Bedrock](AI-Features#aws-bedrock).
+
+### A Bedrock model returns nothing, or the log says it "rejected an explicit temperature"
+
+Both are expected shapes, not faults. A warning that the model rejected `temperature`
+means the model (Kimi K3, for one) does not accept the field; the adapter retried without
+it and omits it for the rest of that job. An empty answer at the token limit from a
+thinking model is the reasoning budget problem described under
+[AI Features → `max_tokens` for reasoning models](AI-Features#max_tokens-for-reasoning-models):
+the model spent the budget thinking. Surfaces with small budgets (the evidence-type and
+case-template suggesters, the working-event *Explain* pill) show it first; switch the slot
+or that surface's override to a non-thinking model.
+
+### The API Key field on Settings → AI is empty although a key is configured
+
+Since `IRIS-NG-v2.5.0` the field never shows a stored key; the green *stored* badge beside it
+says one is set. Leave it blank to keep the key, type a new one to replace it.
+
 ### An AI panel shows an authentication error, but the backend is fine
 
 Typical shape: a panel reads *"Failed to authenticate. API Error: 401 …"* or *"OAuth

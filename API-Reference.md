@@ -52,6 +52,16 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.5.0
+
+All additive; one behaviour change on the settings payload (the two AI API keys are no
+longer returned).
+
+| Family | Endpoints | Feature page |
+|---|---|---|
+| AI backend provider + Bedrock catalog (administrators) | `POST /manage/settings/update` accepts `ai_backend_provider` / `ai_backend_alt_provider` (`openai` \| `bedrock`; anything else is a 400 *Data error*; null reads as `openai`). The settings payload (`GET`/update reply) carries those two keys, `ai_backend_api_key_set` / `ai_backend_alt_api_key_set` booleans and the read-only `ai_backend_model_catalog` / `ai_backend_alt_model_catalog` lists, and **no longer carries `ai_backend_api_key` / `ai_backend_alt_api_key`**; submitting either key empty (or as `********`) keeps the stored value, non-empty replaces it. `POST /manage/settings/ai/bedrock/catalog` with `{slot: "primary"\|"alt", region, api_key?}` lists the slot's inference profiles (`api_key` in the body wins, else the stored key; never returned), caches them on the slot and replies `{count, application, catalog: [{id, name, type, model}]}` — `id` is the ARN for `APPLICATION` profiles and the profile id for `SYSTEM_DEFINED`. A Bedrock error is a 400 whose message starts *Bedrock listing failed* and quotes AWS; a missing `bedrock:ListInferenceProfiles` permission gets an explicit hint. Legacy envelope, session or API key | [AI Features](AI-Features#aws-bedrock) |
+| War-room notes (#137) | `POST /api/v2/war-rooms/<id>/notes/room` accepts an optional `content` beside `title` / `folder_id` (the `/note` command sends both); `PUT …/notes/room/<note_id>` with `folder_id` moves a note (the Notes rail's *Move to…*). The room page opens `?note=<id>` on the Notes tab | [War Rooms](War-Rooms#tasks-timelines-notes) |
+
 ---
 
 ## Cases

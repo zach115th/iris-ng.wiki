@@ -67,7 +67,9 @@ actually happened in the room — case attached, member added, SitRep published.
   in the UI. Everyone with room access votes, observers included.
 - **Slash commands** — 13 of them, with a completion palette: `/task` creates a room
   task, `/poll` a poll, `/topic` and `/thread` organize, `/summary` asks the AI for a
-  draft, `/priority` sets severity, and so on.
+  draft, `/priority` sets severity, and so on. Since `IRIS-NG-v2.5.0` `/note <text>` creates
+  a note on the **Notes** tab (first line = title, the whole text = body) and links to it
+  from the command status; `/pin` keeps the stream note. Command arguments may span lines.
 - **Resource tokens** insert a case, asset or indicator inline as a linked chip, picked
   from the linked cases — so "this host again" can be *that host*, clickably.
 
@@ -90,7 +92,12 @@ survives every proxy that plain HTTPS survives.
   before 2.4.4 keep their stored value as UTC.
 - **Notes** — room notes with one level of folders, Markdown with autosave; deleting a
   folder moves its notes to the root rather than deleting content. Linked-case notes
-  appear read-only, viewer-access-checked.
+  appear read-only, viewer-access-checked. Since `IRIS-NG-v2.5.0` the rail has right-click
+  menus like the case notes tree: a folder offers *Add note / Rename / Delete*, a note *Open /
+  Rename / Move to… / Copy link / Delete*, the empty rail *Add note / Add folder*. Items that
+  change something follow the hover-icon rule (responder or above, room not closed);
+  otherwise only *Open* and *Copy link* show. *Copy link* is the room URL with `?note=<id>`,
+  which opens that note on the Notes tab.
 - **ICS forms** (since `IRIS-NG-v2.1.1`) — when the first case is attached, Incident
   Command System forms are seeded into an `ICS` folder from bundled templates (**ICS
   201** Incident Briefing, **ICS 202** Incident Objectives, **ICS 203** Organization
