@@ -458,9 +458,27 @@ means the model (Kimi K3, for one) does not accept the field; the adapter retrie
 it and omits it for the rest of that job. An empty answer at the token limit from a
 thinking model is the reasoning budget problem described under
 [AI Features → `max_tokens` for reasoning models](AI-Features#max_tokens-for-reasoning-models):
-the model spent the budget thinking. Surfaces with small budgets (the evidence-type and
-case-template suggesters, the working-event *Explain* pill) show it first; switch the slot
-or that surface's override to a non-thinking model.
+the model spent the budget thinking. Since `IRIS-NG-v2.5.2` every JSON surface retries such
+a reply once with a compact instruction (see the next entry); the surfaces that still carry
+small budgets (the evidence-type and case-template suggesters, the working-event *Explain*
+pill) show it first — switch the slot or that surface's override to a non-thinking model.
+
+### "AI backend returned no JSON object", or "did not return JSON (the reply hit the output limit)", on a reasoning model
+
+**Before `IRIS-NG-v2.5.2`** (the task suggester: before `IRIS-NG-v2.5.1`) this was the
+truncation shape itself: the operational summary, the SitRep AI draft, the cluster narrative,
+the alert-cluster triage and the ICS pass budgeted 800 to 6 000 tokens for a model that
+thinks first, and a reply cut mid-string was reported as a parse error — the cluster
+narrative's message even quoted the opening of the JSON. Upgrade: the budgets were raised
+and a reply cut before its JSON closes is retried once with a compact instruction.
+
+**On `IRIS-NG-v2.5.2` or later** the surfaces say what happened. *"the reply hit the output
+limit twice, even with a compact instruction: point the <surface>'s Settings override at a
+non-reasoning model"* means both attempts truncated — that model thinks more than the budget
+allows for this case; pin that surface's **per-feature override** (Settings → AI) to a Claude
+or GPT profile, or a local non-thinking model, and leave the global slot as it is. A message
+without the "twice" clause at a normal stop is still a model that answered in prose or
+refused — see *A model declines the request* on the [AI Features](AI-Features#a-model-declines-the-request) page.
 
 ### The API Key field on Settings → AI is empty although a key is configured
 

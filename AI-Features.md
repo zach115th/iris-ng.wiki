@@ -634,11 +634,34 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
 - The tag suggester used 1 200 up to `IRIS-NG-v2.2.1` — measured empty at
   `finish_reason: length` with all 1 200 spent as reasoning tokens on a note-sized payload;
   6 000 plus one compact retry *(since `IRIS-NG-v2.3.0`)*
-- The case chat and the task suggester use 6 000 (since `IRIS-NG-v2.2.1`); the chat's
-  earlier 2 000 was measured leaving under 100 tokens for the answer on a 43-indicator case.
-  The 500–1 000 figure above is a floor, not a ceiling — a small reasoning model thinking
-  over a large case payload spent close to 3 000
+- The case chat uses 6 000 (since `IRIS-NG-v2.2.1`); its earlier 2 000 was measured
+  leaving under 100 tokens for the answer on a 43-indicator case. The 500–1 000 figure
+  above is a floor, not a ceiling — a small reasoning model thinking over a large case
+  payload spent close to 3 000, and Kimi K3 on AWS Bedrock spent ~2 800 on a 5-task case
 - When adding a new orchestrator, test with a small `max_tokens` first to surface truncation
+
+**The output-limit retry (since `IRIS-NG-v2.5.2`; the task suggester since `IRIS-NG-v2.5.1`).**
+Every JSON-contract surface runs one shared routine (`iris_engine/ai/json_reply.py`): when
+the reply stops at `finish_reason=length` and its JSON does not parse — empty (the whole
+budget went to thinking) or cut mid-string — the call is retried **once** with a compact
+instruction appended to the user turn (answer first, fewer and shorter items), same budget.
+A `length` stop whose JSON still closes is an answer and is not retried; non-JSON at a normal
+stop is a refusal or prose and is an error straight away. If both attempts truncate, the
+error says so and names the surface's per-feature Settings override as the lever. Nothing is
+cached on either failure. Budgets per surface:
+
+| Surface | Budget | Since |
+|---|---|---|
+| War-room operational summary, ICS AI pass | 12 000 | `IRIS-NG-v2.5.2` (were 6 000) |
+| Task suggester | 12 000 | `IRIS-NG-v2.5.1` (was 6 000) |
+| SitRep AI draft | 8 000 | `IRIS-NG-v2.5.2` (was 2 500) |
+| Tag suggester, case chat | 6 000 | `IRIS-NG-v2.3.0` / `IRIS-NG-v2.2.1` |
+| Alert-cluster triage | 6 000 | `IRIS-NG-v2.5.2` (was 1 500) |
+| Cluster narrative (Correlation) | 4 000 | `IRIS-NG-v2.5.2` (was 800) |
+
+The model stops when the object closes, so a higher ceiling costs nothing on a model that
+needs less; the ICS pass retries on a *compact payload* (fewer activity rows) rather than a
+compact instruction, since its prompt carries the whole room.
 
 **Diagnostic:** `"AI backend returned non-JSON content (parse error: Expecting value: line 1 column 1 (char 0))"` → model completed its thinking channel but emitted nothing in the output channel; either `max_tokens` is too low or `_last_json_object` found no valid JSON in the thought.
 
@@ -657,8 +680,10 @@ Per-surface client timeouts:
 | Surface | Timeout |
 |---|---|
 | Executive case summary, case chat, task suggester | 600 s |
+| ICS AI pass | 360 s (since `IRIS-NG-v2.5.2`; was 240 s) |
+| War-room operational summary, SitRep AI draft | 300 s (since `IRIS-NG-v2.5.2`; were 180 s) |
+| Cluster narrative, alert-cluster triage | 240 s (since `IRIS-NG-v2.5.2`; were 120 s) |
 | Tag / ATT&CK / evidence-type / case-template suggesters, IOC extractor | 180 s |
-| Cluster narrative | 120 s |
 
 **These are ceilings, not waits.** A backend that answers in two seconds is unaffected by
 a 180 s limit.

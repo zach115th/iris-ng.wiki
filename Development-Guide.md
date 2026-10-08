@@ -846,6 +846,18 @@ that rejects `temperature` is retried once and remembered per client instance, a
 already-URL-encoded model id is decoded before it is encoded once. A client built per job
 is the right scope for such memory.
 
+### A JSON-contract surface calls `ask_json`, never `client.chat` directly
+
+A reasoning model spends its output budget thinking first, so a cap written for a
+non-thinking model cuts the JSON mid-string — and three surfaces reported that as a plain
+"returned no JSON object" before `IRIS-NG-v2.5.2`. `iris_engine/ai/json_reply.py::ask_json`
+is the one place that handles it: one call, one compact retry when `finish_reason=length`
+and the reply does not parse, the suffix on the *last user turn* (the instruction has to sit
+on the current turn to move a reasoning model), and `truncation_hint()` for the error text.
+Pass your parser as `parse=`; a parsed `length` reply is an answer, so keep whatever
+`truncated` flag your surface stores. Budget the surface at thinking **plus** output, and
+test with a reply cut mid-string, not only an empty one — the two are different quadrants.
+
 ### Before opening a PR
 
 1. Check the [roadmap](https://github.com/users/zach115th/projects/4/views/1) and
