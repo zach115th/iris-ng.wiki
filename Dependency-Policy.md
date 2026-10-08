@@ -101,6 +101,15 @@ patch (`source/patches/depatch_pkg_resources.py`) rewrites those imports to `imp
 equivalents. It is content-matched and fails the build loudly if a future version moves the
 code, rather than regressing silently.
 
+`PyJWT` is pinned exactly and kept current; its advisories concern token *parsing*, which
+IRIS reaches only in the OIDC `signature` mode of SSO (every other path validates tokens at
+the identity provider). A bump is probed per version on the old container and the built
+image — 2.15.1 (`IRIS-NG-v2.5.3`), for instance, changed exactly one thing: a JWS segment
+carrying trailing Base64URL `=` padding now decodes instead of raising. The e2e test suite's
+own dependencies (`wait-on`, `joi`, `dotenv`) are kept current too, although the e2e job is
+disabled and nothing in a running IRIS imports them: joi 18.2.9 closed a prototype-pollution
+advisory in `IRIS-NG-v2.5.3` that could not have been reached.
+
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
 crafted-PDF denial-of-service class (unbounded loops or memory on malformed input).

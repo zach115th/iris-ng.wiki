@@ -469,8 +469,11 @@ pill) show it first — switch the slot or that surface's override to a non-thin
 truncation shape itself: the operational summary, the SitRep AI draft, the cluster narrative,
 the alert-cluster triage and the ICS pass budgeted 800 to 6 000 tokens for a model that
 thinks first, and a reply cut mid-string was reported as a parse error — the cluster
-narrative's message even quoted the opening of the JSON. Upgrade: the budgets were raised
-and a reply cut before its JSON closes is retried once with a compact instruction.
+narrative's message even quoted the opening of the JSON. **Before `IRIS-NG-v2.5.3`** the same
+held for IOC extraction from notes (its message quoted the opening of the indicator list),
+the ATT&CK, evidence-type and case-template suggesters, the IOC deduplication pass and mail
+triage. Upgrade: the budgets were raised and a reply cut before its JSON closes is retried
+once with a compact instruction.
 
 **On `IRIS-NG-v2.5.2` or later** the surfaces say what happened. *"the reply hit the output
 limit twice, even with a compact instruction: point the <surface>'s Settings override at a

@@ -640,8 +640,10 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
   payload spent close to 3 000, and Kimi K3 on AWS Bedrock spent ~2 800 on a 5-task case
 - When adding a new orchestrator, test with a small `max_tokens` first to surface truncation
 
-**The output-limit retry (since `IRIS-NG-v2.5.2`; the task suggester since `IRIS-NG-v2.5.1`).**
-Every JSON-contract surface runs one shared routine (`iris_engine/ai/json_reply.py`): when
+**The output-limit retry (the task suggester since `IRIS-NG-v2.5.1`, five war-room and
+correlation surfaces since `IRIS-NG-v2.5.2`, every remaining JSON surface since
+`IRIS-NG-v2.5.3`).** Every JSON-contract surface runs one shared routine
+(`iris_engine/ai/json_reply.py`): when
 the reply stops at `finish_reason=length` and its JSON does not parse — empty (the whole
 budget went to thinking) or cut mid-string — the call is retried **once** with a compact
 instruction appended to the user turn (answer first, fewer and shorter items), same budget.
@@ -658,10 +660,16 @@ cached on either failure. Budgets per surface:
 | Tag suggester, case chat | 6 000 | `IRIS-NG-v2.3.0` / `IRIS-NG-v2.2.1` |
 | Alert-cluster triage | 6 000 | `IRIS-NG-v2.5.2` (was 1 500) |
 | Cluster narrative (Correlation) | 4 000 | `IRIS-NG-v2.5.2` (was 800) |
+| IOC extraction from notes, IOC deduplication pass | 8 000 | `IRIS-NG-v2.5.3` (were 1 500 / 3 000) |
+| ATT&CK + UKC suggester, mail-ingest triage | 6 000 | `IRIS-NG-v2.5.3` (were 2 000 / 1 200) |
+| Evidence-type suggester, case-template suggester | 4 000 | `IRIS-NG-v2.5.3` (were 600) |
+| Executive case summary: specialists / synthesis (prose, budget only) | 6 000 / 8 000 | `IRIS-NG-v2.5.3` (were 2 000 / 4 000) |
 
 The model stops when the object closes, so a higher ceiling costs nothing on a model that
 needs less; the ICS pass retries on a *compact payload* (fewer activity rows) rather than a
-compact instruction, since its prompt carries the whole room.
+compact instruction, since its prompt carries the whole room. The prose surfaces (per-event
+analysis, asset and IOC profiles, the timeline panel, the working-event *Explain* pill) keep
+their budgets: a thinking model can still cut their text short, but never fail them.
 
 **Diagnostic:** `"AI backend returned non-JSON content (parse error: Expecting value: line 1 column 1 (char 0))"` → model completed its thinking channel but emitted nothing in the output channel; either `max_tokens` is too low or `_last_json_object` found no valid JSON in the thought.
 
@@ -683,7 +691,9 @@ Per-surface client timeouts:
 | ICS AI pass | 360 s (since `IRIS-NG-v2.5.2`; was 240 s) |
 | War-room operational summary, SitRep AI draft | 300 s (since `IRIS-NG-v2.5.2`; were 180 s) |
 | Cluster narrative, alert-cluster triage | 240 s (since `IRIS-NG-v2.5.2`; were 120 s) |
-| Tag / ATT&CK / evidence-type / case-template suggesters, IOC extractor | 180 s |
+| IOC extractor | 300 s (since `IRIS-NG-v2.5.3`; was 180 s) |
+| ATT&CK / evidence-type / case-template suggesters | 240 s (since `IRIS-NG-v2.5.3`; were 180 s) |
+| Tag suggester, mail-ingest triage | 180 s (mail triage since `IRIS-NG-v2.5.3`; was 90 s) |
 
 **These are ceilings, not waits.** A backend that answers in two seconds is unaffected by
 a 180 s limit.
