@@ -62,13 +62,14 @@ needed. See [TLS Certificates](TLS-Certificates).
 
 IRIS-NG ships with an AI backend admin UI at **`/manage/settings` → AI tab**.
 
-The default backend is **LM Studio** (always-on, runs locally).  Configure the
-primary slot URL to `http://host.docker.internal:1234/v1` and the model name to
-whatever you have loaded.
+The default backend is **LM Studio** (always-on, runs locally).  Add a backend card with
+the URL `http://host.docker.internal:1234/v1` and the model name of whatever you have
+loaded, save the card, and pick it with the **Use this backend** radio.
 
-The two-slot design lets you configure an **alt** backend (any OpenAI-compatible
-endpoint — OpenAI, Azure OpenAI, a self-hosted gateway) and switch the active slot
-with no restart. Since `IRIS-NG-v2.5.0` a slot can also name **AWS Bedrock** as its provider: enter the region, a Bedrock API key, and pick an inference profile by name with *Load models*. Since `IRIS-NG-v2.6.0` a slot can name **OpenAI (api.openai.com)** directly — OpenAI's current models want `max_completion_tokens`, which that provider sends from the first call (the *OpenAI-compatible* provider learns it after one rejected call). See [AI Features](AI-Features#backend-configuration).
+Since `IRIS-NG-v2.7.0` you can keep **as many backends as you want** (two fixed slots before
+that): **+ Add backend** adds a card, each card saves and deletes on its own, the radio picks
+the active one with no restart, and the per-feature override table pins individual AI
+surfaces to a backend by label. Since `IRIS-NG-v2.5.0` a backend can name **AWS Bedrock** as its provider: enter the region, a Bedrock API key, save, and pick an inference profile by name with *Load models*. Since `IRIS-NG-v2.6.0` a backend can name **OpenAI (api.openai.com)** directly — OpenAI's current models want `max_completion_tokens`, which that provider sends from the first call (the *OpenAI-compatible* provider learns it after one rejected call). See [AI Features](AI-Features#backend-configuration).
 
 ## Migrating from vanilla DFIR-IRIS
 
@@ -251,8 +252,8 @@ untouched. The dump is the only road back once a migration has run, so take it e
 time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
 `.env`.)
 
-> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4` and `IRIS-NG-v2.5.0` each carry database migrations**
-> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4 and 2.5.0 carry one each).
+> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0` and `IRIS-NG-v2.7.0` each carry database migrations**
+> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0 and 2.7.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards).
 > Back the database up before those upgrades (migrations are one-way), and keep `--build`:
 > the rebuild is what installs the dependency, bakes the new static assets and rebuilds
 > nginx. `scripts/update.sh` does all of that.

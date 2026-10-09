@@ -852,6 +852,16 @@ are remembered process-wide per `(base_url, model)` because a client is built pe
 and the executive summary builds five at once — per-instance memory would pay one rejected
 call per specialist on every summary.
 
+### Retiring a declared field from an auto-schema exposes the column
+
+`ServerSettingsSchema` is a `SQLAlchemyAutoSchema`: every model column becomes a field
+unless something says otherwise. When the two AI backend slots moved into the `ai_backend`
+table (`IRIS-NG-v2.7.0`), deleting the explicit `load_only` declarations of the two old
+API-key columns did not remove them from the payload — the auto-schema generated plain
+fields for them, and the stored keys were suddenly dumped. The suite caught it; the fix is
+`Meta.exclude` naming every retired column. Rule: a column you stop declaring must be
+excluded by name, and a suite asserts the retired keys are absent from the dump.
+
 ### A JSON-contract surface calls `ask_json`, never `client.chat` directly
 
 A reasoning model spends its output budget thinking first, so a cap written for a

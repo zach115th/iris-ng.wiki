@@ -103,7 +103,7 @@ press **Regenerate**. Otherwise the panel shows the stored run immediately:
   three of five and coming back tomorrow shows the remaining two.
 
 The surface has its own row — **Task suggester (Tasks tab)** — in the per-feature backend
-overrides on `/manage/settings` → **AI**, so it can be pinned to either backend slot. See
+overrides on `/manage/settings` → **AI**, so it can be pinned to any configured backend. See
 [AI Features](AI-Features#backend-configuration).
 
 ## Permissions

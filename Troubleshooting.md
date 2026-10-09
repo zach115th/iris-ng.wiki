@@ -441,7 +441,7 @@ is nginx answering while the app container was restarting (an update, a `docker 
 The job itself keeps running in `ai_worker`; press *Refresh* on the panel once the app is
 back and the finished artifact is there.
 
-### *Load models* on a Bedrock slot says the key "is not authorized to perform: bedrock:ListInferenceProfiles"
+### *Load models* on a Bedrock backend says the key "is not authorized to perform: bedrock:ListInferenceProfiles"
 
 Since `IRIS-NG-v2.5.0`. The key can run inference but not list the inference profiles,
 which is a separate control-plane permission that a console-generated long-term API key
@@ -461,7 +461,7 @@ thinking model is the reasoning budget problem described under
 the model spent the budget thinking. Since `IRIS-NG-v2.5.2` every JSON surface retries such
 a reply once with a compact instruction (see the next entry); the surfaces that still carry
 small budgets (the evidence-type and case-template suggesters, the working-event *Explain*
-pill) show it first — switch the slot or that surface's override to a non-thinking model.
+pill) show it first — make a non-thinking model's backend the active one, or pin that surface's override to it.
 
 ### Every AI surface fails with `Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.`
 
@@ -497,9 +497,19 @@ once with a compact instruction.
 limit twice, even with a compact instruction: point the <surface>'s Settings override at a
 non-reasoning model"* means both attempts truncated — that model thinks more than the budget
 allows for this case; pin that surface's **per-feature override** (Settings → AI) to a Claude
-or GPT profile, or a local non-thinking model, and leave the global slot as it is. A message
+or GPT profile, or a local non-thinking model, and leave the active backend as it is. A message
 without the "twice" clause at a normal stop is still a model that answered in prose or
 refused — see *A model declines the request* on the [AI Features](AI-Features#a-model-declines-the-request) page.
+
+### *Load models* says "Save the backend first", or Delete says the backend is the active one
+
+Since `IRIS-NG-v2.7.0` each AI backend is its own card. *Load models* caches the listing on
+the saved backend, so a card that was just added must be saved once (*Save backend*) before
+the button works. *Delete* refuses the backend the **Use this backend** radio points at:
+pick another backend, save the tab, then delete. A backend that a per-feature override was
+pinned to can be deleted; those surfaces fall back to the active backend and the reply names
+them. After the upgrade your two slots appear as two cards with their labels; nothing needs
+retyping.
 
 ### The API Key field on Settings → AI is empty although a key is configured
 

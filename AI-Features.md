@@ -24,18 +24,35 @@ All AI surfaces share a common infrastructure:
 
 `/manage/settings` → **AI tab**
 
-Two-slot design — a **Primary** backend and an **Alt** backend. The active-slot radio
-switches all AI calls with no restart. Each slot has a **Provider** select (since
-`IRIS-NG-v2.5.0`): *OpenAI-compatible (LM Studio, OpenRouter, vLLM, Ollama)*, *OpenAI
-(api.openai.com)* (since `IRIS-NG-v2.6.0`) or *AWS Bedrock*.
+**Any number of backends** (since `IRIS-NG-v2.7.0`; two fixed slots before that). The tab
+shows one card per backend and a **+ Add backend** button. Each card carries a label, a
+**Provider** select (since `IRIS-NG-v2.5.0`: *OpenAI-compatible (LM Studio, OpenRouter,
+vLLM, Ollama)*, *OpenAI (api.openai.com)* since `IRIS-NG-v2.6.0`, or *AWS Bedrock*), the URL
+or region, the model and the API key, and **saves and deletes on its own** with the buttons on
+the card — a bad URL on one card never blocks another. The **Use this backend** radio picks
+the active backend; it is saved with the tab's Save, and switching it needs no restart.
+Rules: labels are unique; the active backend cannot be deleted (make another one active and
+save first); any other backend can be deleted, down to none, at which point every AI surface
+reports *"AI backend is not configured"*; a backend added while none is active becomes the
+active one; a per-feature pin to a deleted backend falls back to the active backend.
 
 **Per-feature overrides:** a collapsible table at the bottom of the AI tab lets you pin
-individual surfaces to a specific slot regardless of the global radio.
+individual surfaces to a specific backend, by label, regardless of the radio. The table is
+saved with the tab.
 
 **API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
-the field blank on Save keeps it. To replace a key, type the new one. A stored key cannot be
-cleared to empty from the page — switch the slot or disable the AI features instead.
+the field blank on *Save backend* keeps it. To replace a key, type the new one. A stored key
+cannot be cleared to empty from the page — delete the backend or disable the AI features
+instead.
+
+**Upgrading from the two slots** (`IRIS-NG-v2.7.0`'s migration): every slot that held a URL
+or a model becomes a backend card with its label kept (a duplicate label gets a suffix), the
+slot that was active becomes the active backend and every per-feature pin is remapped.
+Nothing needs retyping. The old slot columns stay in the database, unread, and the retired
+settings keys (`ai_backend_url`, `ai_backend_alt_*`, `ai_backend_active_slot`, the slot
+providers, labels and catalogs) no longer appear in the settings payload — see
+[API Reference](API-Reference#added-in-iris-ng-v270).
 
 ### Supported backends
 
@@ -64,7 +81,7 @@ vLLM and Ollama still take the classic shape — so one request shape cannot ser
   replacement) is resent once with `max_completion_tokens`; a 400 that rejects `temperature`
   is resent once without it. Each lesson is remembered for that backend URL and model for
   the life of the worker process — one rejected call per field per worker, then silence —
-  so a gateway that fronts OpenAI works on the *OpenAI-compatible* setting too, and a slot
+  so a gateway that fronts OpenAI works on the *OpenAI-compatible* setting too, and a backend
   pointed at OpenAI without switching the provider works after its first call. Choosing
   *OpenAI* only avoids those first rejected calls (the executive summary's five specialists
   run in parallel, so on a worker's very first summary each of them pays one). Only an
@@ -94,8 +111,10 @@ Authorization: Bearer <Bedrock API key>
 **Load models** lists the inference profiles the key can see and turns the Model field into
 a dropdown: your *application* profiles first, by the names you gave them in the console
 (with the foundation model beside each), then the *system-defined* cross-region profiles.
-The chosen entry's ARN or id is what the slot stores; the names are cached on the slot so
-the page renders the dropdown without an AWS call, and *Load models* refreshes. *Other*
+The chosen entry's ARN or id is what the backend stores; the names are cached on the
+backend so the page renders the dropdown without an AWS call, and *Load models* refreshes
+(since `IRIS-NG-v2.7.0` the card has to be saved once before *Load models* works, because the
+listing is cached on the saved backend). *Other*
 reveals the text field for a pasted value. The listing uses the key typed in the field
 when there is one, otherwise the stored key, resolved on the server. It needs
 `bedrock:ListInferenceProfiles` (and `bedrock:GetInferenceProfile`) on the key's IAM user —
@@ -120,7 +139,7 @@ What the adapter does with the reply:
 - **Token usage.** Bedrock reports prompt tokens served from its prompt cache separately;
   the adapter folds them into `prompt_tokens` and details the cached share, so a 4 KB prompt
   does not log as 7 tokens.
-- The `SYNTHESIZER_FAST_MODEL_MAP` routing below keys on model ids, so a slot whose Model
+- The `SYNTHESIZER_FAST_MODEL_MAP` routing below keys on model ids, so a backend whose Model
   is an inference profile ARN uses the same model for every stage.
 
 ### Synthesizer model routing
@@ -777,7 +796,7 @@ summary then reports that domain as unavailable rather than inventing it. A tell
 a large prompt-token count on a trivial question. Judge a new backend on a surface with a
 strict contract, not on the chat.
 
-Options: switch the slot to a backend that does not classify this content (a local model
+Options: make a backend that does not classify this content the active one (a local model
 is the usual answer), pin only the affected surface with a **per-feature override**, or
 take up whatever verification programme the provider offers for security work.
 
