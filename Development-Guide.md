@@ -842,9 +842,15 @@ provider therefore subclasses `OpenAIClient` and overrides only the round trip
 (`bedrock_client.py`) is the model: Converse `stopReason` → `finish_reason` (`max_tokens` →
 `length`), `output.message.content[].text` → `content`, provider refusal stops raised as
 `AIClientError` so nothing caches them. Keep provider quirks inside the adapter too: a model
-that rejects `temperature` is retried once and remembered per client instance, an
-already-URL-encoded model id is decoded before it is encoded once. A client built per job
-is the right scope for such memory.
+that rejects `temperature` is retried once and remembered, an already-URL-encoded model id
+is decoded before it is encoded once. The OpenAI provider (`OpenAIApiClient`, since
+`IRIS-NG-v2.6.0`) is the second subclass and changes one attribute — the output-limit field
+is `max_completion_tokens`. Choose the scope of such memory by how clients are built: the
+Bedrock adapter remembers per instance, which is fine for one job; the chat-completions
+client's request-shape lessons (`max_tokens` → `max_completion_tokens`, drop `temperature`)
+are remembered process-wide per `(base_url, model)` because a client is built per request
+and the executive summary builds five at once — per-instance memory would pay one rejected
+call per specialist on every summary.
 
 ### A JSON-contract surface calls `ask_json`, never `client.chat` directly
 

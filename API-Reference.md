@@ -52,6 +52,12 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.6.0
+
+| Family | Notes | Page |
+|---|---|---|
+| AI backend provider `openai_api` (administrators) | `POST /manage/settings/update` accepts `openai_api` as a third value for `ai_backend_provider` / `ai_backend_alt_provider` (*OpenAI (api.openai.com)*: the slot's client sends `max_completion_tokens` instead of `max_tokens`). `openai` keeps its meaning (OpenAI-compatible); anything else stays a 400 *Data error*. No new endpoint, no payload change beyond the accepted value. Legacy envelope, session or API key | [AI Features](AI-Features#openai-apiopenaicom) |
+
 ## Added in IRIS-NG-v2.5.0
 
 All additive; one behaviour change on the settings payload (the two AI API keys are no

@@ -463,6 +463,24 @@ a reply once with a compact instruction (see the next entry); the surfaces that 
 small budgets (the evidence-type and case-template suggesters, the working-event *Explain*
 pill) show it first — switch the slot or that surface's override to a non-thinking model.
 
+### Every AI surface fails with `Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.`
+
+The backend is OpenAI's own API (or a gateway passing its errors through) and the model is
+one of OpenAI's current ones: they reject the classic `max_tokens` field, and their reasoning
+models also reject any explicit `temperature` (*"Unsupported value: 'temperature' does not
+support 0.0 with this model"*). The executive case summary shows it on every domain
+specialist at once; a JSON surface shows it as a plain `AI backend returned HTTP 400`.
+**Before `IRIS-NG-v2.6.0`** no setting changes this: upgrade. **Since `IRIS-NG-v2.6.0`**
+either Provider works — *OpenAI (api.openai.com)* sends `max_completion_tokens` from the first
+call, and *OpenAI-compatible* learns it: the first rejected call in each worker process is
+resent with the right field (the log says *rejected max_tokens; resending with
+max_completion_tokens and remembering it for this backend*), the same for `temperature`, and
+the lesson holds for that backend URL and model until the worker restarts. Pick *OpenAI* to
+avoid the one rejected call per worker; nothing else differs. Reasoning tokens count against
+`max_completion_tokens` exactly as they do on Bedrock, so the budgets under
+[AI Features → `max_tokens` for reasoning models](AI-Features#max_tokens-for-reasoning-models)
+apply unchanged.
+
 ### "AI backend returned no JSON object", or "did not return JSON (the reply hit the output limit)", on a reasoning model
 
 **Before `IRIS-NG-v2.5.2`** (the task suggester: before `IRIS-NG-v2.5.1`) this was the

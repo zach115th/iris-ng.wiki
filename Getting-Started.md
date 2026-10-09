@@ -68,7 +68,7 @@ whatever you have loaded.
 
 The two-slot design lets you configure an **alt** backend (any OpenAI-compatible
 endpoint — OpenAI, Azure OpenAI, a self-hosted gateway) and switch the active slot
-with no restart. Since `IRIS-NG-v2.5.0` a slot can also name **AWS Bedrock** as its provider: enter the region, a Bedrock API key, and pick an inference profile by name with *Load models*. See [AI Features](AI-Features#backend-configuration).
+with no restart. Since `IRIS-NG-v2.5.0` a slot can also name **AWS Bedrock** as its provider: enter the region, a Bedrock API key, and pick an inference profile by name with *Load models*. Since `IRIS-NG-v2.6.0` a slot can name **OpenAI (api.openai.com)** directly — OpenAI's current models want `max_completion_tokens`, which that provider sends from the first call (the *OpenAI-compatible* provider learns it after one rejected call). See [AI Features](AI-Features#backend-configuration).
 
 ## Migrating from vanilla DFIR-IRIS
 

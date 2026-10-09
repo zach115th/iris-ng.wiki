@@ -166,6 +166,13 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   verified against a real server per version (the patched one refuses the mismatched
   upgrade the old one accepted), because "never runs here" is a claim worth a probe.
 - `marked` **is** the source of the copied file. Bumping it changes what users load.
+- `source-map-js` and `postcss-selector-parser` (the `IRIS-NG-v2.5.4` bumps) sit under PostCSS,
+  which runs only while the Docker node stage compiles the tree's own CSS. Their advisories
+  (a malicious indexed source map, a quadratic flat selector) need attacker-supplied input the
+  build never sees, and the shipped images run no Node. The second one shows the other trap:
+  the fix exists only on the 7.x line while Tailwind CSS 3 declares 6.x, so a plain bump cannot
+  move it — the lockfile pins 7.1.6 through an npm `overrides` entry, and the control was that
+  the compiled Tailwind stylesheet is byte-identical with the forced version.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
 control applies.

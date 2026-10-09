@@ -8,7 +8,10 @@ All AI surfaces share a common infrastructure:
   around the OpenAI-compatible HTTP API; backends can be LM Studio or any
   OpenAI-compatible endpoint. **`BedrockConverseClient`** (`bedrock_client.py`, since
   `IRIS-NG-v2.5.0`) subclasses it and speaks the AWS Bedrock Converse API while returning
-  the same reply shape, so no surface knows which provider answered
+  the same reply shape, so no surface knows which provider answered. **`OpenAIApiClient`**
+  (since `IRIS-NG-v2.6.0`) is the second subclass: OpenAI's own API, which wants
+  `max_completion_tokens` instead of `max_tokens`; and both OpenAI-style clients adapt their
+  request shape after one rejected call (see [OpenAI](#openai-apiopenaicom) below)
 - **`case_ai_artifact` table** — content-addressed cache keyed on `input_hash` (MD5 of
   prompt + payload); adding one IOC re-runs only the affected specialist, not the whole summary
 - **Async job queue** — `POST` to any AI endpoint returns `202 + task_id`; a dedicated
@@ -23,7 +26,8 @@ All AI surfaces share a common infrastructure:
 
 Two-slot design — a **Primary** backend and an **Alt** backend. The active-slot radio
 switches all AI calls with no restart. Each slot has a **Provider** select (since
-`IRIS-NG-v2.5.0`): *OpenAI-compatible* or *AWS Bedrock*.
+`IRIS-NG-v2.5.0`): *OpenAI-compatible (LM Studio, OpenRouter, vLLM, Ollama)*, *OpenAI
+(api.openai.com)* (since `IRIS-NG-v2.6.0`) or *AWS Bedrock*.
 
 **Per-feature overrides:** a collapsible table at the bottom of the AI tab lets you pin
 individual surfaces to a specific slot regardless of the global radio.
@@ -38,9 +42,37 @@ cleared to empty from the page — switch the slot or disable the AI features in
 | Backend | How to configure |
 |---|---|
 | LM Studio (local) | Provider *OpenAI-compatible*; URL `http://host.docker.internal:1234/v1` |
-| OpenAI / Azure OpenAI / OpenRouter | Provider *OpenAI-compatible*; any `/v1/chat/completions` URL + API key |
+| OpenAI's own API | Provider *OpenAI (api.openai.com)* (since `IRIS-NG-v2.6.0`); URL `https://api.openai.com/v1` (or a regional host), the model name, an API key — see [OpenAI](#openai-apiopenaicom) below. *OpenAI-compatible* also works after one rejected call per worker |
+| Azure OpenAI / OpenRouter / vLLM / Ollama / any `/v1/chat/completions` gateway | Provider *OpenAI-compatible*; the gateway's URL + API key |
 | Anthropic API | Any OpenAI-compatible gateway in front of the Claude API, or **AWS Bedrock** below |
-| AWS Bedrock (Claude, GPT, Kimi, GLM, Qwen, …) | Provider *AWS Bedrock*; see the next section |
+| AWS Bedrock (Claude, GPT, Kimi, GLM, Qwen, …) | Provider *AWS Bedrock*; see [AWS Bedrock](#aws-bedrock) |
+
+### OpenAI (api.openai.com)
+
+Since `IRIS-NG-v2.6.0`. OpenAI's current models reject the classic `max_tokens` field
+(*"Unsupported parameter: 'max_tokens' is not supported with this model. Use
+'max_completion_tokens' instead."*) and its reasoning models reject any explicit
+`temperature` (*"Only the default (1) value is supported"*), while LM Studio, OpenRouter,
+vLLM and Ollama still take the classic shape — so one request shape cannot serve both.
+
+- **Provider *OpenAI (api.openai.com)*** (`OpenAIApiClient`) sends `max_completion_tokens`
+  from the first call. Same envelope back, same per-surface budgets, same output-limit retry:
+  `max_completion_tokens` counts the model's reasoning tokens exactly as Bedrock's
+  `maxTokens` does, which the budgets under
+  [`max_tokens` for reasoning models](#max_tokens-for-reasoning-models) are sized for.
+- **Both OpenAI-style providers self-heal.** A 400 that rejects `max_tokens` (and names the
+  replacement) is resent once with `max_completion_tokens`; a 400 that rejects `temperature`
+  is resent once without it. Each lesson is remembered for that backend URL and model for
+  the life of the worker process — one rejected call per field per worker, then silence —
+  so a gateway that fronts OpenAI works on the *OpenAI-compatible* setting too, and a slot
+  pointed at OpenAI without switching the provider works after its first call. Choosing
+  *OpenAI* only avoids those first rejected calls (the executive summary's five specialists
+  run in parallel, so on a worker's very first summary each of them pays one). Only an
+  explicit instruction is followed, only a 400 counts, and every other error is raised as
+  before.
+- The URL is the API base (`https://api.openai.com/v1`; regional hosts such as
+  `https://us.api.openai.com/v1` work the same way), the Model is the model name, and the
+  key is write-only like every AI key.
 
 ### AWS Bedrock
 
@@ -639,6 +671,10 @@ Budget `default_max_tokens = thinking_budget + output_budget`:
   above is a floor, not a ceiling — a small reasoning model thinking over a large case
   payload spent close to 3 000, and Kimi K3 on AWS Bedrock spent ~2 800 on a 5-task case
 - When adding a new orchestrator, test with a small `max_tokens` first to surface truncation
+- On OpenAI's own API the field is `max_completion_tokens` (the *OpenAI* provider sends it,
+  the *OpenAI-compatible* provider learns it — since `IRIS-NG-v2.6.0`); it counts the
+  model's reasoning tokens exactly as Bedrock's `maxTokens` does, so every figure here
+  applies unchanged
 
 **The output-limit retry (the task suggester since `IRIS-NG-v2.5.1`, five war-room and
 correlation surfaces since `IRIS-NG-v2.5.2`, every remaining JSON surface since
