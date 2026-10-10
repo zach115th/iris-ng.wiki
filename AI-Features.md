@@ -38,7 +38,10 @@ active one; a per-feature pin to a deleted backend falls back to the active back
 
 **Per-feature overrides:** a collapsible table at the bottom of the AI tab lets you pin
 individual surfaces to a specific backend, by label, regardless of the radio. The table is
-saved with the tab.
+saved with the tab. Since `IRIS-NG-v2.8.0` it carries a *Case Summary verifier (claim checks)* row — the verifier and
+the review-question builder of the [executive summary](#executive-case-summary), so a different
+backend can check the writer's work — and the tab gains a **Verify executive summaries** checkbox
+(on by default; off keeps the deterministic checks and drops the model verdicts).
 
 **API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
@@ -144,8 +147,8 @@ What the adapter does with the reply:
 
 ### Synthesizer model routing
 
-For AI features with a "reason then compose" shape, the compose stage routes to a
-smaller/faster sibling model:
+For AI features with a "reason then compose" shape (the executive summary's writer, called the
+synthesizer up to `IRIS-NG-v2.7.0`), the compose stage routes to a smaller/faster sibling model:
 
 | Configured model | Synthesizer routes to |
 |---|---|
@@ -171,45 +174,149 @@ behaviour, including what a verdict deliberately does not filter, is on
 
 ### Executive case summary
 
-**Endpoint:** `POST /api/v2/cases/<id>/ai/summary`  
-**Prompt files:** `case_summary.md` (synthesizer) + `case_summary_{notes,timeline,iocs,assets,evidence}.md`  
-**Cache kind:** `case_summary:<domain>` (specialists) + `case_summary` (final)
+**Endpoints:** `POST /api/v2/cases/<id>/ai/summary` (generate), `GET …/ai/summary/verification`,
+`POST …/ai/summary/flags/<flag_id>/answer`, `POST …/ai/summary/apply-answers` (the last three since `IRIS-NG-v2.8.0`)
+**Prompt files:** `case_summary_writer.md` (the writer, `CaseSummaryWriter-v1`), `case_summary_verifier_claims.md`,
+`case_summary_verifier_document.md`, `case_summary_questions.md` + `case_summary_{notes,timeline,iocs,assets,evidence}.md`
+(the specialists); `case_summary.md`, the one-pass synthesizer up to `IRIS-NG-v2.7.0`, is superseded
+**Cache kind:** `case_summary:<domain>` (specialists) + `case_summary` (final); the review state lives in
+`case_summary_run` / `case_summary_step` / `case_summary_flag`
 
-Multi-pass map-reduce:
-1. Five domain specialists (notes / timeline / IOCs / assets / evidence) run in a `ThreadPoolExecutor`
-2. A synthesizer composes the executive output from the specialists' output
+Since `IRIS-NG-v2.8.0` the summary is a **verified pipeline** rather than one prose pass:
 
-Because each specialist is cached on a hash of its own input, adding one IOC re-runs the
-IOC specialist and the synthesis — not the other four.
+1. **Five domain specialists** (notes / timeline / IOCs / assets / evidence) run in a `ThreadPoolExecutor`
+   and compress the case into JSON. Each one cites the objects it drew on (`[note:12,15]`, an
+   `event_id`, an `asset_id`, `evidence_ids`); an id that is not in the case fails that domain, and a
+   reply that is not the contract is never stored (the existing fallback covers a failed domain).
+2. The server builds the **case record**: the full text of every note, event, task, asset, IOC and
+   evidence item, with task status words, compromise status, assignee presence and the evidence
+   attributes stated in words, so that a check or a verifier reading the source sees them.
+3. A **writer** role turns the specialists' output into **claims** — one sentence each, with a
+   section, a confidence **tier** (`confirmed`, `suspected`, `unverified`, `third_party_reported`),
+   the objects it cites and, for timeline claims, the event time. The server renders the claims into
+   the familiar ten sections (Situation Overview, Current Status, Business Impact, Affected Assets,
+   Evidence Preservation, Key Findings, Actions Taken, Outstanding Actions, Recommendations for
+   Leadership, Timeline of Key Events; Lessons Learned only on a closed case). Every count, the status
+   line, the inactivity / unassigned / overdue lines, the assets table and the evidence counts sentence
+   are the server's — a model never tallies. `unverified` claims render with ` *(unverified)*`,
+   `third_party_reported` with ` *(third-party reported)*`.
+4. **Deterministic checks** compare every claim with its cited sources and nothing else: the cited ids
+   exist in the case; every number, date, IP address, host name and account in the sentence appears in
+   a cited source (or is a server-computed count); a timeline claim's time matches its event; task
+   wording matches the task's status (an *Actions Taken* task is done, an *Outstanding* one is not; a
+   cancelled task is not an action); an evidence claim's file name, hash, size and custodian match the
+   register; no relative-time phrase ("yesterday", "in the past few hours"); a `confirmed` claim
+   without a source is flagged.
+5. A **verifier** role judges each claim against only its cited sources (batches of ten claims, the
+   sources deduplicated and capped) and reads the whole briefing once for contradictions and the known
+   failure patterns: a download described as a file, one address treated as one actor, a third-party
+   figure stated as confirmed, an unsourced impact number, relative time, a status line the claims do
+   not support. It never edits; it only flags.
+6. When a high-severity flag remains (one the pipeline itself did not raise), **one automatic revise
+   pass** runs: the writer sees its previous claims and the flags and returns a corrected list; the
+   checks and the verifier run again. Never a third pass.
+7. Every flag of the final pass becomes a **review question** (below). One pass is one database
+   commit — a crashed worker persists nothing.
+
+A **sparse case** (too little case data to brief on) renders the usual blockquote only; nothing is
+written or verified. The ordinary cache still applies: a generation whose input has not changed
+returns the stored pass without re-verifying it.
+
+**Flag codes.** One severity table drives the checks, the verifier and the pipeline:
+
+| Severity | Codes |
+|---|---|
+| high | `REF_MISSING`, `CONFIRMED_WITHOUT_REFS`, `NUMBER_NOT_IN_SOURCE`, `NUMBER_UNSOURCED`, `TIMELINE_DATE_MISMATCH`, `TIMELINE_NO_EVENT_REF`, `IP_NOT_IN_SOURCE`, `TASK_STATUS_MISMATCH`, `EVIDENCE_MISMATCH`; verifier `CLAIM_CONTRADICTED`, `CLAIM_UNSUPPORTED`, `TIER_OVERSTATED` (on a `confirmed` claim), `DOC_CONTRADICTION`, `THIRD_PARTY_AS_CONFIRMED`, `IMPACT_NUMBER_UNSOURCED`; pipeline `VERIFIER_FAILED`, `VERIFIER_UNAVAILABLE` |
+| medium | `DATE_NOT_IN_SOURCE`, `HOSTNAME_NOT_IN_SOURCE`, `ACCOUNT_NOT_IN_SOURCE`, `TASK_CANCELED_AS_ACTION`, `TASK_ASSIGNEE_MISMATCH`, `RELATIVE_TIME_PHRASE`; verifier `CLAIM_PARTIALLY_SUPPORTED`, `TIER_OVERSTATED` (on a lower tier), `VERIFIER_NO_VERDICT`, `DOWNLOAD_AS_FILE`, `IP_AS_ACTOR`, `STATUS_INCONSISTENT`; pipeline `REVISE_FAILED` |
+| low | `CLAIM_DROPPED`, `TIER_COERCED`, `REF_DROPPED`, `STATUS_MISSING`, `TASK_STATUS_UNKNOWN` (the writer's output needed coercion) |
+
+Where the checks and the verifier flag the same claim for the same code, the deterministic flag wins.
+Word-numbers ("three servers") are the verifier's job; the checks read digits.
+
+#### Review questions and the answers pass
+
+The panel has three tabs since `IRIS-NG-v2.8.0`: **Summary**, **Review** (a badge counts the open
+questions) and **Audit**. Every flag — low included — is asked as a question on the Review tab with
+concrete options proposed from the context: one batched call on the verifier role suggests up to
+three (a rewritten sentence, a lower tier, drop the claim), and the server appends **Keep as written
+(I confirm it)** and **Other (describe the change)**. A document-level flag gets keep and other. A
+rewrite must carry text, a retier must go lower, a drop must name a known claim; options that do not
+validate are replaced by the fixed set (lower tier / drop / keep / other), which is also what you get
+when the verifier is switched off.
+
+Once every question is answered, **Apply answers** runs the **answers pass**: the chosen rewrites,
+retiers and drops are applied in code, the text is re-rendered and the deterministic checks re-run
+(a flag you kept is not asked again; anything new comes back as a question). Only *Other* answers go
+back to the writer, which may change only the claims you instructed. The pass is recorded as
+`pass_kind: answers` with `verifier_status: carried` — the verifier's verdicts carry over from the
+pass you answered. Apply is refused while a question is open and when every answer is *Keep* (there
+is nothing to apply; confirming every flag is itself the review). It fires `on_postload_case_update`
+like a generation does.
+
+**Status.** A summary is `draft` while a question is unanswered (the pill reads *Draft · N
+questions*; a summary from before 2.8.0 reads *Draft · not reviewed*) and `verified` otherwise
+(*Verified*, or *Verified · checks only* when the verifier is off). Nothing gates the investigation
+report or the API on the status — `summary_status` and `summary_questions_open` travel with the
+case payload for report templates and webhooks, and the status is derived, never stored.
+
+**Audit.** Every step of every pass — each specialist (cache hits included), the writer, the checks,
+the two verifier passes, the question builder, the answers apply — records provider, backend id and
+label, model, prompt id, start / finish, token usage and outcome. Backend ids are recorded without a
+foreign key, so the trail survives a deleted backend. The Audit tab lists the roles, the step table,
+every pass in the chain and the superseded pass's questions.
+
+#### Roles, settings, budgets
+
+- **Writer** = the existing *Case Summary* per-feature override (`case_summary`); the specialists use
+  the same backend. The compose model routes through `SYNTHESIZER_FAST_MODEL_MAP` as before.
+- **Verifier and question builder** = the new *Case Summary verifier (claim checks)* override row
+  (`case_summary_verifier`). With no pin the active backend verifies its own writing — one click to
+  fix, and worth fixing: a different model catches what the first one believes.
+- **Verify executive summaries** (Settings → AI, on by default; `ai_summary_verify`, `null` = on). Off
+  = the deterministic checks only: the summary still reads *verified* once its questions are
+  answered, the Audit tab marks the verifier `disabled`, questions use the fixed options.
+- Budgets: specialists 6 000, writer 12 000 with the compact retry (a reasoning model thinks before
+  each claim list — four to five minutes per generation on a Bedrock reasoning model is normal),
+  verifier and question builder 6 000; every call has the 600 s timeout.
 
 **Module hooks.** Since `IRIS-NG-v2.4.6` a change to what this card displays — an analyst
-correction, a revert, a generation that stores a new summary — fires `on_postload_case_update`
-after the commit, only when the text actually changed; a cached generation fires nothing. Case
-details payloads carry the displayed text as `executive_summary`, so a webhook consumer (an n8n
-flow syncing to Jira, for example) reads it from the hook body ([#138](https://github.com/zach115th/iris-ng/issues/138)).
+correction, a revert, a generation that stores a new summary, and since `IRIS-NG-v2.8.0` an applied
+set of answers — fires `on_postload_case_update` after the commit, only when the text actually
+changed; a cached generation fires nothing. Case details payloads carry the displayed text as
+`executive_summary`, so a webhook consumer (an n8n flow syncing to Jira, for example) reads it from
+the hook body ([#138](https://github.com/zach115th/iris-ng/issues/138)).
 
 > **Available from `IRIS-NG-v1.3.0`.** On `IRIS-NG-v1.2.2` and earlier you will see four
 > specialists and no Evidence Preservation section — that is expected, not a fault. The
-> same applies to evidence in the case chat assistant, described below.
+> same applies to evidence in the case chat assistant, described below. Up to `IRIS-NG-v2.7.0`
+> the briefing was one synthesizer pass over the specialists' output, unchecked.
 
 **Evidence preservation.** The evidence specialist reports what was preserved and how
 defensible it is, which is a leadership question (legal hold, insurance, regulatory
 response) rather than an investigative one. Two rules make it trustworthy:
 
-- **The counts are computed server-side**, not by a model, and passed to the synthesizer
-  as `evidence_integrity` alongside the specialist's prose. A model asked to tally rows
-  will occasionally get it wrong, and "3 of 11 items are unhashed" is exactly the sort of
-  figure that ends up in front of counsel. Where the prose and the counts disagree, the
-  counts win.
-- **No artifact is ever named.** Filenames, hashes, barcodes and storage locations are
-  barred from the briefing, so the specialist emits categories and counts instead of
-  passing along values the synthesizer would only have to strip.
+- **The counts are computed server-side**, not by a model, and since `IRIS-NG-v2.8.0` rendered by
+  the server too (`evidence_integrity`: items total, hashed, missing a hash, without an asset link,
+  without a coverage window). A model asked to tally rows will occasionally get it wrong, and "3 of
+  11 items are unhashed" is exactly the sort of figure that ends up in front of counsel. Where the
+  prose and the counts disagree, the counts win — and a number in a claim that matches neither its
+  sources nor the counts is a high-severity flag.
+- **Names are allowed only when sourced.** Up to `IRIS-NG-v2.7.0` filenames, hashes, barcodes and
+  storage locations were barred from the briefing outright. Since `IRIS-NG-v2.8.0` a host, account,
+  address, file name or hash may appear when a cited source contains it and the executive needs it;
+  the `EVIDENCE_MISMATCH` and `*_NOT_IN_SOURCE` checks hold every such token to the record, and the
+  writer is still told to prefer the business role ("a finance workstation") over the value.
 
 Evidence is deliberately **excluded from the sparse-case test**: collecting artifacts is
 not the same as having analysed them, so a large evidence register never on its own makes
 a case briefable.
 
-Cold path: ~12 s on LM Studio `gpt-oss-20b`, ~26 ms on full cache hit.
+**Upgrading to `IRIS-NG-v2.8.0`.** One migration (`c4d9a2e7f1b3`) adds the three review tables and
+the settings switch; dump first. Existing summaries keep their text and read *Draft · not reviewed*
+until regenerated. The specialist prompts changed, so the five specialist caches re-run once per
+case on the next generation — as do the case chat and task-suggester caches that share the case
+payload. Answering a question does not invalidate the summary cache (the activity-log timestamp
+left the cache key).
 
 Pool worker threads do NOT inherit the calling thread's Flask app context — each worker
 pushes its own `with app.app_context():`. ORM objects created in worker context detach
@@ -217,7 +324,9 @@ on exit; return artifact IDs and re-fetch from the main thread.
 
 **`?sync=true`** keeps the old inline path for scripted use.
 
-The generated summary can be corrected by hand — see [Manual override](#manual-override).
+The generated summary can be corrected by hand — see [Manual override](#manual-override). An edit
+changes the text, not the claims or the questions behind it; regenerating with `discard_edit`
+rebuilds both.
 
 ### Case-scoped chat assistant
 
@@ -533,7 +642,7 @@ async queue, with the input-hash cache so an unchanged room costs nothing. The f
 regenerating over an edit answers 409 unless the caller confirms the discard. A
 server-computed "inputs changed" badge shows in every mode. The budget is 6000 tokens with
 one compact retry when a reasoning model spends it all thinking; a reply that is not the
-contract is an error and is never stored. Endpoints on [API Reference](API-Reference#not-yet-released);
+contract is an error and is never stored. Endpoints on [API Reference](API-Reference#added-in-iris-ng-v240);
 the generate route carries `/ai/` in its path so nginx applies its ten-minute timeout.
 
 ## Manual override
@@ -601,7 +710,7 @@ three columns and restores the original.
 
 | | Executive case summary | AI cluster narrative |
 |---|---|---|
-| Editable | Whole summary (Markdown) | Campaign title + prose |
+| Editable | Whole summary (Markdown); since `IRIS-NG-v2.8.0` an edit changes the text, not the claims or review questions behind it | Campaign title + prose |
 | Not editable | — | `confidence` (grades the correlation data, not the wording) |
 | Stale hint | Yes — warns when case data changed after the edit | No |
 | Downstream effect | Any consumer reading the artifact | **Also the STIX 2.1 export** |
@@ -718,7 +827,8 @@ cached on either failure. Budgets per surface:
 | IOC extraction from notes, IOC deduplication pass | 8 000 | `IRIS-NG-v2.5.3` (were 1 500 / 3 000) |
 | ATT&CK + UKC suggester, mail-ingest triage | 6 000 | `IRIS-NG-v2.5.3` (were 2 000 / 1 200) |
 | Evidence-type suggester, case-template suggester | 4 000 | `IRIS-NG-v2.5.3` (were 600) |
-| Executive case summary: specialists / synthesis (prose, budget only) | 6 000 / 8 000 | `IRIS-NG-v2.5.3` (were 2 000 / 4 000) |
+| Executive case summary: specialists / writer (claims JSON) | 6 000 / 12 000 | `IRIS-NG-v2.8.0` (the one-pass synthesis had 8 000 since `IRIS-NG-v2.5.3`) |
+| Executive case summary: verifier passes, review-question builder | 6 000 | `IRIS-NG-v2.8.0` |
 
 The model stops when the object closes, so a higher ceiling costs nothing on a model that
 needs less; the ICS pass retries on a *compact payload* (fewer activity rows) rather than a

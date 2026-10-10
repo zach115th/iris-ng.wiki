@@ -52,6 +52,21 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.8.0
+
+All additive; `summary_status` is `draft` for every summary generated before this release.
+
+| Family | Notes | Page |
+|---|---|---|
+| Executive summary verification | `GET /api/v2/cases/<id>/ai/summary` (and the result of a `POST …/ai/summary` job) carries `summary_status` (`draft` \| `verified` — draft while a review question is open), `summary_questions_open` and `verification` (`{run_id, pass_no, pass_kind: draft \| revise \| answers, verifier_status: verified \| verifier_failed \| verifier_unavailable \| disabled \| carried, previous_run_id}`; `null` on a pre-2.8.0 summary). `GET …/ai/summary/verification` (read access) → `{summary_status, questions_open, artifact_id, legacy, apply: {can_apply, reason}, run, claims, flags, steps, previous_pass, passes}`; `claims` carry `id`, `section`, `text`, `tier` (`confirmed` \| `suspected` \| `unverified` \| `third_party_reported`) and `source_refs` resolved to `{type, id, label, url}`; each flag carries `code`, `severity` (`high` \| `medium` \| `low`), `source` (`checks` \| `verifier` \| `pipeline`), `message`, `detail`, `claim_id` (null = the whole document), `question`, `options` (`[{id, action: rewrite \| retier \| drop \| keep \| other, label, text?, tier?}]`), `status` (`open` \| `answered`), `answer`, `answered_by`, `answered_at`; each step carries `step`, `provider`, `backend_id`, `backend_label`, `model`, `prompt_id`, `artifact_id`, `cached`, `outcome`, `error`, `usage`, `started_at`, `finished_at`. `null` lists mean no run yet, `[]` a run with none. `POST …/ai/summary/flags/<flag_id>/answer` `{option_id, text?}` (`text` required for `other`) → the answered flag; **404** `flag_not_found` for another case's question, **409** `flag_not_open` when already answered, **400** `bad_answer` for an unknown option or an empty `other`. `POST …/ai/summary/apply-answers` → `202 {task_id}` (job feature `case_summary_apply`); `?sync=true` returns the new artifact inline or **409** `apply_refused` while a question is unanswered or when every answer keeps the text. Full access for the POSTs; CSRF in the body from a browser session | [AI Features](AI-Features#executive-case-summary) |
+| Case details payloads | `summary_status` and `summary_questions_open` beside `executive_summary` (module hook bodies, `GET /case/meta?cid=`); `draft` / `0` when the case has no summary or one made before 2.8.0 | [AI Features](AI-Features#executive-case-summary) |
+| Settings → AI (administrators) | `ai_summary_verify` (boolean; `null` reads as on) in the settings payload and on `POST /manage/settings/update`; the per-feature override table accepts `case_summary_verifier` (the verifier and the review-question builder; `case_summary` stays the writer) | [AI Features](AI-Features#backend-configuration) |
+
+Indicator values, host names, accounts, file names and hashes may now appear in the summary text
+when a cited source carries them; `unverified` and `third_party_reported` claims carry an italic
+marker (` *(unverified)*`, ` *(third-party reported)*`) that a consumer rendering the Markdown will
+show.
+
 ## Added in IRIS-NG-v2.7.0
 
 | Family | Notes | Page |
@@ -105,7 +120,7 @@ Two consequences for API clients:
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/api/v2/cases/<cid>/ai/summary` | Executive case summary (async, returns 202 + task_id). A completed generation that stores a new summary fires `on_postload_case_update`; a cached result fires nothing *(since `IRIS-NG-v2.4.6`)* |
+| `POST` | `/api/v2/cases/<cid>/ai/summary` | Executive case summary (async, returns 202 + task_id). A completed generation that stores a new summary fires `on_postload_case_update`; a cached result fires nothing *(since `IRIS-NG-v2.4.6`)*. Since `IRIS-NG-v2.8.0` the result carries `summary_status`, `summary_questions_open` and `verification` — see [Added in IRIS-NG-v2.8.0](#added-in-iris-ng-v280) |
 | `POST` | `/api/v2/cases/<cid>/ai/ask` | Case-scoped chat (async, returns 202 + task_id). The result also carries `followups` (up to three suggested next questions) and `truncated` (since `IRIS-NG-v2.2.1`) |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline-analysis` | Running timeline narrative |
 | `POST` | `/api/v2/cases/<cid>/ai/timeline/events/<eid>/analysis` | Per-event analysis drawer |
@@ -118,6 +133,9 @@ Two consequences for API clients:
 | `POST` | `/api/v2/cases/<cid>/ai/task-suggestions/accept` | Create tasks + `depends_on` links from accepted suggestions (body: `tasks: [{ref, title, description, assignee_id, depends_on}]`); per-item `created` / `failed` / `links_dropped` (since `IRIS-NG-v2.2.1`) |
 | `PUT` | `/api/v2/cases/<cid>/ai/summary/edit` | Save an analyst correction to the summary (body: `content`). Fires `on_postload_case_update` when the displayed text changed *(since `IRIS-NG-v2.4.6`)* |
 | `DELETE` | `/api/v2/cases/<cid>/ai/summary/edit` | Discard the correction, restore the AI original. Fires `on_postload_case_update` when that changes the displayed text *(since `IRIS-NG-v2.4.6`)* |
+| `GET` | `/api/v2/cases/<cid>/ai/summary/verification` | Claims, review questions with their options, steps and passes behind the newest summary *(since `IRIS-NG-v2.8.0`)* |
+| `POST` | `/api/v2/cases/<cid>/ai/summary/flags/<flag_id>/answer` | Answer one review question (body: `option_id`, `text`); **404** / **409** / **400** as above *(since `IRIS-NG-v2.8.0`)* |
+| `POST` | `/api/v2/cases/<cid>/ai/summary/apply-answers` | Build the next pass from the answers (async, 202 + task_id; `?sync=true` inline; **409** `apply_refused`) *(since `IRIS-NG-v2.8.0`)* |
 
 `POST .../ai/summary` returns **409** (`reason: manual_edit_present`) when the stored
 summary has been manually edited; pass `?discard_edit=true` to regenerate anyway. See
@@ -126,7 +144,7 @@ summary has been manually edited; pass `?discard_edit=true` to regenerate anyway
 Since `IRIS-NG-v2.4.6` every **case details** payload — the body the webhooks module sends on a
 case hook and `GET /case/meta?cid=<id>` — carries a read-only `executive_summary` key: the
 Executive Case Summary as the card displays it (an analyst's correction over the model text),
-`null` when the case never had one. Additive; existing clients are unaffected ([#138](https://github.com/zach115th/iris-ng/issues/138)).
+`null` when the case never had one. Additive; existing clients are unaffected ([#138](https://github.com/zach115th/iris-ng/issues/138)). Since `IRIS-NG-v2.8.0` the same payloads carry `summary_status` and `summary_questions_open`.
 
 ### Notifications
 

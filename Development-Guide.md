@@ -256,11 +256,27 @@ Watch for accidental reverts on upstream cherry-picks.
 file, `_has_table` guard skips `op.create_table` on fresh stacks and the constraint
 never lands. Always define CHECK + UNIQUE constraints on the ORM model's `__table_args__`.
 
+### Changing a CHECK constraint is a data migration first
+
+Postgres validates every existing row when a CHECK is created, so a migration that widens or
+renames a status vocabulary runs in three guarded steps: drop the stale constraint, move the rows
+to the new values, create the new constraint — and add any column the new constraint names
+before either. Creating the new CHECK before the rows move raises `CheckViolation`; moving the
+rows before the old CHECK is dropped raises it too. `c4d9a2e7f1b3` (`IRIS-NG-v2.8.0`) is the
+worked example: `_settle_columns()` first, then `_settle_checks()`, which drops, moves
+(`resolved` → `answered`) and creates.
+
 ### Never hash wall-clock values into a content cache key
 
 `input_hash` should include only what changes when the data changes, not when the clock
 advances. A field like `hours_since_last_activity` (derived from `utcnow()`) changes
 every call — hash the underlying `updated_at` timestamps instead.
+
+The activity log's "last activity" timestamp is a wall-clock value in disguise: it moves on
+every analyst action, including the ones the cached output itself invites — answering a review
+question on the executive summary invalidated the summary's cache in `IRIS-NG-v2.8.0`'s first
+live run. Hash the object data the output was built from and leave the log out
+(`_hashable_payload()` in `case_summary.py` drops it).
 
 ### A structured tail on a prose answer: instruct late, parse loosely, budget for thinking
 

@@ -441,6 +441,54 @@ is nginx answering while the app container was restarting (an update, a `docker 
 The job itself keeps running in `ai_worker`; press *Refresh* on the panel once the app is
 back and the finished artifact is there.
 
+### The Executive Case Summary pill reads *Draft · not reviewed*
+
+Expected after upgrading to `IRIS-NG-v2.8.0`: the summary on the card was generated before the
+pipeline recorded claims and checks, so there is nothing to review and nothing to verify. The
+text itself is untouched. **Re-run** builds a verified summary (the five specialists re-run once
+because their prompts changed, so the first run after the upgrade takes the full cold path). The
+pill then reads *Draft · N questions* until every question on the Review tab is answered, and
+*Verified* after that.
+
+### Executive summary generation takes several minutes
+
+Since `IRIS-NG-v2.8.0` a generation is one writer call, one verifier call per ten claims plus one
+whole-document pass, one question-building call — and the same again when a high-severity flag
+triggers the automatic revise pass — on top of the specialists on a cold cache. A reasoning model
+on the writer role thinks before each claim list; four to five minutes per generation on a Bedrock
+reasoning model is normal, and every call has the 600 s timeout. Levers: pin **Case Summary** (the
+writer) to the model you trust for prose and **Case Summary verifier** (the verifier and the
+question builder) to a faster backend under **Settings → AI → per-feature overrides**; or switch
+**Verify executive summaries** off to keep the deterministic checks only. The Audit tab's step
+table shows where the time went (start / finish, model and token usage per step).
+
+### The pill reads *Verified · checks only*, or the Audit tab says the verifier is *unavailable* or *failed*
+
+Three different states, all named on the Audit tab:
+
+- **`disabled` / *checks only*** — **Verify executive summaries** is off in Settings → AI. The
+  deterministic checks ran and their questions are asked (with fixed options: a lower tier, drop,
+  keep, other); no model judged the claims. Switch it on and **Re-run** if you want the verifier.
+- **`verifier_unavailable`** — the switch is on but no backend answers the *Case Summary
+  verifier* role (AI disabled, or no active backend). The summary stands as a draft with a
+  high-severity `VERIFIER_UNAVAILABLE` question; configure a backend and **Re-run**.
+- **`verifier_failed`** — the verifier backend errored or did not return the contract (a
+  refusal, a truncated reply). Batches that succeeded keep their flags; the pass carries a
+  high-severity `VERIFIER_FAILED` question quoting the error. Read the step's `error` on the
+  Audit tab: a persona-locked gateway or a model too small for a ten-claim batch are the usual
+  causes — pin the verifier role to another backend and **Re-run**.
+
+`verifier_status: carried` on an *answers* pass is not an error: the answers pass applies your
+choices in code and re-runs the checks; the verifier's verdicts carry over from the pass you
+answered.
+
+### *Apply answers* is disabled
+
+The button's hint says why: a question is still unanswered (answer it on the Review tab), every
+answer is *Keep as written* (there is nothing to apply — confirming every flag is itself the
+review), or the summary predates `IRIS-NG-v2.8.0` (Re-run first). The same reasons come back as
+**409 `apply_refused`** from `POST …/ai/summary/apply-answers?sync=true`.
+
 ### *Load models* on a Bedrock backend says the key "is not authorized to perform: bedrock:ListInferenceProfiles"
 
 Since `IRIS-NG-v2.5.0`. The key can run inference but not list the inference profiles,
