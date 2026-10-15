@@ -13,7 +13,7 @@ being closed, this is the page.
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
 | **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
-| **SQLAlchemy** | 2.0.x | SQLAlchemy 2.1 installs but the app cannot boot: SQLAlchemy-Utils has no release that imports under it |
+| **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
 
 ### PostgreSQL
 
@@ -71,16 +71,19 @@ group as everything else — but installing it produces an image whose app **fai
 not at build. Two independent reasons, both outside this codebase:
 
 - **SQLAlchemy-Utils** (used for `create_database` / `database_exists` at first boot, and
-  imported by graphene-sqlalchemy's type converter) subclasses an internal attribute class
-  that 2.1 made private. Its newest release, 0.42.1, raises `AttributeError` on import under
-  2.1; the fix (kvesteri/sqlalchemy-utils#829, PR #831) is not released.
+  imported by graphene-sqlalchemy's type converter) subclassed an internal attribute class
+  that 2.1 made private, so up to 0.42.1 it raised `AttributeError` on import under 2.1.
+  **0.43.0 adds 2.1 support** and ships in `IRIS-NG-v2.8.1` (on SQLAlchemy 2.0.x, where the
+  database helpers IRIS calls behave exactly as before).
 - **greenlet** is no longer installed by default with 2.1, while **graphene-sqlalchemy**
   imports `sqlalchemy.ext.asyncio` unconditionally — that needs the `SQLAlchemy[asyncio]`
   extra.
 
 `pip` resolves all of this happily, because none of those packages declares an upper bound.
-The automated bump is therefore ignored for `sqlalchemy >= 2.1.0` until a SQLAlchemy-Utils
-release supports 2.1; the two will move together. The 2.0.x line keeps receiving its patch
+The automated bump is therefore ignored for `sqlalchemy >= 2.1.0`. With SQLAlchemy-Utils no
+longer in the way, the move is a deliberate change rather than an automated one: pin
+`SQLAlchemy[asyncio]` 2.1 (which brings `greenlet` back), rebuild, and run the boot and
+behaviour checks below before publishing it. The 2.0.x line keeps receiving its patch
 releases. For this project's own code the 2.1 changes checked so far are inert: the database
 URLs name `psycopg2` explicitly (2.1 changed the default PostgreSQL driver), and the
 `filter_by()` ambiguity rule applies only to 2.0-style `select()` statements, not the legacy
@@ -117,6 +120,8 @@ None of those reaches IRIS: pypdf is only ever opened on the bundled FEMA forms,
 ship with the image, never on a file a user uploads. A bump is validated by rendering
 all seven forms under the old and the new version from the same note and comparing
 page counts, field names and every field value read back, before the image is rebuilt.
+6.20.0 (`IRIS-NG-v2.8.1`), which caps the work pypdf will do per stream, produced the seven
+forms byte-for-byte the same as 6.19.0.
 
 ## Verifying a dependency change
 
@@ -165,7 +170,13 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   advisory is closed in the lockfile and reaches no running code. The bump was still
   verified against a real server per version (the patched one refuses the mismatched
   upgrade the old one accepted), because "never runs here" is a claim worth a probe.
-- `marked` **is** the source of the copied file. Bumping it changes what users load.
+- `marked` **is** the source of the copied file. Bumping it changes what users load. 18.1.0
+  (`IRIS-NG-v2.8.1`) is the case in point: it fixed cubic backtracking on unicode whitespace
+  in a link destination, which let a crafted note freeze the browser tab rendering it — a
+  fix that only reaches users because the file is copied. The control was a render
+  comparison: note-shaped Markdown (indicator links, pasted images, datastore file links,
+  defanged URLs, tables) rendered by both versions, plus marked's own regression input timed
+  on each.
 - `source-map-js` and `postcss-selector-parser` (the `IRIS-NG-v2.5.4` bumps) sit under PostCSS,
   which runs only while the Docker node stage compiles the tree's own CSS. Their advisories
   (a malicious indexed source map, a quadratic flat selector) need attacker-supplied input the
