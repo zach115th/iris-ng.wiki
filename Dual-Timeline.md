@@ -47,9 +47,11 @@ on the card (`Details`, `ExtraFieldInfo`, `MitreTags`, `OtherTags`, `RuleFile`, 
 POST /api/v2/cases/<cid>/working-timeline/import/hayabusa
 Content-Type: multipart/form-data
 
-file=<results.csv>
+file=<results.csv>        # or results.csv.gz (since IRIS-NG-v2.8.2)
 [begin_date=YYYY-MM-DD]   # optional, inclusive
+[begin_time=HH:MM]        # optional, UTC, needs begin_date (since IRIS-NG-v2.8.2)
 [end_date=YYYY-MM-DD]     # optional, inclusive
+[end_time=HH:MM]          # optional, UTC, needs end_date; includes that whole minute
 [levels=low,med,high,crit]  # optional; omitted = every level (since IRIS-NG-v2.1.1)
 csrf_token=<token>
 ```
@@ -74,6 +76,12 @@ them `info`. Three things make that importable:
   and the modal say when the cap stopped the import (`truncated`), how many events were
   skipped by level and by date, and how many rows were read, so narrow the window or the
   levels for the rest. The file is streamed, so memory does not grow with its size.
+  Since `IRIS-NG-v2.8.2` the response also carries `truncated_at` — the newest event the
+  import kept — and the modal shows it (*reached 2026-10-14 08:41:07 UTC*) and stays open
+  instead of closing. A day that holds more than the cap can be imported in several
+  windows with the [From / To times](#date-and-time-window).
+
+Uploading the file is covered under [Large files](#large-files).
 
 Channel abbreviations follow Hayabusa's own table (`Sec`, `RDS-LSM`, `BitsCli`, and the
 generic `MS-Win-…/Op` shortening), with the older spellings still accepted, so the Event
@@ -89,9 +97,11 @@ split on `[\\/]` — not `os.path.basename()` — in parsers running inside Linu
 POST /api/v2/cases/<cid>/working-timeline/import/eztools
 Content-Type: multipart/form-data
 
-file=<EZTools-output.csv>
+file=<EZTools-output.csv>   # or .csv.gz (since IRIS-NG-v2.8.2)
 [begin_date=YYYY-MM-DD]
+[begin_time=HH:MM]
 [end_date=YYYY-MM-DD]
+[end_time=HH:MM]
 csrf_token=<token>
 ```
 
@@ -136,9 +146,11 @@ Choosing Working timeline routes to:
 POST /api/v2/cases/<cid>/working-timeline/import/master-csv
 Content-Type: multipart/form-data
 
-file=<iris-export.csv>
+file=<iris-export.csv>      # or .csv.gz (since IRIS-NG-v2.8.2)
 [begin_date=YYYY-MM-DD]
+[begin_time=HH:MM]
 [end_date=YYYY-MM-DD]
+[end_time=HH:MM]
 csrf_token=<token>
 ```
 
@@ -147,10 +159,51 @@ The canonical 10-column export format is accepted:
 
 Assets and IOCs are **not** auto-linked at import — promote individually to trigger resolution.
 
-## Date-range filter
+### Large files
 
-All three import endpoints accept optional `begin_date` / `end_date` (`YYYY-MM-DD`).
-Filtering is server-side with inclusive UTC day bounds (begin → `00:00:00`, end → `23:59:59.999999`).
+The server reads the whole upload before it starts parsing, so on an instance you reach
+over a network the upload of a full-host run is most of the wait. Since `IRIS-NG-v2.8.2`:
+
+- **The import modal compresses a file over 1 MB in your browser** (gzip) before sending it.
+  Hayabusa output compresses about 40×: a 963 MB run goes over the network as 24 MB, and
+  compressing it takes a few seconds. The status line shows each phase — *Compressing…
+  N / M MB (%)*, *Uploading N / M MB (%) — compressed from X MB*, then *Parsing on the
+  server… N s* — so a slow link reads as slow, not stuck.
+- **A `.csv.gz` you pick is sent as is.** A browser without `CompressionStream` (current
+  Chrome, Edge, Firefox and Safari all have it) sends the raw file, as earlier releases did;
+  compress it yourself and pick the `.gz`.
+- **Every import endpoint accepts a gzip-compressed `file`**, recognised by its first two
+  bytes rather than its name or content type. A damaged or truncated gzip is a 400 that says
+  so. Hayabusa and EZ Tools decompress as they read and stop at their 25,000 cap; the
+  master-timeline CSV import holds the file in memory and refuses more than 512 MB once
+  decompressed.
+
+From a script:
+
+```bash
+gzip -k results.csv
+curl -H "Authorization: Bearer <api-key>" \
+  -F file=@results.csv.gz -F levels=crit,high,med \
+  -F begin_date=2026-10-14 -F begin_time=00:00 -F end_date=2026-10-14 -F end_time=11:59 \
+  https://<iris-host>/api/v2/cases/<cid>/working-timeline/import/hayabusa
+```
+
+## Date and time window
+
+All three import endpoints accept optional `begin_date` / `end_date` (`YYYY-MM-DD`) and,
+since `IRIS-NG-v2.8.2`, `begin_time` / `end_time` (`HH:MM` or `HH:MM:SS`, UTC). Filtering is
+server-side with inclusive UTC bounds:
+
+| Sent | Lower bound | Upper bound |
+|---|---|---|
+| dates only | `begin_date 00:00:00` | `end_date 23:59:59.999999` |
+| with times | `begin_date begin_time` | `end_date end_time`, through the end of that minute (or second) |
+
+So `end_time=11:59` keeps an event at 11:59:30, and `begin_time=10:00` with `end_time=10:00`
+on the same day imports that one minute. A time without its date is a 400, as is a window
+whose start is after its end. An ISO datetime sent in `begin_date` / `end_date` still counts
+as its date only — the time of day travels in its own field. The import modal has an
+optional time input beside each date.
 
 Rows with unparseable timestamps (`event_date is None`) are **always kept** — a filter
 must never silently swallow unplaceable data.
@@ -301,7 +354,10 @@ Behaviour worth knowing:
    - Fold repeated-execution records (one card + secondaries in body, not N cards)
 2. Add an `IMPORT_SOURCES` JS entry and a dropdown item in the import modal
 3. Add a new `/import/<source>` endpoint in `working_timeline.py`
-   - Reuse `_read_date_window` / `_filter_rows_by_window` for the date-range filter
+   - Read the upload through `upload_stream.open_upload(request.files['file'].stream)`
+     so a gzip-compressed file works, and hand the parser that stream rather than
+     `.read()` bytes; answer `UploadDecodeError` with a 400
+   - Reuse `_read_date_window` / `_filter_rows_by_window` for the date and time window
    - Set `working_event.source` to a descriptive discriminator string
 
 The `case_working_event.source` column already carries the discriminator for

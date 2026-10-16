@@ -52,6 +52,14 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.8.2
+
+All additive; existing clients keep working unchanged.
+
+| Family | Notes | Page |
+|---|---|---|
+| Working-timeline imports | `POST /api/v2/cases/<cid>/working-timeline/import/{hayabusa,eztools,master-csv}` accept a gzip-compressed multipart `file`, recognised by its first two bytes (the file name and content type are not consulted); a damaged or truncated gzip is a 400 whose message says so, an empty file a 400 *No CSV provided*. The master-csv import refuses more than 512 MB once decompressed (400). All three take optional `begin_time` / `end_time` (`HH:MM` or `HH:MM:SS`, UTC) beside `begin_date` / `end_date`: the start begins at that time, the end runs through the whole minute (or second) it names; a time without its date, a malformed time and a start after the end are 400s. A datetime sent in `begin_date` / `end_date` still counts as its date only. The Hayabusa reply gains `truncated_at`: the newest imported event (UTC, `Z`-suffixed) when the 25,000-event cap stopped the import, `null` otherwise | [Dual Timeline](Dual-Timeline#large-files) |
+
 ## Added in IRIS-NG-v2.8.0
 
 All additive; `summary_status` is `draft` for every summary generated before this release.
@@ -215,17 +223,22 @@ whoever last edited them, so the value is not retroactively correct; see
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/api/v2/cases/<cid>/working-timeline/import/hayabusa` | Import Hayabusa JSONL |
+| `POST` | `/api/v2/cases/<cid>/working-timeline/import/hayabusa` | Import a Hayabusa CSV timeline (`levels` filter; 25,000-event cap) |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/import/eztools` | Import EZ Tools/KAPE CSV |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/import/master-csv` | Import master-timeline CSV |
 | `GET` | `/api/v2/cases/<cid>/working-timeline/events` | List working events |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/promote` | Promote to master timeline |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/reject` | Reject event |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/reset` | Reset to pending |
-| `GET` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/explain` | Get AI explanation |
-| `DELETE` (batch) | `/api/v2/cases/<cid>/working-timeline/events` | Batch delete |
+| `GET` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/explain` | Cached AI explanation (404 when none) |
+| `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/explain` | Generate the AI explanation (`?force=true` bypasses the cache) |
+| `DELETE` | `/api/v2/cases/<cid>/working-timeline/events/<eid>` | Delete one working event (a promoted master event stays) |
+| `DELETE` | `/api/v2/cases/<cid>/working-timeline/imports/<batch_id>` | Delete an import batch's pending events (`?force=true` also deletes reviewed ones; promoted master events stay) |
 
-All import endpoints accept optional `begin_date` and `end_date` (`YYYY-MM-DD`).
+All import endpoints take a multipart `file` (since `IRIS-NG-v2.8.2` it may be
+gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` / `end_date` (`YYYY-MM-DD`), plus `begin_time` /
+`end_time` (`HH:MM`, UTC) since `IRIS-NG-v2.8.2` — see
+[Dual Timeline → Date and time window](Dual-Timeline#date-and-time-window).
 
 ### Time tracking
 

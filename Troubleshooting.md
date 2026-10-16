@@ -193,6 +193,37 @@ old status from the server. Fixed in `IRIS-NG-v2.4.2` (an image rebuild, since t
 script is baked). On an older version, the **Full editor** link under the form opens the
 legacy asset modal, whose save carries the status you pick.
 
+## Working timeline
+
+### A large import sits on "Uploading + parsing…" for minutes
+
+The server reads the whole file before it starts parsing, and the severity and date filters
+apply only after that, so on an instance you reach over a network a full-host Hayabusa run
+(hundreds of MB) spends most of its time uploading. On `IRIS-NG-v2.8.1` and earlier the
+modal shows that one line for the whole import. Since `IRIS-NG-v2.8.2` the modal compresses
+the file in the browser first (about 40× for Hayabusa output — 963 MB goes over as 24 MB)
+and names each phase: *Compressing…*, *Uploading N / M MB (%)*, *Parsing on the server… N s*.
+If it still says *Uploading* for long, the link is slow; if it says *Parsing*, the file is
+on the server. See [Dual Timeline → Large files](Dual-Timeline#large-files).
+
+### An import fails with "The compressed upload is damaged or incomplete"
+
+The file starts like gzip but does not decompress to the end — usually a `.gz` that was cut
+short while copying. `gzip -t <file>.gz` confirms it; compress the CSV again, or pick the
+`.csv` itself (the modal compresses it for you since `IRIS-NG-v2.8.2`).
+
+### The import stopped at the 25,000-event cap
+
+Not an error: the working timeline is a review surface and each import keeps at most
+25,000 events. The message counts what the levels and the window skipped and, since
+`IRIS-NG-v2.8.2`, how far it got (*reached 2026-10-14 08:41:07 UTC*); Hayabusa writes its CSV
+in time order, so the batch holds the matching events up to that time. For the rest,
+narrow the levels or split the day with the optional From / To times — for example
+`00:00`–`11:59` and `12:00`–`23:59` — choosing windows that do not overlap a batch you keep.
+Starting the next window at the reached minute repeats that minute's events; the working
+timeline's duplicate finder (the clone icon on the panel header) folds those exact
+duplicates — see [Dual Timeline → Deduplication](Dual-Timeline#deduplication).
+
 ## Indicators and comments
 
 ### A CSV import of IOCs reports "Skipped N duplicate(s)"
