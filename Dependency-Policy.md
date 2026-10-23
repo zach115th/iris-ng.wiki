@@ -111,7 +111,10 @@ image — 2.15.1 (`IRIS-NG-v2.5.3`), for instance, changed exactly one thing: a 
 carrying trailing Base64URL `=` padding now decodes instead of raising. The e2e test suite's
 own dependencies (`wait-on`, `joi`, `dotenv`) are kept current too, although the e2e job is
 disabled and nothing in a running IRIS imports them: joi 18.2.9 closed a prototype-pollution
-advisory in `IRIS-NG-v2.5.3` that could not have been reached.
+advisory in `IRIS-NG-v2.5.3` that could not have been reached, and follow-redirects 1.16.1
+(`IRIS-NG-v2.8.3`, under `wait-on`) closed two advisories about credential headers surviving a
+redirect to another host. The readiness poll sends no credentials, but both were still
+reproduced on the old version against two local servers and shown gone on the new one.
 
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
@@ -121,7 +124,15 @@ ship with the image, never on a file a user uploads. A bump is validated by rend
 all seven forms under the old and the new version from the same note and comparing
 page counts, field names and every field value read back, before the image is rebuilt.
 6.20.0 (`IRIS-NG-v2.8.1`), which caps the work pypdf will do per stream, produced the seven
-forms byte-for-byte the same as 6.19.0.
+forms byte-for-byte the same as 6.19.0, and 6.21.1 (`IRIS-NG-v2.8.3`), which closed six more of
+those advisories, did the same.
+
+**A rebuild is a dependency change of its own.** Packages that nothing pins resolve to their
+newest release every time the image is built, so a release that bumps two pins can carry a
+major version nobody proposed. `IRIS-NG-v2.8.3` picked up Pillow 13.0.0 that way (it was
+12.3.0), pulled in by the QR-code library. Compare `pip freeze` of the old and the new image
+before testing anything else, and check the code paths that reach whatever moved: here the
+only one is the MFA setup QR code, whose PNG came out byte-identical under both versions.
 
 ## Verifying a dependency change
 
@@ -156,9 +167,10 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
-`vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked` is the
-current example. For those the control inverts: **exactly one built file may differ**, and
-you check the rendered output rather than the hash.
+`vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked` and
+`ace-builds` are the current examples. For those the control inverts: **only the copied files
+may differ, each byte-equal to its package source**, and you check behaviour rather than the
+hash.
 
 The distinction is not obvious from the advisory, and it cuts both ways:
 
@@ -176,7 +188,15 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   fix that only reaches users because the file is copied. The control was a render
   comparison: note-shaped Markdown (indicator links, pasted images, datastore file links,
   defanged URLs, tables) rendered by both versions, plus marked's own regression input timed
-  on each.
+  on each. 18.1.1 (`IRIS-NG-v2.8.3`) is CommonMark conformance fixes; the comparison gained one
+  sample per fix, and only those changed.
+- `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
+  alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
+  65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
+  directory moves, every changed file equals its package source, and a headless browser drives
+  the markdown and JSON editors on both versions (tokens, search, theme, completers). Its
+  1.45.0 changelog line "V-001 security vulnerability" changes only ace's own build tooling —
+  read the commit behind a security-sounding title before deciding what it means here.
 - `source-map-js` and `postcss-selector-parser` (the `IRIS-NG-v2.5.4` bumps) sit under PostCSS,
   which runs only while the Docker node stage compiles the tree's own CSS. Their advisories
   (a malicious indexed source map, a quadratic flat selector) need attacker-supplied input the
