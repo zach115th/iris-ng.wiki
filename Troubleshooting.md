@@ -438,6 +438,15 @@ The `tunnel` container is not running, cannot reach `app`, or carries a differen
 `PORTAL_TUNNEL_AGENT_KEY` than the app. `docker logs iriswebapp_tunnel` says which. The app
 reads the key at container start, so after changing it recreate `app` too.
 
+### Settings → Guest Portal shows a `cloudflared` version older than 2026.10.2
+
+The agent was built before `IRIS-NG-v2.8.5` from `cloudflared:latest`, which a rebuild never
+re-downloads, so it still runs the cloudflared it was first built with — and releases before
+2026.10.2 trust compromised eMudhra intermediate certificates. Update to 2.8.5 or later with
+`scripts/update.sh`, or rebuild the agent alone with `build --pull tunnel` (see
+[Guest Portal](Guest-Portal#keeping-cloudflared-current)). Restarting the container without
+rebuilding keeps the old binary.
+
 ### Named tunnel: "not connected" with "Provided Tunnel token is not valid."
 
 The token was pasted incompletely or belongs to a deleted tunnel. Paste it again; the agent

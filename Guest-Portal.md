@@ -125,6 +125,30 @@ install that is already up to date. Once the key is in `.env`, every later run o
 script keeps the agent rebuilt alongside the rest (see
 [Getting Started](Getting-Started#upgrading-iris-ng)).
 
+### Keeping cloudflared current
+
+The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
+2026.10.4 since `IRIS-NG-v2.8.5` — and Dependabot proposes newer ones. Before 2.8.5 it was
+built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
+image it already has, so an agent kept the cloudflared it was first built with. That matters:
+cloudflared releases before 2026.10.2 trust eight compromised eMudhra (emSign) intermediate
+certificates (Cloudflare's notice of 2026-10-20). The version the agent runs is on Settings →
+Guest Portal, in the tunnel status.
+
+Updating to 2.8.5 or later with `scripts/update.sh` rebuilds the agent on the pinned version.
+To rebuild the agent alone, from the clone:
+
+```bash
+docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml build --pull tunnel
+docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml up -d tunnel
+```
+
+Restarting the container without rebuilding keeps the old binary. The restart drops the tunnel
+for a few seconds; a quick tunnel comes back with a new hostname (so existing invitation links
+stop working), a named tunnel with its own. The agent reaches the portal over plain HTTP on the
+Docker network, so Cloudflare's advice to check HTTPS origin certificates before upgrading does
+not apply to it.
+
 The Helm chart does not carry this: it has no nginx pod, so the portal server block and the
 tunnel overlay are Docker Compose features.
 

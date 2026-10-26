@@ -14,6 +14,9 @@ being closed, this is the page.
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
 | **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
 | **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
+| **marshmallow-sqlalchemy** | 1.5.x | 1.6.0 requires marshmallow 4, so it moves with the marshmallow migration |
+| **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet |
+| **Chart.js** | 2.x | Chart.js 3 and later are a rewrite: the copied file is gone and every chart's options changed |
 
 ### PostgreSQL
 
@@ -56,7 +59,9 @@ tracking Current buys nothing. The project moves to the next LTS deliberately.
 `flask-marshmallow` 1.5.0 and later require `marshmallow>=4.0.0`, so **flask-marshmallow is
 held at 1.4.0** — the last release that still accepts marshmallow 3. marshmallow 4 changes
 schema semantics across every serializer in `datamgmt/`, which is a project rather than an
-upgrade.
+upgrade. **marshmallow-sqlalchemy** hit the same wall at 1.6.0 (October 2026), which requires
+`marshmallow>=4.0.0`: the update proposed for it could not even resolve, and the image build
+failed. It is held at 1.5.x and moves together with marshmallow 4.
 
 ### The report generator
 
@@ -88,6 +93,36 @@ releases. For this project's own code the 2.1 changes checked so far are inert: 
 URLs name `psycopg2` explicitly (2.1 changed the default PostgreSQL driver), and the
 `filter_by()` ambiguity rule applies only to 2.0-style `select()` statements, not the legacy
 `Query` API used throughout.
+
+### python-dateutil
+
+python-dateutil 3.0 cannot be installed yet: **graphene** — the GraphQL library under
+graphene-sqlalchemy and `/graphql`, at its newest release 3.4.3 — declares
+`python-dateutil<3`, so pip refuses the combination outright. The hold lifts when a graphene
+release accepts 3.x; the two then move together. There is no advisory against 2.9.0.post0.
+
+IRIS itself uses only `dateutil.parser` (dates in the verified executive summary's checks and
+in the API schemas). 3.0's large change is in `dateutil.tz`: a rewritten `tzfile` that follows
+PEP 495 for times inside a daylight-saving gap (the offset from before the transition, where
+2.x used the one after), time zone data read from the system or the `tzdata` package instead
+of a bundled copy, and `tz.TZPATHS` removed. That move needs a before/after check of date
+parsing with named zones, offsets and DST gaps.
+
+### Chart.js
+
+The charts on the dashboard, Inventory and Metrics pages are written for Chart.js 2. Version
+3 was a rewrite, and an automated bump to 4.x breaks twice over:
+
+- **The copied file no longer exists.** The build copies `chart.js/dist/Chart.min.js` into the
+  static assets; 4.x ships `chart.umd.min.js` instead, and the copy step skips a missing
+  source without failing the build, so the library would quietly disappear from the bundle
+  and every chart page would load without it.
+- **The options changed.** All seven charts use options 3.0 renamed or removed — `xAxes` /
+  `yAxes`, top-level `tooltips` and `legend`, `cutoutPercentage` — and the dashboard builds
+  its legend with `legendCallback` / `generateLegend()`, which no longer exist.
+
+2.9.4 carries no open advisory. The migration is planned as a change of its own: copy
+`chart.umd.min.js` to the same path, port each chart, and check every page in a browser.
 
 ## Kept current
 
@@ -124,8 +159,28 @@ ship with the image, never on a file a user uploads. A bump is validated by rend
 all seven forms under the old and the new version from the same note and comparing
 page counts, field names and every field value read back, before the image is rebuilt.
 6.20.0 (`IRIS-NG-v2.8.1`), which caps the work pypdf will do per stream, produced the seven
-forms byte-for-byte the same as 6.19.0, and 6.21.1 (`IRIS-NG-v2.8.3`), which closed six more of
-those advisories, did the same.
+forms byte-for-byte the same as 6.19.0, and 6.21.1 (`IRIS-NG-v2.8.3`) and 6.21.2
+(`IRIS-NG-v2.8.4`), which closed nine more of those advisories between them, did the same.
+
+**Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
+idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
+pin sat inside the metadata of the vendored `evtx2splunk` wheel (`Requires-Dist: idna
+(==3.3)`), and a scanner that reads `requirements.txt` never opens a wheel. The fix relaxed
+that one line of the wheel's metadata and pinned idna in `requirements.txt`, where it is now
+tracked. Before calling a set of alerts "all addressed", check what the built image actually
+contains: GitHub's dependency-graph SBOM for the repository, and `pip list` of the pulled
+image, both run through OSV.
+
+**Pin base images to a version, never `latest`.** `docker compose up --build` reuses a cached
+`latest` image instead of downloading the current one, so a Dockerfile that starts from
+`latest` keeps whatever version a host first pulled, indefinitely — and an automated bump
+cannot propose anything for it. The guest-portal tunnel agent was built that way from
+`cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
+2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
+built the agent in September were still running a September cloudflared. It is now pinned to
+2026.10.4, and Dependabot watches that Dockerfile as well (it promptly proposed the move off
+Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
+`up --build` download the new image.
 
 **A rebuild is a dependency change of its own.** Packages that nothing pins resolve to their
 newest release every time the image is built, so a release that bumps two pins can carry a
@@ -133,6 +188,11 @@ major version nobody proposed. `IRIS-NG-v2.8.3` picked up Pillow 13.0.0 that way
 12.3.0), pulled in by the QR-code library. Compare `pip freeze` of the old and the new image
 before testing anything else, and check the code paths that reach whatever moved: here the
 only one is the MFA setup QR code, whose PNG came out byte-identical under both versions.
+`IRIS-NG-v2.8.5` picked up certifi 2026.10.23 the same way — the certificate bundle `requests`
+uses for every outbound HTTPS call — which removed two eMudhra roots. A cached build layer
+hides this: an image rebuilt with an unchanged `requirements.txt` reuses the old install step
+and resolves nothing new, so the riders appear only in the first build after a requirements
+change.
 
 ## Verifying a dependency change
 
@@ -152,12 +212,19 @@ curl -sk -o /dev/null -w "%{http_code}\n" https://127.0.0.1/login
 
 For specific areas: generate a `.docx` report after touching the reporter stack, query
 `/graphql` after touching graphene, confirm `alembic_version` advanced after touching
-alembic, and exercise a CSRF-protected POST after touching Flask-WTF.
+alembic, and exercise a CSRF-protected POST after touching Flask-WTF. After touching WTForms,
+compare the forms themselves: WTForms 3.3.0 (`IRIS-NG-v2.8.5`) refactored select fields,
+render-time attributes and attribute escaping, so every form class was rendered field by field
+(bare, with template-style arguments, with a hostile value) and validated with empty, valid and
+invalid input on both versions, plus the CSRF check with a missing, a bad and a valid token —
+30 forms and 113 fields came out identical.
 
 **A pin that is already an open floor validates nothing.** `setuptools>=83` → `>=84` was
 declarative only: an open floor means the newer version was already being installed, so the
 build cannot tell you anything. The question to ask about that kind of change is not
-"does it still build" but "what was I actually running before".
+"does it still build" but "what was I actually running before". `>=84.2.1`
+(`IRIS-NG-v2.8.5`) was the same: the image already installed 84.2.1; the raised floor only
+rules out the older releases that carry a (Windows-only) advisory.
 
 ### UI dependencies
 
@@ -167,8 +234,8 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
-`vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked` and
-`ace-builds` are the current examples. For those the control inverts: **only the copied files
+`vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
+`ace-builds` and `xss` are the current examples. For those the control inverts: **only the copied files
 may differ, each byte-equal to its package source**, and you check behaviour rather than the
 hash.
 
@@ -197,6 +264,14 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   the markdown and JSON editors on both versions (tokens, search, theme, completers). Its
   1.45.0 changelog line "V-001 security vulnerability" changes only ace's own build tooling —
   read the commit behind a security-sounding title before deciding what it means here.
+- `xss` (js-xss) is the HTML sanitiser every page loads, and it sanitises rendered notes with
+  IRIS's own allowlist. 1.0.16 (`IRIS-NG-v2.8.5`) ignores inherited object properties when it
+  reads its options and allowlists: with `Object.prototype` polluted by some other script, 1.0.15
+  let `<script>` through that note filter, and 1.0.16 escapes it. The control was a sanitiser
+  comparison over rendered note-shaped Markdown and raw-HTML payloads, through both the default
+  call and the note filter (taken from the source, not retyped): identical on both versions,
+  while two reach controls — the polluted prototype, and a custom allowlist permitting form
+  targets — differed as the changelog says.
 - `source-map-js` and `postcss-selector-parser` (the `IRIS-NG-v2.5.4` bumps) sit under PostCSS,
   which runs only while the Docker node stage compiles the tree's own CSS. Their advisories
   (a malicious indexed source map, a quadratic flat selector) need attacker-supplied input the
