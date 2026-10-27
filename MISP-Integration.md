@@ -29,6 +29,35 @@ so the tag-search fix below applies to both.
 The IOC's TLP drives the MISP attribute distribution and applies the matching `tlp:<level>`
 tag on the attribute.
 
+### How an IOC finds its attribute
+
+Each attribute's comment carries a provenance marker,
+`dfir_ioc_id=<id> | dfir_ioc_uuid=<uuid> | dfir_case_id=<case>` followed by the TLP, description
+and tags. An IOC that already has a row in `misp_attribute_link` updates that attribute. An IOC
+without one (new, recreated, or whose link was lost) first looks in the case's event, in two
+passes:
+
+1. an attribute whose marker carries this IOC's `dfir_ioc_uuid`, which still finds it after the
+   value was edited in IRIS;
+2. an attribute with this IOC's MISP type and value, which is how MISP itself identifies an
+   attribute within an event: a recreated IOC, or a second IOC with the same type and value,
+   shares that attribute.
+
+Only if neither pass finds one is a new attribute added. The search asks MISP to filter, but
+MISP versions filter differently, so every attribute it returns is checked again in IRIS-NG:
+it must belong to the case's event and carry the marker (pass 1) or the type and value
+(pass 2).
+
+> **Before `IRIS-NG-v2.8.6` this went wrong on MISP 2.5.32 and earlier.** Those versions
+> ignore the full-text filter (`searchall`) on attribute searches without an error, so pass 1
+> returned every attribute in the event and the module took the first one. Every IOC after the
+> first was linked to that attribute and updated it: its value and comment were replaced and
+> the IOC's tags were added to it, so the case's event ended up with one attribute holding the
+> newest IOC's value and every IOC's tags, while the module's task log reported success. On
+> MISP 2.5.33 and later the filter works but replaces the event filter and matches a whole
+> field, so pass 1 never matched there: IOCs were added correctly, but a lost link could not be
+> recovered. Update, then [repair the events](#repairing-overwritten-attributes).
+
 ### Schema additions
 
 | Table | Purpose |
@@ -63,6 +92,47 @@ add the MISP CA to the `app` and `worker` container trust stores.
 | `NotImplementedError` in `_indexes_for_keys` before module runs | app/worker code skew after upgrade | Run `up --build --force-recreate` |
 | `SSLCertVerificationError: self-signed certificate` | TLS | Uncheck Verify TLS in module config |
 | `(406) PRECONDITION_FAILED - inequivalent arg 'x-max-priority'` on case import | Wrong celery queue-priority config | Fixed in `configuration.py` — `ai_queue` only; `celery` default queue is bare |
+| A case's MISP event holds one attribute with the newest IOC's value and every IOC's tags | The attribute lookup before `IRIS-NG-v2.8.6`, on MISP 2.5.32 or earlier ([details](#how-an-ioc-finds-its-attribute)) | Update to `IRIS-NG-v2.8.6` or later, then [repair](#repairing-overwritten-attributes) |
+
+### Repairing overwritten attributes
+
+`scripts/misp_sync_repair.py` (from `IRIS-NG-v2.8.6`) finds what the lookup defect left behind
+and repairs it. Until you have updated, turn off **Trigger on IOC create** and **Trigger on IOC
+update** in the module configuration, or every new or edited IOC overwrites again. Then, on a
+Docker Compose install:
+
+```bash
+# Report only: changes nothing in IRIS or MISP
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python /iriswebapp/scripts/misp_sync_repair.py
+
+# One case first, if you like
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python /iriswebapp/scripts/misp_sync_repair.py --case <case id>
+
+# Repair, and also sync the IOCs that never reached MISP
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python /iriswebapp/scripts/misp_sync_repair.py --apply --sync-missing
+```
+
+The report reads every case linked to a MISP event and lists:
+
+- **damaged attributes**: one attribute linked to IOCs of different types or values, or holding
+  a value none of its linked IOCs has (the IOC that wrote it last was deleted since);
+- **IOCs without an attribute**: never synced (on MISP 2.5.32 and earlier, before
+  `IRIS-NG-v1.3.0`, every IOC after the first in an event failed with a duplicate-key error
+  instead of overwriting), or linked to an attribute MISP no longer has.
+
+`--apply` soft-deletes each damaged attribute (MISP keeps it under the event's **Deleted**
+view, where it can be restored; the tags it accumulated go with it), removes the IRIS links
+that pointed at it and syncs each of those IOCs again, so each gets its own attribute and only
+its own tags. `--sync-missing` also syncs the IOCs without one. Several IOCs that share a type
+and value are left on their shared attribute. The script uses the module's own configuration,
+reports per IOC, and exits non-zero if MISP could not be read or an IOC did not sync; run the
+report again afterwards, it should list nothing. Turn the two triggers back on when it does.
+
+The script lives in the clone's `scripts/` directory, which Docker Compose mounts into the app
+container; it is not part of the image, so on a Helm install copy it into the app pod first.
 
 ### Developer helpers
 

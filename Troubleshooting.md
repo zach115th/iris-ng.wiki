@@ -284,6 +284,17 @@ every TLP, while the push publishes TLP:GREEN and TLP:CLEAR only. Check
 `tlp_withheld_count` on the push response. Full rule:
 [IOC Correlation → TLP handling](IOC-Correlation#tlp-handling).
 
+### A case's MISP event holds one attribute with the newest IOC's value and every IOC's tags
+
+The MISP sync's attribute lookup before `IRIS-NG-v2.8.6`, on MISP 2.5.32 or earlier: each new
+IOC was linked to the event's first attribute and overwrote its value and comment, adding its
+own tags, while the module's task in DIM Tasks reported success. Turn off **Trigger on IOC
+create** and **Trigger on IOC update** in the IrisMISPSync configuration until you have updated
+to `IRIS-NG-v2.8.6` or later, then run `scripts/misp_sync_repair.py`: the report first, then
+`--apply --sync-missing`. Explanation and commands:
+[MISP Integration → How an IOC finds its attribute](MISP-Integration#how-an-ioc-finds-its-attribute)
+and [Repairing overwritten attributes](MISP-Integration#repairing-overwritten-attributes).
+
 ### IOC sync fails with `duplicate key value violates unique constraint "misp_attribute_link_misp_attribute_id_key"`
 
 **Fixed in `IRIS-NG-v1.3.0`** (Alembic `d1a7c93f5e64`; written for the never-tagged
@@ -296,6 +307,12 @@ attributes within an event by *(type, value, category)*, so it hands back the **
 attribute for two IOCs that share a value and type in one case — and for an IOC you deleted
 and recreated, since that mints a new internal id while MISP still holds the original
 attribute.
+
+On MISP 2.5.32 and earlier the error had a second, more frequent cause: the sync's attribute
+lookup returned the event's first attribute for every new IOC
+([details](MISP-Integration#how-an-ioc-finds-its-attribute)), so every IOC after the first in an
+event failed here. `IRIS-NG-v1.3.0` stopped the error but not the lookup, so from v1.3.0 until
+`IRIS-NG-v2.8.6` those IOCs overwrote that attribute instead (the entry above).
 
 To see which case it is, on the affected instance:
 
@@ -310,8 +327,10 @@ SELECT case_id, ioc_value, ioc_type_id, count(*), array_agg(ioc_id)
 FROM ioc GROUP BY 1,2,3 HAVING count(*) > 1;
 ```
 
-Nothing needs cleaning up by hand: after upgrading, several IRIS IOCs may legitimately point
-at one MISP attribute, which is what MISP models.
+Several IRIS IOCs that share a type and value legitimately point at one MISP attribute, which is
+what MISP models. Several IOCs with *different* values on one attribute are the lookup defect:
+update to `IRIS-NG-v2.8.6` or later and run
+[the repair script](MISP-Integration#repairing-overwritten-attributes).
 
 ---
 

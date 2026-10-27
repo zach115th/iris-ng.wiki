@@ -37,6 +37,30 @@ corresponding MISP event, and every linked IOC has a corresponding MISP attribut
 
 ---
 
+## `misp_sync_repair.py`
+
+From `IRIS-NG-v2.8.6`. Finds and repairs the MISP attributes the sync's lookup overwrote on MISP
+2.5.32 and earlier before that release (one attribute holding the newest IOC's value and every
+IOC's tags), and the IOCs that never reached MISP. It imports the app, so run it with the app's
+working directory and path:
+
+```bash
+docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python /iriswebapp/scripts/misp_sync_repair.py [--case <id> ...] [--apply] [--sync-missing]
+```
+
+```
+(no flag)        Report only: damaged attributes and IOCs without an attribute; changes nothing
+--case <id>      Limit to this case (repeatable)
+--apply          Soft-delete each damaged attribute in MISP and sync its IOCs again
+--sync-missing   With --apply, also sync the IOCs that have no attribute
+```
+
+Exit status 0 when nothing is damaged or everything requested was repaired, 1 on an error.
+Details and the upgrade order: [MISP Integration → Repairing overwritten attributes](MISP-Integration#repairing-overwritten-attributes).
+
+---
+
 ## `sim_alert_template_pick.py`
 
 Regression harness for the AI case-template suggester.

@@ -192,7 +192,9 @@ only one is the MFA setup QR code, whose PNG came out byte-identical under both 
 uses for every outbound HTTPS call — which removed two eMudhra roots. A cached build layer
 hides this: an image rebuilt with an unchanged `requirements.txt` reuses the old install step
 and resolves nothing new, so the riders appear only in the first build after a requirements
-change.
+change. Do not count on that cache in either direction: `IRIS-NG-v2.8.6` changed no
+requirement, and its release build still picked up pyasn1 0.6.5 (it was 0.6.4; only ldap3, for
+LDAP sign-in, uses it, and it imports unchanged).
 
 ## Verifying a dependency change
 
