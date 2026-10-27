@@ -39,8 +39,8 @@ passes:
 
 1. an attribute whose marker carries this IOC's `dfir_ioc_uuid`, which still finds it after the
    value was edited in IRIS;
-2. an attribute with this IOC's MISP type and value, which is how MISP itself identifies an
-   attribute within an event: a recreated IOC, or a second IOC with the same type and value,
+2. an attribute with this IOC's MISP type and value ([as sent](#values-misp-refuses)), which is
+   how MISP itself identifies an attribute within an event: a recreated IOC, or a second IOC with the same type and value,
    shares that attribute.
 
 Only if neither pass finds one is a new attribute added. The search asks MISP to filter, but
@@ -57,6 +57,32 @@ it must belong to the case's event and carry the marker (pass 1) or the type and
 > MISP 2.5.33 and later the filter works but replaces the event filter and matches a whole
 > field, so pass 1 never matched there: IOCs were added correctly, but a lost link could not be
 > recovered. Update, then [repair the events](#repairing-overwritten-attributes).
+
+### Values MISP refuses
+
+MISP checks each attribute's value against its type and drops an attribute that does not fit:
+the add fails, and MISP's application log records
+`Attribute dropped due to validation for Event <id> failed: <category>/<type> <value>` followed by
+the reason. From `IRIS-NG-v2.8.7` the sync fits the values MISP always refuses but whose meaning
+is clear:
+
+| IOC | MISP's rule | Sent as |
+|---|---|---|
+| A hostname with no domain part, such as a workstation name (`DESKTOP-1A2B3C`) | A hostname needs a dot and a top-level part of two characters or more | Type `other`, in Network activity where the MISP allows it; it still takes part in correlation |
+| A bare hash typed `filename\|sha256` (or another `filename\|<hash>` type) | A composite type needs both halves | The hash type (`sha256`) |
+| A port written with its protocol: `tcp/8070`, `8070/udp` | A port is an integer from 1 to 65535 | The number, `8070` |
+| A value with a line break in it | Most types refuse a line break | The lines joined by one space |
+
+Every value also loses its leading and trailing whitespace. When the type changes, the attribute's
+comment records the IRIS type (`iris_type=hostname`); when the value changes beyond whitespace, it
+records the value as typed (`iris_value=tcp/8070`). The second lookup pass searches for the value
+as sent, so a recreated IOC still finds its attribute.
+
+A value that does not belong to its type at all is still refused; the sync does not guess. A URL
+typed `ip-dst` and a bare filename typed `filename|sha256` are the usual cases: change the IOC's
+type in IRIS (to `url`, or to `filename`), and saving it syncs it while **Trigger on IOC update**
+is on. Before 2.8.7 the IOCs in the table never reached MISP; after updating,
+[the repair script](#repairing-overwritten-attributes) with `--apply --sync-missing` adds them.
 
 ### Schema additions
 
@@ -93,6 +119,7 @@ add the MISP CA to the `app` and `worker` container trust stores.
 | `SSLCertVerificationError: self-signed certificate` | TLS | Uncheck Verify TLS in module config |
 | `(406) PRECONDITION_FAILED - inequivalent arg 'x-max-priority'` on case import | Wrong celery queue-priority config | Fixed in `configuration.py` — `ai_queue` only; `celery` default queue is bare |
 | A case's MISP event holds one attribute with the newest IOC's value and every IOC's tags | The attribute lookup before `IRIS-NG-v2.8.6`, on MISP 2.5.32 or earlier ([details](#how-an-ioc-finds-its-attribute)) | Update to `IRIS-NG-v2.8.6` or later, then [repair](#repairing-overwritten-attributes) |
+| An IOC never appears in the case's MISP event; MISP's log shows `Attribute dropped due to validation` | MISP refused the value for its type ([details](#values-misp-refuses)) | Update to `IRIS-NG-v2.8.7` or later, then run the [repair](#repairing-overwritten-attributes) with `--apply --sync-missing`; a value of the wrong type needs the IOC's type changed |
 
 ### Repairing overwritten attributes
 
@@ -118,10 +145,14 @@ docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
 The report reads every case linked to a MISP event and lists:
 
 - **damaged attributes**: one attribute linked to IOCs of different types or values, or holding
-  a value none of its linked IOCs has (the IOC that wrote it last was deleted since);
+  a value none of its linked IOCs has (the IOC that wrote it last was deleted since). Values are
+  compared as the sync sends them, so `8070` for an IOC typed `tcp/8070` is not damage;
 - **IOCs without an attribute**: never synced (on MISP 2.5.32 and earlier, before
   `IRIS-NG-v1.3.0`, every IOC after the first in an event failed with a duplicate-key error
-  instead of overwriting), or linked to an attribute MISP no longer has.
+  instead of overwriting; before `IRIS-NG-v2.8.7`, MISP refused the
+  [values in this table](#values-misp-refuses)), or linked to an attribute MISP no longer has.
+  An IOC whose value MISP still refuses stays on this list, and the script reports its sync as
+  a failure, until its type is changed in IRIS.
 
 `--apply` soft-deletes each damaged attribute (MISP keeps it under the event's **Deleted**
 view, where it can be restored; the tags it accumulated go with it), removes the IRIS links

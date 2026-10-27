@@ -56,6 +56,10 @@ docker exec -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
 --sync-missing   With --apply, also sync the IOCs that have no attribute
 ```
 
+From `IRIS-NG-v2.8.7` it compares an attribute's value with its IOCs' values as the sync sends
+them (`tcp/8070` is sent as `8070`), and the IOCs whose values MISP refused before that release
+are listed as IOCs without an attribute, which `--apply --sync-missing` adds.
+
 Exit status 0 when nothing is damaged or everything requested was repaired, 1 on an error.
 Details and the upgrade order: [MISP Integration → Repairing overwritten attributes](MISP-Integration#repairing-overwritten-attributes).
 

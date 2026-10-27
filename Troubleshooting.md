@@ -295,6 +295,22 @@ to `IRIS-NG-v2.8.6` or later, then run `scripts/misp_sync_repair.py`: the report
 [MISP Integration → How an IOC finds its attribute](MISP-Integration#how-an-ioc-finds-its-attribute)
 and [Repairing overwritten attributes](MISP-Integration#repairing-overwritten-attributes).
 
+### An IOC never reaches the case's MISP event, and MISP's log shows `Attribute dropped due to validation`
+
+MISP refused the value for its MISP type. The log line names the category and type, then the
+reason: `Hostname has an invalid format. Please double check the value or select type 'other'.`,
+`Port numbers have to be integers between 1 and 65535.`, `Composite type found but the value not
+in the composite (value1|value2) format.`, or `Value must not contain new line character.`.
+Before `IRIS-NG-v2.8.7` the sync sent each IOC's value exactly as typed; from 2.8.7 it sends a
+workstation name as `other`, a bare hash as its hash type, `tcp/8070` as `8070` and a line break
+as a space. Update, then run `scripts/misp_sync_repair.py --apply --sync-missing` to add the IOCs
+MISP refused.
+
+`IP address has an invalid format.` on an `ip-dst` attribute, or the composite error on a value
+with no hash in it, means the IOC has the wrong type (a URL typed `ip-dst`, a bare filename typed
+`filename|sha256`): change its type in IRIS to `url`, `domain` or `filename` and save it. Details:
+[MISP Integration → Values MISP refuses](MISP-Integration#values-misp-refuses).
+
 ### IOC sync fails with `duplicate key value violates unique constraint "misp_attribute_link_misp_attribute_id_key"`
 
 **Fixed in `IRIS-NG-v1.3.0`** (Alembic `d1a7c93f5e64`; written for the never-tagged
