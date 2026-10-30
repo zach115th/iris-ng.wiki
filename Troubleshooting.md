@@ -516,6 +516,15 @@ is nginx answering while the app container was restarting (an update, a `docker 
 The job itself keeps running in `ai_worker`; press *Refresh* on the panel once the app is
 back and the finished artifact is there.
 
+### The summary panel says "Could not load the cached summary"
+
+Since `IRIS-NG-v2.8.10` the case page carries the cached summary itself. This message means two
+reads failed: the server could not read the summary while building the page (the app log says
+`cached summary not embedded` with the reason, for that case), and the panel's own request for it
+failed as well. Reload the page. If it keeps happening, start from that app-log line: showing a
+cached summary reads the database only — no AI backend is called — so the backend's settings are
+not the cause. A panel stuck on *Loading the cached summary…* is the same request not answering.
+
 ### The Executive Case Summary pill reads *Draft · not reviewed*
 
 Expected after upgrading to `IRIS-NG-v2.8.0`: the summary on the card was generated before the

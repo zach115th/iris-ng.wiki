@@ -222,6 +222,13 @@ A **sparse case** (too little case data to brief on) renders the usual blockquot
 written or verified. The ordinary cache still applies: a generation whose input has not changed
 returns the stored pass without re-verifying it.
 
+**Opening the case page.** Since `IRIS-NG-v2.8.10` the case page carries the cached summary itself —
+what `GET /api/v2/cases/<id>/ai/summary` returns — so the panel shows it as the page appears instead
+of filling in a moment later. *No AI summary yet* means the server checked and the case has none. If
+the server could not read the summary while building the page, the panel says it is loading the
+cached summary and requests it, and says so if that request fails too. Generate, Refresh and the
+tabs work as before; nothing about generation changed.
+
 **Flag codes.** One severity table drives the checks, the verifier and the pipeline:
 
 | Severity | Codes |

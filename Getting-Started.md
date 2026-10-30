@@ -275,6 +275,11 @@ hours, and shows nothing when GitHub is unreachable. **Server Settings → Syste
 Updates** has the **Check for new releases** toggle (on by default; turn it off for
 air-gapped deployments) and a **Check now** button.
 
+Since `IRIS-NG-v2.8.10` the strip arrives with the page instead of pushing it down once the page has
+been drawn, as long as the server's last check is under six hours old; right after a restart, or once
+that answer is older, the page fetches it as before. Announcements from Settings → Banners arrive
+with the page too.
+
 **Do not omit `--force-recreate`.** A plain `up --build` can leave `worker`
 and `ai_worker` on the old container while only `app` is rebuilt, causing ORM
 mapper state mismatches that crash hook tasks with a `NotImplementedError` deep

@@ -171,6 +171,30 @@ Both navigation templates render **before** jQuery loads, so any behaviour attac
 there must be vanilla JS wired from `DOMContentLoaded` (see
 [jQuery load order](#jquery-load-order)).
 
+The top strips (the newer-release notice and the Settings → Banners announcements) are
+built by `includes/update_banner.html` and `includes/announcement_banners.html`, which the
+navs include, but since `IRIS-NG-v2.8.10` they are drawn by `includes/top_strips.html`: every
+page that includes a nav opens its `<div class="content" role="main">` with
+`{% include 'includes/top_strips.html' %}` as the first child. `layouts/default.html` does it,
+and each case page opens its own `.content`, so a new page or layout that opens `.content`
+itself must do the same — without it the strips fall back to being inserted after load,
+pushing the page down.
+
+### State a page needs on its first paint belongs in the page
+
+A panel that fetches its first state after load moves the page under the reader when the
+answer lands — Lighthouse counts it as a layout shift, and an empty-state message shown in
+the meantime ("No AI summary yet") is a claim nobody checked. Embed what the GET would
+answer instead, as the case page does with `#iris-ai-initial` and the strips with
+`top_strips_state()`: render it with `{{ value|tojson }}` (Flask's `tojson` escapes every
+`<`, `>` and `&`, so model or admin text cannot close the `<script>`), draw it from an inline
+script right after the markup, and keep the fetch for when the server could not answer —
+`null` means "did not look", not "nothing there". Two traps from doing this: a browser can
+paint before the parser reaches a row's second item, and a flex row then gives the first
+item the whole row (the case Summary row is a grid of fixed tracks for that reason); and an
+icon whose font has not loaded yet has no width, which can re-wrap a tight header (give the
+icon's box a fixed `width: 1em`).
+
 ### CSRF on multipart requests
 
 The JSON-body CSRF rule extends to `multipart/form-data`. IRIS-NG's CSRF validator reads
