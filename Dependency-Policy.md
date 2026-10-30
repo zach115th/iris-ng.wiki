@@ -11,6 +11,7 @@ being closed, this is the page.
 | **PostgreSQL** | 17 | A major Postgres version is a data migration, not a dependency bump |
 | **jQuery** | 3.x | jQuery 4 removes APIs used in ~86 places, and Bootstrap 4 forbids it |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
+| **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
 | **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
 | **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
@@ -53,6 +54,22 @@ it was first proposed.
 Node is **build-time only** here: it compiles the UI bundle, and the runtime image contains
 no Node binary. A major bump has also been verified to produce byte-identical bundles, so
 tracking Current buys nothing. The project moves to the next LTS deliberately.
+
+### Python
+
+The app image runs `python:3.12-slim` (its build stage `python:3.12`); both tags follow 3.12's
+patch releases. A new minor version (3.13, 3.14, ...) is an interpreter upgrade, not a tag
+bump: the `pkg_resources` patch and the frozen report stack below are exercised only when the
+app boots and builds a report, and compiled extensions need wheels for the new interpreter, so
+a green build proves nothing. It is adopted deliberately, with the full boot, report and
+GraphQL checks.
+
+The development container (`.devcontainer/`) runs **the same interpreter as the app image**.
+One on a different interpreter fails, or passes, for reasons production will not reproduce:
+it once sat on 3.9 long enough to stop importing the app at all. Proposals to move it on its
+own (3.13, and 3.15 in `IRIS-NG-v2.8.8`) are declined, Dependabot ignores minor and major
+updates for both the `python` and the `devcontainers/python` images, and the development
+container's `FROM` line changes in the same commit as the app image's.
 
 ### marshmallow
 
@@ -127,7 +144,8 @@ The charts on the dashboard, Inventory and Metrics pages are written for Chart.j
 ## Kept current
 
 Everything else tracks its latest release, including `alembic`, `celery`, `Flask` and
-its extensions, `cryptography`, `requests`, and the nginx and Python base images.
+its extensions, `cryptography`, `requests`, the nginx base image, and Python's 3.12 patch
+releases.
 Dependency updates arrive grouped (Python, npm, GitHub Actions, base images), are applied
 in the development tree, validated against a running stack — a rebuilt image, a lockstep
 restart, before/after behaviour snapshots — and published; a proposed update that only
@@ -219,7 +237,11 @@ compare the forms themselves: WTForms 3.3.0 (`IRIS-NG-v2.8.5`) refactored select
 render-time attributes and attribute escaping, so every form class was rendered field by field
 (bare, with template-style arguments, with a hostile value) and validated with empty, valid and
 invalid input on both versions, plus the CSRF check with a missing, a bad and a valid token —
-30 forms and 113 fields came out identical.
+30 forms and 113 fields came out identical. WTForms 3.3.1 (`IRIS-NG-v2.8.8`) changed `FieldList`
+and the `URL` validator, neither of which IRIS's forms use, and the same comparison came out
+identical. Run that kind of comparison with a fixed `PYTHONHASHSEED`: a multi-select field's
+error message lists the rejected values in set order, which otherwise differs between two runs
+of the same version.
 
 **A pin that is already an open floor validates nothing.** `setuptools>=83` → `>=84` was
 declarative only: an open floor means the newer version was already being installed, so the
@@ -273,7 +295,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   comparison over rendered note-shaped Markdown and raw-HTML payloads, through both the default
   call and the note filter (taken from the source, not retyped): identical on both versions,
   while two reach controls — the polluted prototype, and a custom allowlist permitting form
-  targets — differed as the changelog says.
+  targets — differed as the changelog says. 1.0.17 (`IRIS-NG-v2.8.8`) falls back to the defaults
+  when an option is null or not a function, treats a null allowlist as unset, and makes
+  `filterXSSWithResult()` copy only the caller's own options. IRIS calls the filter with no
+  options or with an explicit allowlist, so the same comparison, now also run under nine kinds
+  of prototype pollution, came out identical, while three reach controls built on the changed
+  behaviour differed.
 - `source-map-js` and `postcss-selector-parser` (the `IRIS-NG-v2.5.4` bumps) sit under PostCSS,
   which runs only while the Docker node stage compiles the tree's own CSS. Their advisories
   (a malicious indexed source map, a quadratic flat selector) need attacker-supplied input the
