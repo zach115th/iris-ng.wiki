@@ -280,7 +280,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   comparison: note-shaped Markdown (indicator links, pasted images, datastore file links,
   defanged URLs, tables) rendered by both versions, plus marked's own regression input timed
   on each. 18.1.1 (`IRIS-NG-v2.8.3`) is CommonMark conformance fixes; the comparison gained one
-  sample per fix, and only those changed.
+  sample per fix, and only those changed. 18.1.2 (`IRIS-NG-v2.8.9`) is twelve parser fixes: of
+  ten samples written to hit them, four render differently (proof the comparison reaches the new
+  code, with the old version against itself as the zero-difference control), and of 27 note
+  shapes three do — a `#` line directly under a list item, a tab after a quote's `>`, an HTML
+  block opened with a tab — each one a named fix. The rest of that update (autoprefixer,
+  svelte) left every built file byte-identical, which is the check for a bundler-side bump.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
