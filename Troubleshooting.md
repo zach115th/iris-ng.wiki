@@ -757,6 +757,28 @@ tokens and reported this as *AI backend returned empty response (finish_reason=l
 the first attempt, for every object type; a reply that started but was cut off before its
 JSON closed now says *truncated* instead of *did not return JSON*.
 
+## Help icons, lists and timeline files
+
+### No (i) icons on any page
+
+The icons are switched off for your account: **My settings → Show help icons → Shown**.
+The Glossary page (user menu) works either way. On the guest portal only the war-room
+definitions are shown, by design. See [Help Icons](Help-Icons).
+
+### A lookup list shows the same value twice
+
+Before `IRIS-NG-v2.9.0`, editing the description of a seeded value (an evidence type, IOC
+type, case state or classification) added the original again at the next restart. 2.9.0
+stops new duplicates; the ones already there stay until an administrator removes the extra
+entry under Manage.
+
+### Events moved by hours after importing a timeline CSV
+
+A file downloaded before `IRIS-NG-v2.9.0` holds each event's UTC time next to the offset it
+was entered in, and the import reads the time in that offset, so events entered with a
+non-zero offset move by it. Download the timeline again from 2.9.0 or later and import that
+file; events entered in UTC (`+00:00`) were never affected.
+
 ## Database
 
 ### After migrating from vanilla DFIR-IRIS, no account can log in

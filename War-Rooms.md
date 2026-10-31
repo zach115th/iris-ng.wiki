@@ -66,7 +66,7 @@ actually happened in the room — case attached, member added, SitRep published.
   optional anonymity. Anonymous polls withhold voter names **server-side**, not merely
   in the UI. Everyone with room access votes, observers included.
 - **Slash commands** — 13 of them, with a completion palette: `/task` creates a room
-  task, `/poll` a poll, `/topic` and `/thread` organize, `/summary` asks the AI for a
+  task, `/decision` logs a decision, `/topic` and `/thread` organize, `/summary` asks the AI for a
   draft, `/priority` sets severity, and so on. Since `IRIS-NG-v2.5.0` `/note <text>` creates
   a note on the **Notes** tab (first line = title, the whole text = body) and links to it
   from the command status; `/pin` keeps the stream note. Command arguments may span lines.

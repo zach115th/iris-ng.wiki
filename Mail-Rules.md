@@ -58,8 +58,9 @@ rules against real traffic: run **Poll now**, read what happened, adjust, repeat
 
 ## AI triage (optional)
 
-If an AI backend is configured ([AI Features](AI-Features)), a create rule can hand the
-message to AI triage before the alert is written. Triage may:
+When **AI triage on ingest** is switched on (Settings → Mail) and an AI backend is
+configured ([AI Features](AI-Features)), every message a create rule turns into an alert goes
+through AI triage before the alert is written — one switch for all rules. Triage may:
 
 - refine the rule's default **severity** and **classification** — validated by name
   against your live catalogs, so the model cannot invent a category; and

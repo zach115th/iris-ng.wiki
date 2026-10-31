@@ -132,8 +132,9 @@ Each cluster also reports `cohesion`, `min_edge_weight` (the weakest link holdin
 together) and `distinctive_evidence` (the rarity-and-credibility-weighted total, in units
 of "effective distinctive indicators"). These appear in the confidence pill's tooltip.
 
-> **Confidence does not respond to the Min shared IOCs control.** That is a view filter,
-> and a measure of evidence should not move when you change how you are looking at it.
+> **Confidence moves with the Min shared IOCs control.** Cohesion counts only the case pairs
+> that meet the threshold, so raising it can lower a cluster's confidence, or split the
+> cluster.
 >
 > **Expect lower figures than releases before `IRIS-NG-v1.1.1`**, and markedly lower ones
 > on instances with few cases — with a handful of cases, nothing is statistically
@@ -362,12 +363,10 @@ anchored to `min(cluster.case_ids)`) before building the bundle. If found:
 The endpoint falls through silently when no narrative is cached — the bundle is always
 generated, enrichment is best-effort.
 
-**Manual edits and the export — a known defect.** The lookup is meant to read the
-corrected narrative so partners receive the analyst's version; in every release so far the
-correction is stored as plain text, the endpoint fails to parse it as JSON and exports
-**no narrative at all**, not even the model's. Until this is fixed, a hand-corrected
-cluster ships a bare campaign object. Keep organization and client names out of any
-narrative you intend to share either way. See
+**Manual edits reach the export.** A hand-corrected narrative is stored with its name and
+text, and both the STIX export and the MISP push send the corrected version. The MISP push
+removes client and case names from the text; the STIX export sends it as written, so keep
+organization and client names out of any narrative you intend to share. See
 [AI Features → Manual override](AI-Features#manual-override).
 
 **Export fails with "Site wasn't available" — fixed in `IRIS-NG-v2.4.0`.** Every

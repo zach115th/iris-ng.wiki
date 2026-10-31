@@ -46,8 +46,9 @@ a step deletes its recorded state with it, which is the one destructive edit.
 
 ## Deploy-time backfill
 
-When a flow is created or its conditions change, existing clusters are evaluated for
-attachment using their **earliest member alert** as the trigger proxy — so a
+Creating a flow or changing its conditions applies it to new alerts and clusters only.
+**Deploy to existing** on the flows page evaluates the alerts and clusters already there,
+using each cluster's **earliest member alert** as the trigger proxy — so a
 cluster-targeted flow written after the fact still lands on the activity it describes.
 
 ## Notes

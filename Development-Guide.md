@@ -386,6 +386,12 @@ if not existing:
     db.session.add(Skill(slug=slug, ...))
 ```
 
+The lookup tables `post_init.py` seeds at every start (severities, alert and resolution
+statuses, task statuses, evidence and IOC types, case states, classifications) did exactly
+this until `IRIS-NG-v2.9.0`: a description an administrator had edited re-seeded the value
+at the next restart, or failed on a unique name. They are keyed on the name now
+(`get_by_value_or_create`).
+
 ### Removing an object that has links is a merge in disguise
 
 Deleting an IOC (or any object other rows point at) without moving its links first
@@ -676,6 +682,29 @@ See [AI Features → Adding a new AI orchestrator](AI-Features#adding-a-new-ai-o
 ### New working-timeline ingest source
 
 See [Dual Timeline → Adding a new ingest source](Dual-Timeline#adding-a-new-ingest-source).
+
+### Help icons
+
+Definitions live in `source/app/resources/help_glossary/<area>.json` — `{"group", "order",
+"terms": {"area.term": {...}}}`, one file per area. A term has a `title` (up to 80
+characters) and a plain-text `text` (up to 700; a blank line starts a paragraph), and
+optionally `items` (`[{"name", "text"}]`, for values fixed in code), `values` (a lookup
+table whose stored descriptions explain the chosen value: `severity`, `alert_status`,
+`alert_resolution`, `case_state`, `case_classification`, `ioc_type`, `asset_type`,
+`evidence_type`, `task_status`), `wiki` (`Page` or `Page#anchor`), `guest` (also shown on
+the guest portal), `aka` (more words for the Glossary search) and `page_only` (Glossary
+only, no icon). `business/help_glossary.py` validates every term at start-up and leaves
+out, with a warning in the log, any term that breaks a rule.
+
+Place an icon with `{{ help_tip('area.term') }}` in a template — `target='#field_id'`
+names the field whose chosen value a `values` term describes, `cls=` adds classes (move a
+label's spacing class onto the icon) — or `IrisHelp.icon('area.term', {target, cls})` /
+`IrisHelp.el(...)` in JavaScript (`ui/public/assets/js/iris/help_tips.js`, loaded in the
+`<head>` of every layout; both return nothing while the icons are off). Both emit the same
+markup. Put the icon **after** a label, never inside it — a button inside a `<label>` is
+invalid HTML and becomes part of the field's accessible name — and never inside a link or
+a button; inside a table header or a heading is fine. The button holds no text (the
+stylesheet draws the "i"), so DataTables exports and column pickers read headers unchanged.
 
 ### New M2M relationship (inverse-chip pattern)
 

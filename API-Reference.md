@@ -52,6 +52,15 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.9.0
+
+All additive; existing clients keep working unchanged.
+
+| Family | Notes | Page |
+|---|---|---|
+| Help values | `GET /api/v2/help/values/<source>` → `{"source", "values": [{"id", "name", "label", "description"}]}`: the rows of one lookup table as this server stores them — `severity` (ranked Unspecified → Critical), `alert_status`, `alert_resolution`, `case_state`, `task_status` (seeded order), `case_classification` (`label` = the expanded name), `ioc_type`, `asset_type`, `evidence_type` (by name). Any signed-in user; an unknown source is a 404 | [Help Icons](Help-Icons#what-a-chosen-value-means) |
+| Help icons switch | `POST /user/help-tips/set/<true\|false>` (CSRF token in the body, legacy envelope) stores the caller's *Show help icons* choice | [Help Icons](Help-Icons#hiding-the-icons) |
+
 ## Added in IRIS-NG-v2.8.2
 
 All additive; existing clients keep working unchanged.

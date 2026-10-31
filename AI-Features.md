@@ -387,7 +387,8 @@ chip asks the model to carry on from where it stopped.
 **Prompt file:** `event_analysis.md`  
 **Cache kind:** `event_analysis:<event_id>`
 
-3 paragraphs: what the event detects / what likely happened / triage hint (80-160 words).
+Four sections: what this event implies / suggested ATT&CK / related events in this case /
+open questions and next steps.
 Right slide-in opened by clicking a timeline card body.
 
 ### Running master-timeline analysis panel
@@ -455,8 +456,9 @@ add), so the IOC's Notes tab shows where it was mentioned. On the IOC tab a
 **Stateless** (not cached)
 
 Auto-fires alongside the hash/size step when the analyst clicks *Process* in the
-Register Evidence modal. Reads filename + size + first 4 KB as hex (file never leaves
-the browser via `FileReader`). Returns one validated `EvidenceTypes` catalog entry with
+Register Evidence modal. The browser reads the file with `FileReader` and sends only its
+name, size, the description and its first 4 KB as hex to the server and the AI backend;
+the rest of the file never leaves the browser. Returns one validated `EvidenceTypes` catalog entry with
 confidence + reason. Auto-applies to the dropdown; analyst override clears the chip.
 
 Evidence type catalog is snapshotted at request time — admin-added types are picked up

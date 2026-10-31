@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Inventory** tab on `/dashboard` tracks the physical drives that hold digital evidence.
+The **Inventory** page (`/manage/inventory`) tracks the physical drives that hold digital evidence.
 A drive is the barcoded physical object; evidence items (`CaseReceivedFile` rows) are the
 logical files on it.
 
@@ -14,24 +14,36 @@ Key design decisions:
 ## Drive lifecycle
 
 ```
-available ──► in_use ──► wiped ──► available   (rotate back into circulation)
-                │
-                └──► retired                   (permanently decommissioned)
+wiped ──► in_use ──► available ──► (wipe) ──► wiped    (back in rotation)
+(in rotation)        (retention over,
+                      awaiting wipe)
+any status ──► retired                                 (out of service)
 ```
 
-- **available** — in the evidence locker, not assigned to a case
-- **in_use** — assigned to an active case; `date_assigned` is stamped
-- **wiped** — sanitised and ready to reuse; `date_wiped` stamped, `date_assigned` cleared
-- **retired** — decommissioned; no further use
+Read the labels carefully: **Wiped** means ready for reuse, and **Available** means the
+opposite — a drive still holding old data that is waiting to be wiped.
+
+- **wiped** — wiped and back in rotation, ready for a new case. A newly registered drive
+  starts here, and *Wipe & return to rotation* sets it; `date_wiped` is stamped.
+- **in_use** — holds the evidence of its assigned case; `date_assigned` is stamped. Linking
+  evidence to a wiped drive with no case makes it in use. Flagged **Overdue** when its case
+  closed longer ago than the retention period.
+- **available** — retention is over but the old data is still on the drive. Set by hand:
+  IRIS-NG never moves a drive here itself (overdue drives are only flagged). New evidence
+  cannot be linked to it, except evidence of the case it is still assigned to.
+- **retired** — out of service.
+
+Changing the status by hand does not unlink evidence or clear the case; use **Wipe & return
+to rotation** to free a drive for another case.
 
 ## Status visualization
 
 The summary card at the top of the Inventory tab shows a **status donut chart** + **4 stat tiles**:
 
-- **Available** — `#2dce89` (green)
+- **Wiped** (in rotation) — `#2dce89` (green)
+- **Available** (awaiting wipe) — `#f4c430` (amber)
 - **In use** — `#5e72e4` (indigo)
-- **Wiped** — `#8898aa` (grey)
-- **Retired** — `#4a5568` (dark grey)
+- **Retired** — `#f5365c` (red)
 
 Center overlay shows the total drive count. The card is hidden when no drives are registered.
 
@@ -153,10 +165,12 @@ POST /api/v2/dashboard/inventory/drives/<id>/wipe
 Effect:
 - All `case_received_file.drive_id` FKs pointing to this drive → `NULL` (evidence rows kept)
 - `drive.case_id` → `NULL`
-- `drive.status` → `available`
+- `drive.status` → `wiped` (back in rotation)
 - `drive.date_wiped` stamped, `drive.date_assigned` cleared
 
-The drive is now available for the next case. Evidence history is preserved.
+The drive is ready for the next case; its location and other details are kept, and the
+evidence records stay in their cases. This records the wipe — erase the physical drive with
+your usual tooling first.
 
 ## Linking evidence to a drive
 
@@ -229,16 +243,17 @@ configured. Clients that display a status should check this field.
 |---|---|
 | `backfill_evidence_drive_links.py` | Retroactively link evidence rows to drives via barcode matching (`--apply` to commit) |
 
-## Planned / Backlog
+## Capacity planning — drive runway
 
-**Drive capacity planning — order-more indicator.** A planned addition to the Inventory tab summary card that surfaces a drive-ordering recommendation based on current inventory vs projected demand.
+The summary card estimates how long your drives will last, assuming each new case needs one:
 
-How it works:
-- **Average case intake** — rolling window of `Cases.open_date` over recent months
-- **Effective 30-day supply** — available drives + in-use drives whose case closed within the retention window (wipe-eligible within 30 days)
-- **Runway** = effective supply ÷ avg cases/month
-- When runway drops below the configured threshold (default 2 months), the card shows an order recommendation with a suggested quantity
+- **Intake** — the cases opened on the server per month, over a rolling window (3 months
+  unless set)
+- **Effective supply** — Wiped drives + Available drives (one wipe away) + In use drives
+  whose case closed at least the retention period minus 30 days ago (only when a retention
+  period is set)
+- **Runway** = effective supply ÷ intake
 
-No new tables or migrations needed — all required data is already fetched in `list_drives()`.
-
-Configuration lives alongside `retention_months` in `/manage/settings` → Storage tab.
+Below the target runway (2 months unless set) the card suggests how many drives to order;
+amber means under one and a half times the target. The window and the target live beside
+`retention_months` under Settings → Storage.

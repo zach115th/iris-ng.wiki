@@ -14,8 +14,9 @@ of the same activity:
   [investigation flows](Investigation-Flows) use.
 - **Correlation keys** are the fields that must agree for two alerts to share a cluster:
   a source host, a username, a mailbox, or several at once.
-- **A time window** bounds the cluster. When the window lapses, the cluster closes and
-  the next matching alert starts a fresh one.
+- **A time window** bounds the cluster. A matching alert that arrives more than the window
+  after the cluster's last alert (by ingest time) closes the cluster as stale and starts a
+  fresh one; until then the cluster stays open, however long ago its last alert was.
 
 Clustering runs at ingest, synchronously, so a new alert is already in its cluster when
 it appears in the queue. Rules can be **tested against real alerts before enabling**,

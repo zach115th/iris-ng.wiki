@@ -157,6 +157,15 @@ csrf_token=<token>
 The canonical 10-column export format is accepted:
 `event_date,event_tz,event_title,event_category,event_content,event_raw,event_source,event_assets,event_iocs,event_tags`
 
+`event_date` is read in the offset `event_tz` gives and stored in UTC, the rule the
+master-timeline CSV import has always applied (since `IRIS-NG-v2.9.0`; earlier releases
+read it as UTC and kept `event_tz` only as a note). A date that carries its own offset or
+`Z` uses that offset; a blank or unreadable `event_tz` is read as UTC. The master
+timeline's **Download as CSV** writes each event's time as it was entered, next to its
+offset, so a downloaded file imports back with every event at the same moment. Files
+downloaded before `IRIS-NG-v2.9.0` put the UTC time next to the original offset, which moves
+events entered with an offset when they are imported.
+
 Assets and IOCs are **not** auto-linked at import — promote individually to trigger resolution.
 
 ### Large files
@@ -205,8 +214,9 @@ whose start is after its end. An ISO datetime sent in `begin_date` / `end_date` 
 as its date only — the time of day travels in its own field. The import modal has an
 optional time input beside each date.
 
-Rows with unparseable timestamps (`event_date is None`) are **always kept** — a filter
-must never silently swallow unplaceable data.
+The date window never drops a row it cannot place: a master-timeline CSV row without a
+parseable timestamp is kept. Hayabusa and EZ Tools rows without a timestamp are skipped by
+their parser.
 
 ## Reviewing events
 
@@ -320,7 +330,8 @@ Each date group row in the working timeline panel shows:
 Clicking the pill calls `irisWorkingTimeline.toggleSort()`, which reverses
 `_wt_sort_dir` and re-renders the panel via `irisWorkingTimeline.refresh()`.
 
-Both sort toggles default to **newest-first** (`▼`) on page load.
+Both sort toggles start **oldest-first** (`▲`); the master timeline remembers your last
+choice in this browser.
 
 ## Collapsible day groups
 

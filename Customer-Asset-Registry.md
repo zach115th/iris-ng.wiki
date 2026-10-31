@@ -57,7 +57,8 @@ case observation**, so the registry shows what was seen most recently rather tha
 stale copy.
 
 The list offers text search plus tri-state **Seen** and **Compromised** filters —
-"compromised: no" means an explicit verdict, not merely the absence of one.
+"compromised: no" lists every asset not marked compromised — assessed as not compromised,
+still to be determined, unknown, or never assessed.
 
 ## CSV import and export
 
