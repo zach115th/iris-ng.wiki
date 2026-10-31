@@ -706,6 +706,12 @@ invalid HTML and becomes part of the field's accessible name — and never insid
 a button; inside a table header or a heading is fine. The button holds no text (the
 stylesheet draws the "i"), so DataTables exports and column pickers read headers unchanged.
 
+A tip builds its links only from the glossary script (`wiki_base` and each term's `key` and
+`wiki`) and the page's configuration (`glossary_url`), never from the icon's attributes or
+other text on the page, and `safeHref()` writes a link only for an `http(s)` URL or a
+same-site path (since `IRIS-NG-v2.9.1`; code scanning `js/xss-through-dom`). Keep to that
+when the popover gains a link.
+
 ### New M2M relationship (inverse-chip pattern)
 
 The inverse-chip pattern (violet pill chips in modal B linking back to modal A) is
