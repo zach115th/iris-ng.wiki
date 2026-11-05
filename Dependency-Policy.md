@@ -179,6 +179,9 @@ page counts, field names and every field value read back, before the image is re
 6.20.0 (`IRIS-NG-v2.8.1`), which caps the work pypdf will do per stream, produced the seven
 forms byte-for-byte the same as 6.19.0, and 6.21.1 (`IRIS-NG-v2.8.3`) and 6.21.2
 (`IRIS-NG-v2.8.4`), which closed nine more of those advisories between them, did the same.
+6.21.4 (`IRIS-NG-v2.9.2`, seven more) also changed how pypdf copies a document's internal
+dictionaries, which every export runs; counting the calls showed that code running thousands
+of times per set of forms, and the seven forms again came out the same.
 
 **Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
 idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
@@ -195,9 +198,9 @@ image, both run through OSV.
 cannot propose anything for it. The guest-portal tunnel agent was built that way from
 `cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
 2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
-built the agent in September were still running a September cloudflared. It is now pinned to
-2026.10.4, and Dependabot watches that Dockerfile as well (it promptly proposed the move off
-Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
+built the agent in September were still running a September cloudflared. It is now pinned
+(2026.10.7 since `IRIS-NG-v2.9.2`), and Dependabot watches that Dockerfile as well (it
+promptly proposed the move off Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
 `up --build` download the new image.
 
 **A rebuild is a dependency change of its own.** Packages that nothing pins resolve to their
@@ -212,7 +215,13 @@ hides this: an image rebuilt with an unchanged `requirements.txt` reuses the old
 and resolves nothing new, so the riders appear only in the first build after a requirements
 change. Do not count on that cache in either direction: `IRIS-NG-v2.8.6` changed no
 requirement, and its release build still picked up pyasn1 0.6.5 (it was 0.6.4; only ldap3, for
-LDAP sign-in, uses it, and it imports unchanged).
+LDAP sign-in, uses it, and it imports unchanged). `IRIS-NG-v2.9.2` carried nine, among them
+kombu 5.7.0 (celery's messaging library), which stopped installing the `tzdata` package — so
+check that time zones still resolve (they do, from the image's system database) — and
+python-socketio 5.18.1, which refuses a Socket.IO event that arrives while the connect handler
+is still running. A check for a change like that has to reach the changed path: an event sent
+before connecting was dropped by both versions and proved nothing, while one sent during a slow
+connect handler showed the difference.
 
 ## Verifying a dependency change
 
@@ -239,7 +248,9 @@ render-time attributes and attribute escaping, so every form class was rendered 
 invalid input on both versions, plus the CSRF check with a missing, a bad and a valid token —
 30 forms and 113 fields came out identical. WTForms 3.3.1 (`IRIS-NG-v2.8.8`) changed `FieldList`
 and the `URL` validator, neither of which IRIS's forms use, and the same comparison came out
-identical. Run that kind of comparison with a fixed `PYTHONHASHSEED`: a multi-select field's
+identical; so did WTForms 3.3.2 (`IRIS-NG-v2.9.2`, another `FieldList` fix). A comparison like
+that is evidence only if it can fail: a deliberately altered input renderer changed 474 of its
+596 lines. Run that kind of comparison with a fixed `PYTHONHASHSEED`: a multi-select field's
 error message lists the rejected values in set order, which otherwise differs between two runs
 of the same version.
 

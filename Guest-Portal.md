@@ -128,7 +128,8 @@ script keeps the agent rebuilt alongside the rest (see
 ### Keeping cloudflared current
 
 The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
-2026.10.4 since `IRIS-NG-v2.8.5` — and Dependabot proposes newer ones. Before 2.8.5 it was
+2026.10.7 since `IRIS-NG-v2.9.2` — and Dependabot proposes newer ones; `scripts/update.sh`
+rebuilds the agent on each update while the portal is enabled. Before 2.8.5 it was
 built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
 image it already has, so an agent kept the cloudflared it was first built with. That matters:
 cloudflared releases before 2026.10.2 trust eight compromised eMudhra (emSign) intermediate
