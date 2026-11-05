@@ -166,8 +166,10 @@ own dependencies (`wait-on`, `joi`, `dotenv`) are kept current too, although the
 disabled and nothing in a running IRIS imports them: joi 18.2.9 closed a prototype-pollution
 advisory in `IRIS-NG-v2.5.3` that could not have been reached, and follow-redirects 1.16.1
 (`IRIS-NG-v2.8.3`, under `wait-on`) closed two advisories about credential headers surviving a
-redirect to another host. The readiness poll sends no credentials, but both were still
-reproduced on the old version against two local servers and shown gone on the new one.
+redirect to another host; 1.16.2 (`IRIS-NG-v2.9.3`) closed a third, in which a
+`sensitiveHeaders` list created in another JavaScript realm was thrown away. The readiness
+poll sends no credentials and sets no such list, but each was still reproduced on the old
+version against two local servers and shown gone on the new one.
 
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
@@ -221,7 +223,10 @@ check that time zones still resolve (they do, from the image's system database) 
 python-socketio 5.18.1, which refuses a Socket.IO event that arrives while the connect handler
 is still running. A check for a change like that has to reach the changed path: an event sent
 before connecting was dropped by both versions and proved nothing, while one sent during a slow
-connect handler showed the difference.
+connect handler showed the difference. `IRIS-NG-v2.9.4` shows the cache from the other side: a
+local build without the cache resolved pycryptodomex 3.24.2, released that day, while the
+release build reused its cached install step and shipped 3.24.1. Describe the package list of
+the published image, not of a local build.
 
 ## Verifying a dependency change
 
@@ -324,6 +329,14 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   the fix exists only on the 7.x line while Tailwind CSS 3 declares 6.x, so a plain bump cannot
   move it — the lockfile pins 7.1.6 through an npm `overrides` entry, and the control was that
   the compiled Tailwind stylesheet is byte-identical with the forced version.
+- `minimatch` (`IRIS-NG-v2.9.4`) is the same trap in the linter. Its advisory (a crafted glob
+  multiplying into pattern variants when `optimizationLevel` is 2) is fixed only in 11.x, while
+  eslint declares 10.x. eslint never sets that option and matches only the repository's own
+  patterns, and the image build never lints, so nothing reachable changed; the lockfile pins
+  11.0.4 through `overrides` all the same. minimatch 11 is a rewrite, so the controls were
+  eslint's own output — the same files linted with the same findings — and every pattern of the
+  eslint configuration matched against every path of the tree, fully and partially, with the
+  same result under both versions.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
 control applies.
