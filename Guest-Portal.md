@@ -34,6 +34,7 @@ read the operational summary and the member list. *(on `main`, not yet released)
 [Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
 every attached case, without links into the cases — and changes nothing there: no proposal,
 no vote, no board layout (hiding or reordering widgets for oneself is kept in the browser).
+The room opens on its Board.
 
 A guest also sees **every case attached to the room**, read-only: the Cases tab lists
 each with its name, state, open date and attachment note (never the customer, the owner

@@ -229,10 +229,21 @@ The form lists only **approved** decisions of a war room that the case is attach
 proposed decision does not count until it is approved, and a decision scoped to another
 case or asset does not apply. Record one on the room's Decisions tab.
 
-### Deleting a decision fails with "is cited by N asset flag(s)"
+### Deleting a decision fails with "is cited by …"
 
-A decision cited by a flag cannot be deleted. Clear those flags, or supersede the
-decision with a new one.
+A decision cited by an asset flag or a vulnerability finding cannot be deleted; the
+message counts both. Clear those flags and findings' decision, or supersede the decision
+with a new one.
+
+### *Approved* cannot be chosen when proposing a decision
+
+The *Status* field locks on *Pending* as soon as an approver is ticked: with approvers,
+their votes decide. Untick them to record a call already made as approved.
+
+### Recording a decision as approved answers "Only a lead or the owner can record a decision as approved."
+
+Only a lead, or the decision's owner, may record it approved. The proposer is the owner
+by default; naming another member as owner while proposing hands that right to them.
 
 ### The Board shows fewer cases, assets or vulnerabilities than the room holds
 

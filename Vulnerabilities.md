@@ -82,6 +82,13 @@ its own:
   verification details.
 - **Links** to the case's timeline events and IOCs — the event where exploitation was
   seen, for example. Only items of the same case can be linked.
+- **A war-room decision** it relies on — a risk acceptance, for example: an approved
+  [decision](War-Rooms#decisions) of a war room the case is attached to and you belong to,
+  deciding for the whole room, for this case or for this asset (the rule of an
+  [asset flag](Asset-Flags#flags-that-require-a-decision) that requires a decision). It
+  shows as its D-number beside the status, is kept in the history and by a merge, stays
+  when someone else saves the finding, and the decision can no longer be deleted. A
+  registry finding cites none.
 - A **change history**: every field change, old and new value, who and when (UTC), kept
   until the finding is deleted.
 

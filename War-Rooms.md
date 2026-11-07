@@ -9,6 +9,10 @@ its cases.
 Rooms live in the sidebar under **Investigation → War Rooms**, as a card grid filtered
 by status chips.
 
+*(on `main`, not yet released)* A room's tabs run Board, Stream, Decisions, Summary, Timelines, Tasks, Notes,
+SitReps, Cases, Members, Teams, Correlation and Vulnerabilities, and a room opens on its
+[Board](#the-board); `?pane=<tab>` in the address opens another tab.
+
 ## The one rule that governs everything
 
 > **Membership is not case access.** Being in a room never lets you read a case you
@@ -80,7 +84,9 @@ survives every proxy that plain HTTPS survives.
 *(on `main`, not yet released)* A **Decisions** lane carries the register's events — proposed, registered from a
 `/decision` message, approved, rejected, superseded, implemented, reopened — each with an
 *Open* link to the decision. A room address with `?pane=<tab>` opens that tab
-(`?pane=decisions&d=<id>` opens one decision), which is the link approvers receive.
+(`?pane=decisions&d=<id>` opens one decision), which is the link approvers receive; the
+mention, chat-message, task and SitRep notifications link to their tab the same way.
+Opening the Stream shows its newest message.
 
 ## Tasks, timelines, notes
 
@@ -159,38 +165,46 @@ preview), seeded from a Situation / Actions / Next-steps skeleton.
 ## Decisions
 
 *(on `main`, not yet released)* The **Decisions** tab is the room's register of what was decided, numbered
-**D-1, D-2…** per room. A decision has a title, a Markdown rationale, an owner, a target
-date and time (UTC), optional **approvers**, and what it **applies to**: the whole room, or
-chosen cases and assets of the attached cases (a case you cannot open shows as
-restricted).
+**D-1, D-2…** per room. A decision has its text (the *Decision* field), a Markdown
+rationale, an owner, a target date and time (UTC), optional **approvers**, and what it
+**applies to**: chosen cases (as chips) and assets (by a search) of the attached cases, or
+— nothing chosen — the whole room (a case you cannot open shows as restricted).
 
-- **Proposing**: responders and leads use *+ Propose a decision*; *From chat* lists the
-  `/decision` messages of the stream not registered yet, and *Register…* turns one into a
-  decision linked to its message.
+- **Proposing**: responders and leads use *+ Propose*; *From chat* (*Promote a chat
+  decision*) lists the `/decision` messages of the stream not registered yet, and
+  *Register* turns one into a decision linked to its message. An empty register says what
+  a decision is and offers the same two buttons.
+- **Recording a call already made**: the *Status* field of the form is *Pending* (put it
+  to its approvers) or *Approved* (record a decision already taken). *Approved* is offered
+  only without approvers — naming one sets the field back to *Pending* and locks it — and
+  only a lead or the decision's owner may record it (the proposer is the owner unless
+  another member is named).
 - **Outcome**: a decision with approvers is **approved** once every approver approves and
   **rejected** as soon as one rejects; each approver votes with *Approve* / *Reject*.
   Approvers are notified when they are named (the *A war-room decision awaits your
   approval* event, [Notifications](Notifications#the-event-catalog)). A decision without
   approvers is approved or rejected by a lead or its owner. Approvers and scope can change
-  only while the decision is proposed.
+  only while the decision is proposed. A proposed decision reads **Pending**.
 - **After approval**: a lead or the owner can *Mark implemented* (and *Reopen*); an
   implemented decision is no longer open. *Supersede with a new decision…* proposes a
   replacement — the old decision becomes **superseded** when the new one is approved.
 - **Open and overdue**: a decision is open while proposed, or approved and not
   implemented; an open decision past its target is overdue (and appears on the Board).
-- **Filters**: status (open, overdue, proposed, approved, rejected, superseded,
-  implemented), case, and a search over the D-number, the title and the owner.
+- **Filters**: status chips with live counts — All, Open, Pending, Approved, Rejected,
+  Superseded, Overdue, Implemented — a case, and a search over the D-number, the title and
+  the owner.
 - **Edits** by a lead, the owner or the proposer; every change is kept in the decision's
   trail. **Deleting** is lead-only, and refused while an
-  [asset flag](Asset-Flags#flags-that-require-a-decision) cites the decision.
+  [asset flag](Asset-Flags#flags-that-require-a-decision) or a
+  [vulnerability finding](Vulnerabilities#findings) cites the decision.
 
 An approved decision is what an asset flag marked *Requires a decision* — *Accepted
 risk*, for instance — must cite: one of a room the case is attached to, deciding for that
-room, that case or that asset.
+room, that case or that asset. A vulnerability finding may cite one under the same rule.
 
 ## The Board
 
-*(on `main`, not yet released)* The **Board** tab (after the Stream) shows the room at a glance, built from what the
+*(on `main`, not yet released)* The **Board** tab — the first tab, where a room opens — shows the room at a glance, built from what the
 room and its attached cases already hold. Figures cover the attached cases **you** can
 open — membership still grants nothing (a guest sees every attached case, read-only).
 
@@ -245,4 +259,6 @@ being mentioned, task assignment, being named a decision's approver (*(on `main`
 published SitReps (with a separate, email-on
 **leadership** event for the `@leadership` team since `IRIS-NG-v2.2.1` — see *Situation
 reports* above). **Per-message stream notifications exist but default to off** — they
-fire once per message, so members opt in rather than being opted in.
+fire once per message, so members opt in rather than being opted in. *(on `main`, not yet released)* Each opens the
+tab it concerns (`?pane=stream`, `tasks`, `sitreps`, `decisions`); being added opens the
+Board.

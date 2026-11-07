@@ -60,8 +60,9 @@ Some states should only be reached on someone's authority — accepting a risk, 
 host unpatched. A flag marked *Requires a decision* must cite an **approved** decision of
 a war room the case is attached to, one that decides for the whole room, for that case or
 for that asset. The form offers the approved decisions of the rooms you belong to (a server
-administrator sees every room's). A decision cited by a flag cannot be deleted; clear the
-flag, or supersede the decision.
+administrator sees every room's). A decision cited by a flag — or by a
+[vulnerability finding](Vulnerabilities#findings), which may cite one under the same rule —
+cannot be deleted; clear those, or supersede the decision.
 
 ## History
 

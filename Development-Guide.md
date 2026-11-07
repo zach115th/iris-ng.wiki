@@ -380,6 +380,19 @@ type="button">`, or cancel the default first.
 Dispatch a real event (`el.dispatchEvent(new Event('change', {bubbles: true}))`) when
 code or a test must reach both kinds.
 
+### Bootstrap 4 ignores `.modal('hide')` while a modal is still opening
+
+A modal closed during its opening transition stays open - a save that answers within
+those ~150 ms, or a test that clicks at once. Wait for `shown.bs.modal` (or the `show`
+class) before closing it, and before driving a form in a probe.
+
+### A hidden scroll box cannot scroll
+
+*(on `main`, not yet released)* Content rendered into a `display: none` pane keeps `scrollTop` at 0
+whatever you set: the war room's Stream renders on every poll while the Board is showing. Scroll where it
+matters when the pane is shown (`iris_wroom_show_pane('stream')` lands on the newest
+message).
+
 ### Thread pool workers need their own Flask app context
 
 Workers in a `ThreadPoolExecutor` do not inherit the calling thread's app context:
