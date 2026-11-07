@@ -9,7 +9,7 @@ changed in *this case*", and the two coexist in the header.
 ## The event catalog
 
 Thirteen events, each individually configurable (the leadership SitRep event since
-`IRIS-NG-v2.2.1`):
+`IRIS-NG-v2.2.1`; *(on `main`, not yet released)* a fourteenth for war-room decision approvals):
 
 | Event | Fires when |
 |---|---|
@@ -25,6 +25,7 @@ Thirteen events, each individually configurable (the leadership SitRep event sin
 | War-room message | A message is posted in a room you belong to — **off by default** (it fires per message; opt in per room-heavy workflows) |
 | SitRep published | A situation report is published in your room (in-app teaser) |
 | SitRep published (leadership team / room lead) | *(since `IRIS-NG-v2.2.1`)* You are on the room's `@leadership` team — or a room lead when the room has no such team — and a SitRep is published: the **full report**, **in-app and by email by default** |
+| A war-room decision awaits your approval | *(on `main`, not yet released)* You are named an approver of a [war-room decision](War-Rooms#decisions), when it is proposed or when you are added; the link opens it on the room's Decisions tab |
 | Module notification | An installed module emits a notification addressed to you |
 
 A few deliberate semantics:

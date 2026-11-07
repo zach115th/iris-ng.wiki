@@ -50,6 +50,10 @@ Sponsor tab on Server Settings (reads the project's `FUNDING.yml` when you open 
 tab) and the release check behind the update banner (reads the newest release, cached
 for six hours; turn it off under Server Settings → System → Updates
 for air-gapped deployments). Both honour the configured proxy and fail silently.
+*(on `main`, not yet released)* A third reaches the internet only when a user asks: *Fill from cve.org* and
+*Sync from cve.org* in the [vulnerability catalogue](Vulnerabilities#filling-an-entry-from-cveorg)
+send one GET carrying the CVE id to cve.org's CVE Services API, through the same proxy;
+Server Settings → System → *Look up CVEs on cve.org* turns it off.
 
 **Passwords** use bcrypt, which generates a per-password salt. `.iris-case` exports use
 AES-256-GCM with PBKDF2-HMAC-SHA256 at 600,000 iterations, and the iteration count carried

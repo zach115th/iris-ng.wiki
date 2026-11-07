@@ -51,8 +51,9 @@ your access, never passed off as complete.
 ## The detail panel
 
 Overview (with inline editing) · **Sightings** · **Timeline** — the master-timeline
-events the asset is linked to, access-filtered like sightings · **Changes** — the audit
-log. IP, domain and tags in the overview are **live-derived from the newest matching
+events the asset is linked to, access-filtered like sightings · **Vulnerabilities** *(on `main`, not yet released)* —
+[findings](Vulnerabilities#on-a-registry-entry) recorded on the entry itself, independent of any case
+(a scan of the customer's estate, for example) · **Changes** — the audit log. IP, domain and tags in the overview are **live-derived from the newest matching
 case observation**, so the registry shows what was seen most recently rather than a
 stale copy.
 

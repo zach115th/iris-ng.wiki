@@ -1,0 +1,90 @@
+# Asset Flags
+
+> *(On `main`, not yet released: this page describes a feature that is in no tagged image
+> yet. It ships with the next release, which adds migration `b6d1e4f8a2c7`.)*
+
+An **asset flag** is a status fact an analyst sets on a case asset — *isolated*,
+*credentials reset*, *reimaged*, *restored*. Flags are not tags: tags are free text anyone
+types, while flags are a **managed list** an administrator defines, each with a meaning
+the product understands (a status, done, or an accepted exception), optional rules
+(a written reason, an approved decision), and a recorded history of every change. A war
+room's [Board](War-Rooms#the-board) reads them to show how far containment and recovery
+have come across the room's cases.
+
+Flags apply to the assets of a case. Registry entries, IOCs and other objects do not
+carry them.
+
+## Defining the flags
+
+**Settings → Asset Flags** (`/manage/asset-flags`, in the Manage IRIS rail after Custom
+Attributes; server administrators) lists the flags in the order every page uses. Each flag
+has:
+
+| Field | Meaning |
+|---|---|
+| Name | Up to 64 characters, unique ignoring letter case |
+| Description | Shown wherever the flag can be chosen |
+| Colour, icon | 19 colours and 19 icons |
+| Kind | **Status** — a fact about the asset; **Done** — nothing left to do on it (the Board counts it as done); **Exception** — an accepted gap (the Board lists it under *Needs attention*) |
+| Requires a reason | Setting the flag, or removing it, asks for a written reason, kept in the flag history |
+| Requires a decision | Setting the flag must cite an approved [war-room decision](War-Rooms#decisions) — see below |
+
+Rows move up and down to reorder. Deleting a flag removes it from every asset; the
+history keeps its name.
+
+**Load preset** adds a ready-made set. Only the flags whose name is still free are added;
+nothing existing is changed or removed.
+
+| Preset | Flags |
+|---|---|
+| Incident response | Isolated, Credentials reset, Patched, Reimaged, Monitored (status); Restored (done); Can't be patched, Blocked (exception, reason required) |
+| Vulnerability | Mitigated (status); Patched, Not affected (done); Can't be patched (exception, reason required); Accepted risk (exception, reason and decision required) |
+
+## Flags on the Assets page
+
+On a case's **Assets** page:
+
+- each asset in the list shows its flags as coloured chips;
+- the **Flag** filter above the list shows only the assets carrying a chosen flag, or the
+  ones carrying none;
+- the selected asset has a **Flags** row: **+ Flag** sets one, the cross on a chip removes
+  it, and **N changes** opens the asset's flag history.
+
+A flag that requires a reason asks for one when it is set and again when it is removed.
+Setting a flag again with a new reason or a new decision records an *update*; setting it
+unchanged records nothing.
+
+### Flags that require a decision
+
+Some states should only be reached on someone's authority — accepting a risk, leaving a
+host unpatched. A flag marked *Requires a decision* must cite an **approved** decision of
+a war room the case is attached to, one that decides for the whole room, for that case or
+for that asset. The form offers the approved decisions of the rooms you belong to (a server
+administrator sees every room's). A decision cited by a flag cannot be deleted; clear the
+flag, or supersede the decision.
+
+## History
+
+Every change — set, updated (a new reason or decision), removed — is written to three
+places:
+
+- the asset's **flag history** (*N changes*): when (UTC), by whom, the reason and the
+  decision cited;
+- the asset's own [object history](Object-History), with the decision's D-number and the
+  reason;
+- the case's activity log: which flag was set, updated or cleared on which asset, with the
+  reason (the first 80 characters).
+
+## Access
+
+No new permission bit. The list of flags is administration (server administrators
+define, reorder, delete and load presets; anyone signed in can read it). Flags on an
+asset follow case access: read access to see them and their history, full access to set
+or remove them — without it the Flags row shows no **+ Flag** and no cross.
+
+[Guests](Guest-Portal) never reach the case pages or these endpoints. On a room's Board a
+guest sees the flag figures of every case attached to the room (attaching is the sharing
+decision), read-only and without links into the cases.
+
+Every field has an (i) [help icon](Help-Icons) with its definition. The endpoints are in
+the [API Reference](API-Reference#on-main-not-yet-released).

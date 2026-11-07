@@ -30,7 +30,10 @@ stream (threads, pins, decisions and notes included), create polls and close the
 vote, create, update and delete room tasks, create, edit and delete room notes and
 folders, draft and edit SitReps (with preview and the revision trail), add room timelines
 and their events, create and edit teams, seed the ICS forms and export them as PDF, and
-read the operational summary and the member list.
+read the operational summary and the member list. *(on `main`, not yet released)* A guest also reads the
+[Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
+every attached case, without links into the cases — and changes nothing there: no proposal,
+no vote, no board layout (hiding or reordering widgets for oneself is kept in the browser).
 
 A guest also sees **every case attached to the room**, read-only: the Cases tab lists
 each with its name, state, open date and attachment note (never the customer, the owner
@@ -43,7 +46,7 @@ case only when its content may reach every guest in the room.
 A guest cannot publish or delete a SitRep, delete a timeline, manage members or guests,
 attach, detach or annotate cases, open a case peek, change the room's status, name or
 settings, use correlation, STIX or MISP, or run any AI feature (SitRep draft, ICS draft,
-operational summary); the Correlation tab is not shown. A guest who seeds the ICS forms
+operational summary); the Correlation tab is not shown, nor the Vulnerabilities tab *(on `main`, not yet released)*. A guest who seeds the ICS forms
 gets the plain forms, and the AI pass waits for an analyst. The server enforces all of
 this; the portal only hides what would be refused.
 

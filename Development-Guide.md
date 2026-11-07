@@ -356,6 +356,30 @@ fixture in which each tie-break changes the winner on its own (give the lowest i
 heaviest load), and when two guards overlap — a self-reference is caught by both the self
 check and the loop check — removing one is an equivalent mutant; remove both.
 
+### One vocabulary module per feature
+
+*(on `main`, not yet released)* The vulnerability catalogue (`models/vulnerability_vocab.py`) and the asset flags /
+decisions / Board (`models/asset_flag_vocab.py`) each keep every closed value list in one
+import-free module: the ORM CHECK constraints, the migration, the API validation, the
+`/vocab` endpoints the pages render from and the help glossary all read those tuples. Add
+a value there, never in one of its readers. A new value still needs a migration that
+swaps the CHECK on existing databases: `create_all` builds constraints only for new tables
+(see *Changing a CHECK constraint is a data migration first*).
+
+### A link inside a delegated handler must cancel its default
+
+An `<a href="#">` item handled by a delegated jQuery listener (`$(el).on('click',
+'[data-x]', …)`) still follows its `href` unless the handler calls `e.preventDefault()`:
+the page jumps to the top, or — under a `<base href>` — navigates away. Use a `<button
+type="button">`, or cancel the default first.
+
+### jQuery `.trigger()` does not fire native listeners
+
+`$(el).trigger('change')` runs handlers bound through jQuery only; a listener added with
+`addEventListener` (the vanilla scripts under `ui/public/assets/js/iris/`) never sees it.
+Dispatch a real event (`el.dispatchEvent(new Event('change', {bubbles: true}))`) when
+code or a test must reach both kinds.
+
 ### Thread pool workers need their own Flask app context
 
 Workers in a `ThreadPoolExecutor` do not inherit the calling thread's app context:

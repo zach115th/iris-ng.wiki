@@ -35,7 +35,8 @@ where it always was, on the case.
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
   at responder level on the room's own content (stream, polls, room tasks, room notes,
-  SitRep drafts, room timelines, teams, ICS forms), see every attached case read-only
+  SitRep drafts, room timelines, teams, ICS forms; *(on `main`, not yet released)* they read the Decisions and Board
+  tabs and change nothing), see every attached case read-only
   (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
   revoke, or when the room closes. Rooms also carry a
   **slug** (Edit dialog) for their portal address. Everything about them is on
@@ -75,6 +76,11 @@ actually happened in the room — case attached, member added, SitRep published.
 
 The stream is REST polled every few seconds by design — no websocket dependency, and it
 survives every proxy that plain HTTPS survives.
+
+*(on `main`, not yet released)* A **Decisions** lane carries the register's events — proposed, registered from a
+`/decision` message, approved, rejected, superseded, implemented, reopened — each with an
+*Open* link to the decision. A room address with `?pane=<tab>` opens that tab
+(`?pane=decisions&d=<id>` opens one decision), which is the link approvers receive.
 
 ## Tasks, timelines, notes
 
@@ -150,6 +156,69 @@ preview), seeded from a Situation / Actions / Next-steps skeleton.
   the AI button reports how many draft lines repeat the previous SitRep verbatim, so a
   model that ignored the rule is caught before review.
 
+## Decisions
+
+*(on `main`, not yet released)* The **Decisions** tab is the room's register of what was decided, numbered
+**D-1, D-2…** per room. A decision has a title, a Markdown rationale, an owner, a target
+date and time (UTC), optional **approvers**, and what it **applies to**: the whole room, or
+chosen cases and assets of the attached cases (a case you cannot open shows as
+restricted).
+
+- **Proposing**: responders and leads use *+ Propose a decision*; *From chat* lists the
+  `/decision` messages of the stream not registered yet, and *Register…* turns one into a
+  decision linked to its message.
+- **Outcome**: a decision with approvers is **approved** once every approver approves and
+  **rejected** as soon as one rejects; each approver votes with *Approve* / *Reject*.
+  Approvers are notified when they are named (the *A war-room decision awaits your
+  approval* event, [Notifications](Notifications#the-event-catalog)). A decision without
+  approvers is approved or rejected by a lead or its owner. Approvers and scope can change
+  only while the decision is proposed.
+- **After approval**: a lead or the owner can *Mark implemented* (and *Reopen*); an
+  implemented decision is no longer open. *Supersede with a new decision…* proposes a
+  replacement — the old decision becomes **superseded** when the new one is approved.
+- **Open and overdue**: a decision is open while proposed, or approved and not
+  implemented; an open decision past its target is overdue (and appears on the Board).
+- **Filters**: status (open, overdue, proposed, approved, rejected, superseded,
+  implemented), case, and a search over the D-number, the title and the owner.
+- **Edits** by a lead, the owner or the proposer; every change is kept in the decision's
+  trail. **Deleting** is lead-only, and refused while an
+  [asset flag](Asset-Flags#flags-that-require-a-decision) cites the decision.
+
+An approved decision is what an asset flag marked *Requires a decision* — *Accepted
+risk*, for instance — must cite: one of a room the case is attached to, deciding for that
+room, that case or that asset.
+
+## The Board
+
+*(on `main`, not yet released)* The **Board** tab (after the Stream) shows the room at a glance, built from what the
+room and its attached cases already hold. Figures cover the attached cases **you** can
+open — membership still grants nothing (a guest sees every attached case, read-only).
+
+| Widget | Shows |
+|---|---|
+| Indicators | Open and overdue decisions, open tasks and those in progress, assets, assets done, exceptions, compromised assets, open and exploited vulnerabilities |
+| Needs attention | Asset exceptions, compromised assets not done, exploited vulnerabilities, overdue decisions, decisions awaiting your vote, overdue tasks |
+| Assets by flag | How many assets carry each [asset flag](Asset-Flags), the share done, exceptions, assets without a flag |
+| Cases | One card per attached case: state, assets, done, exceptions, compromised, open vulnerabilities |
+| Open decisions | The open decisions and their targets |
+| Open tasks | Open room tasks, the ones in progress first; can be limited to chosen teams |
+| Vulnerabilities | Open findings on the assets of the attached cases |
+| Note | A Markdown note for everyone in the room |
+
+A **lead** sets the room's board for everyone with *Edit board* — which widgets, their
+order, the main or side column, titles, and the options above (up to 24 widgets; a closed
+room's board cannot be changed). Anyone can **Customize** the board for themselves —
+hide or reorder widgets — and that choice is kept in their browser only. The default
+board has every widget but the note.
+
+## Vulnerabilities
+
+*(on `main`, not yet released)* The **Vulnerabilities** tab lists the entries of the
+[vulnerability catalogue](Vulnerabilities) the room follows (**Tracked**, each with the
+room's note — responders and leads add, annotate and remove them), and every
+vulnerability recorded on the assets of the attached cases you can open, with open /
+recorded counts per case. Guests do not get this tab.
+
 ## Correlation in the room
 
 The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
@@ -172,7 +241,8 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
 ## Notifications
 
 Room events ride the normal catalog ([Notifications](Notifications)): being added,
-being mentioned, task assignment, and published SitReps (with a separate, email-on
+being mentioned, task assignment, being named a decision's approver (*(on `main`, not yet released)*), and
+published SitReps (with a separate, email-on
 **leadership** event for the `@leadership` team since `IRIS-NG-v2.2.1` — see *Situation
 reports* above). **Per-message stream notifications exist but default to off** — they
 fire once per message, so members opt in rather than being opted in.

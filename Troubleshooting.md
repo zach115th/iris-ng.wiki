@@ -193,6 +193,52 @@ old status from the server. Fixed in `IRIS-NG-v2.4.2` (an image rebuild, since t
 script is baked). On an older version, the **Full editor** link under the form opens the
 legacy asset modal, whose save carries the status you pick.
 
+## Vulnerabilities, asset flags and decisions
+
+*(on `main`, not yet released)*
+
+### *Fill from cve.org* or *Sync* fails
+
+The message names the cause (the API's `data.reason`):
+
+- **"cve.org lookups are turned off"** (409) — Server Settings → System → *Look up CVEs on
+  cve.org* is off; turn it on, or fill the entry by hand.
+- **"cve.org could not be reached"**, **"answered HTTP …"** (502) — the instance cannot
+  reach `cveawg.mitre.org`. Set the proxy on Server Settings → General; the request gives
+  up after 15 seconds.
+- **"cve.org has no record for …"** (404) — the id is not a published CVE record (a typo,
+  or an id reserved but not published yet).
+- **"cve.org lookups take a CVE id"** (400) — only CVE ids are looked up; GHSA and vendor
+  advisories are filled by hand.
+
+### "Choose the case asset this vulnerability is on."
+
+Every case finding names its asset; record the vulnerability on the Vulnerabilities tab
+of the asset it was found on (create the asset first if the case has none). To see the
+whole case, use the catalogue's Case filter.
+
+### There is no *+ Record vulnerability* button, or no *+ Flag*
+
+Recording or changing a finding, and setting or removing a flag, need **full access** to
+the case; with read access the tabs are read-only.
+
+### A flag that requires a decision offers no decision
+
+The form lists only **approved** decisions of a war room that the case is attached to and
+**you belong to**, deciding for the whole room, for that case or for that asset. A
+proposed decision does not count until it is approved, and a decision scoped to another
+case or asset does not apply. Record one on the room's Decisions tab.
+
+### Deleting a decision fails with "is cited by N asset flag(s)"
+
+A decision cited by a flag cannot be deleted. Clear those flags, or supersede the
+decision with a new one.
+
+### The Board shows fewer cases, assets or vulnerabilities than the room holds
+
+The Board's figures cover the attached cases **you** can open; room membership grants no
+case access. A colleague with access to more cases sees larger figures on the same board.
+
 ## Working timeline
 
 ### A large import sits on "Uploading + parsing…" for minutes
