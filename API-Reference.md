@@ -371,7 +371,7 @@ scoped by case access instead. See
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/v2/misp-tags/search` | Search bundled MISP catalog (query: `q`, `limit`) |
+| `GET` | `/api/v2/misp-tags` | Search the bundled MISP taxonomy and galaxy catalog: `q` (free text; empty lists the first entries), `limit` (1–100, default 20), `kinds` (`taxonomy`, `galaxy` or both, comma-separated) → `{query, limit, kinds, total_in_catalog, matches}` |
 
 ---
 
@@ -379,8 +379,13 @@ scoped by case access instead. See
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/v2/auth/...` | Authentication endpoints |
-| `GET` | `/api/v2/context/...` | Case context for templates |
+| `GET` / `POST` | `/login` | The sign-in page and form (`username`, `password` and the page's `csrf_token`); scripts and n8n send an API key instead (`Authorization: Bearer <key>`, above) |
+| `GET` | `/logout` | Ends the session |
+| `GET` | `/user/whoami` | The caller's profile (legacy envelope) |
+| `GET` | `/context/search-cases?q=` | Cases the caller can open, for the case switcher (100 at most; legacy envelope) |
+| `POST` | `/context/set` | Makes `ctx` (a case id) the session's current case; a case the caller cannot open is a 404 |
+
+There is no `/api/v2/auth/` or `/api/v2/context/` route: sign-in and the case context stay on the legacy paths above.
 
 ---
 
@@ -395,7 +400,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 | `GET /case/export?cid=<id>` | Full case JSON export (LLM input) |
 | `POST /case/summary/update?cid=<id>` | Update case summary (JSON body `{"case_description": "..."}`; returns the CRC32 of the stored text). Fires `on_postload_case_update` when the text changed *(since `IRIS-NG-v2.4.1`)*; an unchanged save fires nothing |
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
-| `POST /case/timeline/events/flag/<id>?cid=<id>` | Toggle event flag (v1 only) |
+| `GET /case/timeline/events/flag/<id>?cid=<id>` | Toggle an event's flag, recorded in the event's history (legacy API only; a `GET`, so it carries no CSRF token; full access to the case) |
 | `GET /manage/war-room-teams/list`, `POST …/add`, `…/update/<id>`, `…/delete/<id>`, `…/reorder` | Default war-room teams (administrators; since `IRIS-NG-v2.2.0`) — legacy envelope, no `/api/v2/` surface yet |
 | `POST /case/notes/add?cid=<id>`, `POST /case/notes/update/<note_id>?cid=<id>`, `GET /case/notes/<note_id>?cid=<id>`, `GET /case/notes/search?search_input=…&cid=<id>`, `GET /case/notes/directories/filter?cid=<id>` | Case notes. *(since `IRIS-NG-v2.3.0`)*: the add/update bodies accept `note_tags` (a comma-separated string or a list; absent = unchanged, `""` = cleared), the note and search payloads carry `note_tags`, the search matches tags, and the directory tree lists `tags` per note |
 

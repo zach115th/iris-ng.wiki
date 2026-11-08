@@ -258,6 +258,15 @@ Mismatches break autofill, a11y, and click-to-focus. Always set `for=` to the in
 values. Use `irisAttrEscape()` (defined in `suggesttag.js`) when interpolating values
 into `data-val="..."` or any HTML attribute.
 
+### A value read back from the page is DOM text
+
+An attribute, a `data-*` value, an input's value or an element's `textContent` that a script reads back counts as
+user-controlled for code scanning (`js/xss-through-dom`, "DOM text reinterpreted as HTML"), even when the page wrote
+it itself. Never put it back into markup or a URL as it is: re-derive it into a value the code produces - a literal
+from a closed set (`v === 'thread' ? 'thread' : 'main'`, the Stream's `attachSlot()`, since `IRIS-NG-v2.10.1`),
+`String(parseInt(v, 10))`, a lookup in a constant table - or escape it where it is written. A test that hands the
+tested value on (`/^\d+$/.test(v) ? v : ''`) still returns the page's text and does not count.
+
 ### Chart.js in a hidden Bootstrap tab
 
 Defer chart rendering to `shown.bs.tab` — hidden tab panes have `offsetWidth = 0` and
