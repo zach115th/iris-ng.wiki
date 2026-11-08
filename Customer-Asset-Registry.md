@@ -51,7 +51,7 @@ your access, never passed off as complete.
 ## The detail panel
 
 Overview (with inline editing) · **Sightings** · **Timeline** — the master-timeline
-events the asset is linked to, access-filtered like sightings · **Vulnerabilities** *(on `main`, not yet released)* —
+events the asset is linked to, access-filtered like sightings · **Vulnerabilities** (since `IRIS-NG-v2.10.0`) —
 [findings](Vulnerabilities#on-a-registry-entry) recorded on the entry itself, independent of any case
 (a scan of the customer's estate, for example) · **Changes** — the audit log. IP, domain and tags in the overview are **live-derived from the newest matching
 case observation**, so the registry shows what was seen most recently rather than a
@@ -60,6 +60,15 @@ stale copy.
 The list offers text search plus tri-state **Seen** and **Compromised** filters —
 "compromised: no" lists every asset not marked compromised — assessed as not compromised,
 still to be determined, unknown, or never assessed.
+
+## In war rooms
+
+Since `IRIS-NG-v2.10.0` a war room's [Scope](War-Rooms#scope) tab can carry registry entries:
+*Attach from Assets Manager* puts them in the room's scope, linked to one of its cases or to
+none. *Push* copies one into attached cases as a case asset — name, type, compromise status,
+and the IP, domain, tags and description of its latest sighting. Detaching removes it from
+the room, never from the registry. Members see the attachments of customers they have access
+to and a count of the others.
 
 ## CSV import and export
 

@@ -26,11 +26,13 @@ Cloudflare tunnel that exposes only that portal.
 | Ends | account deactivation | expiry (14 days by default), revoke, or the room closing |
 
 A guest does what a responder does with the room's own content: read and post in the
-stream (threads, pins, decisions and notes included), create polls and close their own,
+stream (threads, pins, decisions and notes included; since `IRIS-NG-v2.10.0` also editing and
+deleting its own messages, reacting, attaching files, creating topics and following threads,
+each reply arriving by email), create polls and close their own,
 vote, create, update and delete room tasks, create, edit and delete room notes and
 folders, draft and edit SitReps (with preview and the revision trail), add room timelines
 and their events, create and edit teams, seed the ICS forms and export them as PDF, and
-read the operational summary and the member list. *(on `main`, not yet released)* A guest also reads the
+read the operational summary and the member list. Since `IRIS-NG-v2.10.0` a guest also reads the
 [Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
 every attached case, without links into the cases or per-finding attention lines — and changes
 nothing there: no proposal, no vote, no board layout (hiding, reordering or moving widgets for
@@ -41,14 +43,15 @@ A guest also sees **every case attached to the room**, read-only: the Cases tab 
 each with its name, state, open date and attachment note (never the customer, the owner
 or task counts, and no link into the case pages); the Timelines tab shows the cases'
 events; the Tasks tab lists the case tasks; the Notes tab lists the case notes and opens
-them; the stream carries the case activity lane. **Attaching a case to a room with
+them; the Stream's Activity panel carries their activity (a guest's Activity settings
+stay in its browser). **Attaching a case to a room with
 guests is the sharing decision** — there is no per-case switch, so a lead attaches a
 case only when its content may reach every guest in the room.
 
 A guest cannot publish or delete a SitRep, delete a timeline, manage members or guests,
 attach, detach or annotate cases, open a case peek, change the room's status, name or
 settings, use correlation, STIX or MISP, or run any AI feature (SitRep draft, ICS draft,
-operational summary); the Correlation tab is not shown, nor the Vulnerabilities tab *(on `main`, not yet released)*. A guest who seeds the ICS forms
+operational summary); the Correlation and Scope tabs are not shown. A guest who seeds the ICS forms
 gets the plain forms, and the AI pass waits for an analyst. The server enforces all of
 this; the portal only hides what would be refused.
 

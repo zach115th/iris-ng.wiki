@@ -225,8 +225,11 @@ is still running. A check for a change like that has to reach the changed path: 
 before connecting was dropped by both versions and proved nothing, while one sent during a slow
 connect handler showed the difference. `IRIS-NG-v2.9.4` shows the cache from the other side: a
 local build without the cache resolved pycryptodomex 3.24.2, released that day, while the
-release build reused its cached install step and shipped 3.24.1. Describe the package list of
-the published image, not of a local build.
+release build reused its cached install step and shipped 3.24.1. `IRIS-NG-v2.10.0` added a
+requirement (`cvss`), so its release build installed afresh and three unpinned packages moved
+with it: click 8.5.1 (Flask, celery), graphql-core 3.2.14 (graphene) and pycryptodomex 3.24.2
+(oic, pyjwkest), each imported from the published image. Describe the package list of the
+published image, not of a local build.
 
 ## Verifying a dependency change
 

@@ -1,9 +1,6 @@
 # Vulnerabilities
 
-> *(On `main`, not yet released: this page describes a feature that is in no tagged image
-> yet. It ships with the next release, which adds migration `58207f87c9e2`.)*
-
-**Intel → Vulnerabilities** (`/vulnerabilities`) keeps one catalogue of vulnerabilities
+Since `IRIS-NG-v2.10.0`, **Intel → Vulnerabilities** (`/vulnerabilities`) keeps one catalogue of vulnerabilities
 for the whole instance, and records where each one matters: on the assets of a case, on a
 customer's [registry](Customer-Asset-Registry) entry, and in the [war rooms](War-Rooms)
 that follow it. The catalogue holds what is true everywhere (the score, the exploit
@@ -128,14 +125,15 @@ case, record a finding on the asset.
 
 ## In war rooms
 
-A room's **Vulnerabilities** tab has two parts: **Tracked** — the entries the room
-follows, each with the room's note (responders and leads add, annotate and remove them) —
+A room's [Scope](War-Rooms#scope) tab has a **Vulnerabilities** sub-tab in two parts:
+**Tracked** — the entries the room follows, each with the room's note (responders and leads add, annotate and remove them) —
 and **Across the room's cases**, every vulnerability recorded in the attached cases you
 can open, with open / recorded counts per case; a case's column header opens the
 catalogue's Case filter for it. The room's [Board](War-Rooms#the-board) counts the open,
 exploited, overdue and KEV findings and lists each exploited or overdue one under *Needs
-attention*; its [Scope](War-Rooms#scope) tab filters the room's assets by their findings.
-Guests do not get either tab.
+attention*; the Scope's Assets sub-tab filters the room's assets by their findings and
+records one vulnerability on several selected assets at once (*Record vulnerability*, under
+the rules of a case finding). Guests do not get the Scope tab.
 
 ## Access
 
@@ -157,4 +155,4 @@ created or edited an entry or a finding can be deactivated but not deleted, as w
 and IOCs.
 
 Every field has an (i) [help icon](Help-Icons) with its definition. The endpoints are in
-the [API Reference](API-Reference#on-main-not-yet-released).
+the [API Reference](API-Reference#added-in-iris-ng-v2100).

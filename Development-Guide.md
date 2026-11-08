@@ -358,13 +358,24 @@ check and the loop check — removing one is an equivalent mutant; remove both.
 
 ### One vocabulary module per feature
 
-*(on `main`, not yet released)* The vulnerability catalogue (`models/vulnerability_vocab.py`) and the asset flags /
-decisions / Board (`models/asset_flag_vocab.py`) each keep every closed value list in one
+The vulnerability catalogue (`models/vulnerability_vocab.py`), the asset flags /
+decisions / Board / Scope (`models/asset_flag_vocab.py`) and the war-room Stream
+(`models/war_room_stream_vocab.py`) each keep every closed value list in one
 import-free module: the ORM CHECK constraints, the migration, the API validation, the
 `/vocab` endpoints the pages render from and the help glossary all read those tuples. Add
 a value there, never in one of its readers. A new value still needs a migration that
 swaps the CHECK on existing databases: `create_all` builds constraints only for new tables
 (see *Changing a CHECK constraint is a data migration first*).
+
+### A war-room change logs itself — through the ORM only
+
+Since `IRIS-NG-v2.10.0` `business/war_room_activity.py` writes a room's activity log from a
+session listener: `before_flush` reads the new, changed and deleted rows of the models in
+its `HANDLERS`, and `after_flush` inserts one line per change, in the same transaction. A
+new room-owned table needs an entry there. A change made with a bulk `Query.update()` /
+`Query.delete()` or raw SQL never reaches a flush and leaves no line: load the rows and
+change or delete them through the session (detaching a case and removing a team member
+became ORM deletes for that reason).
 
 ### A link inside a delegated handler must cancel its default
 
@@ -388,7 +399,7 @@ class) before closing it, and before driving a form in a probe.
 
 ### A hidden scroll box cannot scroll
 
-*(on `main`, not yet released)* Content rendered into a `display: none` pane keeps `scrollTop` at 0
+Content rendered into a `display: none` pane keeps `scrollTop` at 0
 whatever you set: the war room's Stream renders on every poll while the Board is showing. Scroll where it
 matters when the pane is shown (`iris_wroom_show_pane('stream')` lands on the newest
 message).

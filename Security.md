@@ -40,6 +40,13 @@ swap is logged at WARNING, and existing sessions are invalidated once when it ha
 
 **Session cookies** are `Secure`, `HttpOnly`, `SameSite=Lax`.
 
+**War-room attachments never run in the page** (since `IRIS-NG-v2.10.0`). A file attached to a
+stream message is shown inline only when its first bytes are a PNG, JPEG, GIF or WebP
+picture — never by its name or the type the browser sent, so an SVG or an HTML file
+downloads; everything else downloads as `application/octet-stream`. Both are served only to
+the room's members and guests, with `X-Content-Type-Options: nosniff`, a `sandbox`
+Content-Security-Policy and `Cache-Control: private, no-store`.
+
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
 same-origin connections only.
 
@@ -50,7 +57,7 @@ Sponsor tab on Server Settings (reads the project's `FUNDING.yml` when you open 
 tab) and the release check behind the update banner (reads the newest release, cached
 for six hours; turn it off under Server Settings → System → Updates
 for air-gapped deployments). Both honour the configured proxy and fail silently.
-*(on `main`, not yet released)* A third reaches the internet only when a user asks: *Fill from cve.org* and
+Since `IRIS-NG-v2.10.0` a third reaches the internet only when a user asks: *Fill from cve.org* and
 *Sync from cve.org* in the [vulnerability catalogue](Vulnerabilities#filling-an-entry-from-cveorg)
 send one GET carrying the CVE id to cve.org's CVE Services API, through the same proxy;
 Server Settings → System → *Look up CVEs on cve.org* turns it off.

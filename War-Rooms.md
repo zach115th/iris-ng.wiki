@@ -9,8 +9,8 @@ its cases.
 Rooms live in the sidebar under **Investigation → War Rooms**, as a card grid filtered
 by status chips.
 
-*(on `main`, not yet released)* A room's tabs run Board, Stream, Scope, Decisions, Summary, Timelines, Tasks,
-Notes, SitReps, Cases, Members, Teams, Correlation and Vulnerabilities, and a room opens on its
+Since `IRIS-NG-v2.10.0` a room's tabs run Board, Stream, Scope, Decisions, Summary, Timelines,
+Tasks, Notes, SitReps, Cases, Members, Teams and Correlation, and a room opens on its
 [Board](#the-board); `?pane=<tab>` in the address opens another tab.
 
 ## The one rule that governs everything
@@ -39,7 +39,7 @@ where it always was, on the case.
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
   at responder level on the room's own content (stream, polls, room tasks, room notes,
-  SitRep drafts, room timelines, teams, ICS forms; *(on `main`, not yet released)* they read the Decisions and Board
+  SitRep drafts, room timelines, teams, ICS forms; since `IRIS-NG-v2.10.0` they read the Decisions and Board
   tabs and change nothing, and get no Scope tab), see every attached case read-only
   (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
   revoke, or when the room closes. Rooms also carry a
@@ -48,13 +48,76 @@ where it always was, on the case.
 
 ## The stream
 
-Chat with date separators and three lanes: **messages**, **case activity** mirrored
-from the linked cases (per-viewer filtered), and a **system lane** derived from what
-actually happened in the room — case attached, member added, SitRep published.
+Since `IRIS-NG-v2.10.0` the **Stream** tab has three columns:
 
-- **Replies** thread one level deep; `/thread` names a thread and keeps the composer
-  posting to it.
-- **Topics** partition the stream; **pins** mark what matters.
+- **Conversation** (left): the room's topics, its threads, a searchable **Decisions & Pins**
+  list (decisions, pinned messages and notes; a click jumps to the entry) and the slash
+  commands.
+- **The chat** (middle): messages grouped by author, polls, and the lanes you send to the
+  chat. Older messages load as you scroll up, and the search box searches the whole room on
+  the server.
+- **Activity** (right): activity on the attached cases you can open, changes in the room,
+  room tasks assigned or completed, and system events — with a filter, lane chips with
+  counts, hour headers, runs of similar events folded into one line (*Show all* opens
+  them), pause / resume, *Discuss in chat* (quotes the line into the message box with a
+  link back) and a bell on each line that mutes that kind of event, that case or that
+  lane. Drag its edge to resize it, or hide it; a thread opens in its place.
+
+**Activity settings** decide where each lane goes — *Rail* (the Activity panel), *Chat*
+(inline in the conversation) or *Off*. Messages and polls always stay in the chat.
+
+| Lane | Carries | Default |
+|---|---|---|
+| Case activity | Notes, IOCs, assets, evidence, datastore files, tasks, timeline events and the lifecycle of the attached cases you can open (a guest: every attached case) | Rail |
+| War-room activity | Changes in the room, by family: the room, members, teams, topics, notes and folders, tasks, timelines and their events, SitReps, tracked vulnerabilities | Rail |
+| Tasks | Room tasks assigned or completed | Rail |
+| System | The room created, its state changed, a guest joining | Rail |
+| Notes / Pins | Room notes created, messages pinned | Chat |
+| Decisions | The [register](#decisions)'s events — proposed, registered from a `/decision` message, approved, rejected, superseded, implemented, reopened — each with an *Open* link | Chat |
+| SitReps | SitReps published | Chat |
+| Case attached / detached | Cases joining or leaving the room | Chat |
+
+*Fold bursts* turns three or more similar events in a row into one line; *Quiet mode* hides
+case "updated" events and keeps creations, deletions and state changes; under *Cases* you
+mute an attached case or single kinds of its activity. The settings are saved to your
+profile and apply in every war room you open; a guest's stay in its browser.
+
+**The room's activity is a log.** Every change to a room's members, guests, teams, notes
+and folders, tasks, timelines and their events, SitReps, attached cases (attach and
+detach), tracked vulnerabilities, topics, pins, state, priority and Board layout writes one
+line naming who made it, in the same transaction as the change. A change made outside a
+request (a background task) reads as *IRIS*, and repeated saves of one object by one person
+within 10 minutes stay one line. The upgrade to 2.10.0 fills the log once from what each
+room already recorded, so existing rooms keep their history.
+
+In the chat:
+
+- **Editing and deleting** *(since `IRIS-NG-v2.10.0`)*: the author edits a message (marked
+  *(edited)*) and deletes it; a lead deletes any message. A deleted message leaves the
+  stream and stays in the database.
+- **Reactions** *(since `IRIS-NG-v2.10.0`)*: hover a message to react with an emoji; a click
+  on a reaction adds or takes back yours, and each shows its count and who reacted (20
+  different reactions per message at most). Everyone in the room reacts, observers
+  included.
+- **Threads**: *Reply in thread* (or the replies chip under a message) opens the thread
+  beside the chat; replies stay in their thread and the chat shows how many there are.
+  `/thread <title>` starts a named one, which its author or a lead can rename. Since
+  `IRIS-NG-v2.10.0` the author of the first message and everyone who replies follow the thread
+  and are told of each new reply (guests by email); *Follow* / *Unfollow* changes that for
+  you.
+- **Topics** partition the chat; *# Main* always exists. *+* or `/topic <name>` creates
+  one, and *Posting to* above the message box shows and changes where your next message
+  goes. Since `IRIS-NG-v2.10.0` a lead or the topic's creator can archive a topic: its messages
+  leave the chat and it turns read-only, listed under *Archived* until it is restored.
+- **Pins** mark what matters (*Pin* on a message, or `/pin <text>`); pinned messages and
+  `/decision` entries are copied into the ICS 214 activity log when the
+  [ICS forms](ICS-Forms) are created.
+- **Files** *(since `IRIS-NG-v2.10.0`)*: the paperclip, a file dropped on the chat or a pasted
+  picture attaches files to a message — ten at most, 25 MB each. A picture shows in the
+  message; every other file downloads. Files are kept with the server's datastore (the
+  `server_data` volume, under `datastore/war-rooms/room-<id>/`, so a backup of that volume holds
+  them) and removed with the room.
+- **Emoji**: the smiley inserts one, and `:name` completes one as you type (`:tada:`).
 - **@mentions** autocomplete over the room's members (by login) and its teams (by
   slug). A mention notifies — including a self-mention, since typing a login is an
   explicit address. While the autocomplete is open, Enter completes instead of sending.
@@ -81,12 +144,10 @@ actually happened in the room — case attached, member added, SitRep published.
 The stream is REST polled every few seconds by design — no websocket dependency, and it
 survives every proxy that plain HTTPS survives.
 
-*(on `main`, not yet released)* A **Decisions** lane carries the register's events — proposed, registered from a
-`/decision` message, approved, rejected, superseded, implemented, reopened — each with an
-*Open* link to the decision. A room address with `?pane=<tab>` opens that tab
-(`?pane=decisions&d=<id>` opens one decision), which is the link approvers receive; the
-mention, chat-message, task and SitRep notifications link to their tab the same way.
-Opening the Stream shows its newest message.
+A room address with `?pane=<tab>` opens that tab (`?pane=decisions&d=<id>` opens one
+decision, `?pane=stream&thread=<id>` one thread), which is the link approvers and thread
+followers receive; the mention, chat-message, task and SitRep notifications link to their
+tab the same way. Opening the Stream shows its newest message.
 
 ## Tasks, timelines, notes
 
@@ -164,7 +225,7 @@ preview), seeded from a Situation / Actions / Next-steps skeleton.
 
 ## Decisions
 
-*(on `main`, not yet released)* The **Decisions** tab is the room's register of what was decided, numbered
+Since `IRIS-NG-v2.10.0` the **Decisions** tab is the room's register of what was decided, numbered
 **D-1, D-2…** per room. A decision has its text (the *Decision* field), a Markdown
 rationale, an owner, a target date and time (UTC), optional **approvers**, and what it
 **applies to**: chosen cases (as chips) and assets (by a search) of the attached cases, or
@@ -204,7 +265,7 @@ room, that case or that asset. A vulnerability finding may cite one under the sa
 
 ## The Board
 
-*(on `main`, not yet released)* The **Board** tab — the first tab, where a room opens — shows the room at a glance, built from what the
+Since `IRIS-NG-v2.10.0` the **Board** tab — the first tab, where a room opens — shows the room at a glance, built from what the
 room and its attached cases already hold. Figures cover the attached cases **you** can
 open — membership still grants nothing (a guest sees every attached case, read-only); an
 attached case you cannot open shows as a locked card and counts in no figure. The header
@@ -262,28 +323,106 @@ every tile and the Cases, Open decisions, Needs attention and Open tasks panels.
 
 ## Scope
 
-*(on `main`, not yet released)* The **Scope** tab lists every asset of the attached cases you can open: its type, IP and
-domain, its case, its compromise status, its [flags](Asset-Flags) (with the decision each
-cites) and its open [vulnerability findings](Vulnerabilities) — exploited, in CISA KEV,
-overdue. Quick filters with counts — *Compromised*, *Without a flag*, *Done*,
-*Exceptions*, *Vulnerable*, *Exploited*, *KEV*, *Overdue findings* — combine with a case
-picker, a flag picker and a search over name, IP, domain and type; rows sort by case, by
-name, compromised first or most findings first, 100 to a page. An asset's name opens it
-on its case's Assets page, its findings on its Vulnerabilities tab.
+Since `IRIS-NG-v2.10.0` the **Scope** tab is the room's working view of what its attached cases
+hold, in sub-tabs with counts: [Assets](#assets), [IOCs](#iocs), [Customers](#customers),
+[Vulnerabilities](#vulnerabilities) and [Staging](#staging). It covers the attached cases
+**you** can open; the others are counted, never listed. Guests do not get this tab.
 
-The Board's tiles and flag legend open this tab already filtered, and an address does the
-same: `?pane=scope&compromised=1`, or `flag=` (a flag id or `none`), `kind=` (`status`,
-`done` or `exception`), `vulnerable=` (`open`, `exploited`, `kev` or `overdue`), `case_id=`,
-`q=`. The attached cases you cannot open are counted, never listed. Guests do not get this
-tab.
+**Every change follows the case's rules.** A change goes through the case's own paths —
+flag history, the case's activity log, object history, module hooks — and needs **full
+access to each case it touches**: the room role is not enough. The server answers one
+result per asset (and per flag or target case), so a selection spanning cases can partly
+succeed, and the page lists what was refused and why. Observers, guests and closed rooms
+change nothing.
 
-## Vulnerabilities
+**A copy across customers asks first.** A push, an add to several cases, a staged object
+or a registry asset going into another customer's case is refused until you confirm: the
+dialog names the customers, and *Share across customers* sends it again. Confirm only when the data may be
+shared between them — the same call as attaching their cases to one room.
 
-*(on `main`, not yet released)* The **Vulnerabilities** tab lists the entries of the
-[vulnerability catalogue](Vulnerabilities) the room follows (**Tracked**, each with the
-room's note — responders and leads add, annotate and remove them), and every
-vulnerability recorded on the assets of the attached cases you can open, with open /
-recorded counts per case. Guests do not get this tab.
+### Assets
+
+Every asset of those cases: its type, IP and domain, its case and customer, its compromise
+and analysis status, its [flags](Asset-Flags) (with the decision each cites), its linked
+IOCs, its open [vulnerability findings](Vulnerabilities) — exploited, in CISA KEV, overdue
+— and its last update. Filter by case, customer, flag (one flag, *No flag*, any "done" flag
+or any exception flag), *Compromised only*, findings (open, exploited, CISA KEV, overdue
+or none) and a vulnerability identifier (any letter case), and search by name, IP, domain,
+type or tags; sort by case, name, most findings, compromised first or last update; group
+by case, by vulnerability or not at all; 100 to a page. An asset's name opens it on its
+case's Assets page, its findings on that asset's Vulnerabilities tab. The **flag board**
+view shows one column per flag, and dragging a card onto a flag sets it (a flag that needs
+a reason or a decision asks for it first).
+
+Responders and leads of an open room **select assets** and, in one go:
+
+- set or remove flags (a flag that needs a reason or an approved decision asks for it);
+- set the compromise status, the analysis status or both;
+- *Record vulnerability*: one [finding](Vulnerabilities#findings) of the same vulnerability
+  on each asset (an asset that already carries it is reported, not duplicated);
+- *Push to cases*: copy them into other attached cases — name, type, description, IP,
+  domain, tags, compromise and analysis status, never the flags; a case that already holds
+  the asset is skipped.
+
+A group copies as a table (pick the columns) to paste into a sheet or a note, or downloads
+as CSV.
+
+Below the table, **Attached from the Assets Manager** lists the
+[registry](Customer-Asset-Registry) entries put in the room's scope with *Attach from
+Assets Manager*, each linked to one of the cases or to none, with a note. You see the
+attachments of customers you have access to and a count of the others. *Push* copies one
+into attached cases as a case asset — name, type, compromise status, and the IP, domain,
+tags and description of its latest sighting — where flags and statuses then apply;
+*Detach* removes it from the room, never from the registry.
+
+### IOCs
+
+Every IOC of those cases, deduplicated: one row per indicator (the same type, and the same
+value once defanged spellings and letter case are set aside — the rule of
+[IOC Deduplication](IOC-Deduplication)), one column per case. A tick means the case holds
+it; a dashed cell is a case missing it, and a click on it copies the IOC there (value,
+type, TLP, description and tags). A row's TLP is the most restrictive of its cases'.
+Select rows to push several at once.
+
+### Customers
+
+The scope summed per customer: cases, assets, compromised assets, assets with a "done"
+flag, IOCs (distinct per case, summed) and open findings; a button shows that customer's
+assets.
+
+### Vulnerabilities
+
+The entries of the [vulnerability catalogue](Vulnerabilities) the room follows
+(**Tracked**, each with the room's note — responders and leads add, annotate and remove
+them), and every vulnerability recorded on the assets of the attached cases you can open,
+with open / recorded counts per case. `?pane=vulnerabilities` opens this sub-tab.
+
+### Staging
+
+Assets and IOCs typed into the room before they land in a case (*Add asset* or *Add IOC*
+with *Stage for later*), kept with the cases they are meant for and a note. Edit one,
+*Discard* it, or *Push* it: it is created in each chosen case through the case's own path,
+and the row goes once every target case holds it. A room keeps 500 staged objects at most.
+Responders and leads of an open room change the list; every member reads it.
+
+### Adding, exporting and the address
+
+The header carries:
+
+- **Add asset** / **Add IOC**: one object created in several attached cases at once (an
+  asset with initial flags if you like; an IOC needs a TLP), or kept in Staging for later.
+- **Export**: the IOCs you can see, deduplicated, as a file — a **blocklist** (`.txt`, one
+  value per line) or **CSV** (value, type, TLP, description, tags, cases and customers),
+  both leaving TLP:RED out unless *Include TLP:RED* is ticked (an IOC with no TLP goes
+  out); or **STIX 2.1**, TLP:GREEN and TLP:CLEAR only, whatever is ticked. How many were
+  left out is shown after the download.
+- **Attach from Assets Manager** (above).
+
+The Board's tiles and flag legend open the Assets sub-tab already filtered, and an address
+does the same: `?pane=scope&compromised=1`, or `flag=` (a flag id or `none`), `kind=`
+(`status`, `done` or `exception`), `vulnerable=` (`open`, `exploited`, `kev`, `overdue` or
+`none`), `vuln=` (an identifier), `case_id=`, `customer_id=`, `q=`; `tab=` opens another
+sub-tab (`?pane=scope&tab=iocs`).
 
 ## Correlation in the room
 
@@ -307,10 +446,11 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
 ## Notifications
 
 Room events ride the normal catalog ([Notifications](Notifications)): being added,
-being mentioned, task assignment, being named a decision's approver (*(on `main`, not yet released)*), and
+being mentioned, task assignment, being named a decision's approver or following a
+thread that gets a reply (both since `IRIS-NG-v2.10.0`), and
 published SitReps (with a separate, email-on
 **leadership** event for the `@leadership` team since `IRIS-NG-v2.2.1` — see *Situation
 reports* above). **Per-message stream notifications exist but default to off** — they
-fire once per message, so members opt in rather than being opted in. *(on `main`, not yet released)* Each opens the
-tab it concerns (`?pane=stream`, `tasks`, `sitreps`, `decisions`); being added opens the
-Board.
+fire once per message, so members opt in rather than being opted in. Since `IRIS-NG-v2.10.0` each opens the
+tab it concerns (`?pane=stream`, `tasks`, `sitreps`, `decisions`; a thread reply opens its
+thread); being added opens the Board.

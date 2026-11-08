@@ -195,8 +195,6 @@ legacy asset modal, whose save carries the status you pick.
 
 ## Vulnerabilities, asset flags and decisions
 
-*(on `main`, not yet released)*
-
 ### *Fill from cve.org* or *Sync* fails
 
 The message names the cause (the API's `data.reason`):
@@ -253,11 +251,53 @@ The Scope tab lists the same assets and counts the cases it leaves out.
 
 ### Needs attention does not list an asset I expected
 
-*(on `main`, not yet released)* The panel lists what nobody has acted on yet. A compromised asset leaves it as soon as it
+The panel lists what nobody has acted on yet. A compromised asset leaves it as soon as it
 carries any flag — a status flag such as *Isolated* is enough — and an exception flag stays
 only while it cites no decision. The [Scope](War-Rooms#scope) tab's *Compromised* chip lists
 every compromised asset, flagged or not; combine it with the flag picker to find the ones
 not done yet.
+
+## War rooms
+
+### A copy from the Scope tab asks you to confirm that it "spans N customers"
+
+The assets or IOCs, the target cases, or a registry entry's own customer belong to more
+than one customer, and the server refuses such a copy until it is confirmed (a 409 naming
+the customers). *Share across customers* in the dialog sends it again. Confirm only when the data may be
+shared between those customers — the same call as attaching their cases to one room.
+
+### Part of a Scope selection comes back "You cannot change case #N"
+
+Every [Scope](War-Rooms#scope) change needs full access to the case it touches; the room
+role is not enough (membership is not case access). The rest of the selection was applied.
+Ask for access to that case, or have someone who holds it make the change.
+
+### The Scope export left IOCs out, or says "Nothing to export"
+
+The count after the download says how many were left out. The blocklist and the CSV leave
+out TLP:RED unless *Include TLP:RED* is ticked; STIX 2.1 takes only TLP:GREEN and
+TLP:CLEAR, whatever is ticked, so an IOC with no TLP stays out of it. *Nothing to export*
+means every IOC you can see was left out.
+
+### A file will not attach: "A file can be 25 MB at most"
+
+A stream message takes ten files of 25 MB each at most. Put larger files in a case's
+datastore and link the case in the message.
+
+### The Activity panel does not show events I expected
+
+*Activity settings* decide where each lane goes: a lane set to *Chat* shows in the
+conversation, one set to *Off* nowhere. *Quiet mode* hides case "updated" lines, and the
+bell on a line may have muted that kind of event, that case or that lane — the settings
+list every mute. Case activity covers only the attached cases you can open. The settings
+follow your profile into every room.
+
+### No notification arrives for replies in a thread
+
+You follow a thread when you wrote its first message or replied in it, or chose *Follow*;
+*Unfollow* stops it. The event is *A reply in a war-room thread you follow* (in-app by
+default, email off, under your notification preferences), and someone who has left the room
+is no longer told.
 
 ## Working timeline
 

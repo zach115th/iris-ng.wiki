@@ -1,16 +1,14 @@
 # Asset Flags
 
-> *(On `main`, not yet released: this page describes a feature that is in no tagged image
-> yet. It ships with the next release, which adds migration `b6d1e4f8a2c7`.)*
-
-An **asset flag** is a status fact an analyst sets on a case asset — *isolated*,
+Since `IRIS-NG-v2.10.0`, an **asset flag** is a status fact an analyst sets on a case asset — *isolated*,
 *credentials reset*, *reimaged*, *restored*. Flags are not tags: tags are free text anyone
 types, while flags are a **managed list** an administrator defines, each with a meaning
 the product understands (a status, done, or an accepted exception), optional rules
 (a written reason, an approved decision), and a recorded history of every change. A war
 room's [Board](War-Rooms#the-board) reads them to show how far containment and recovery
 have come across the room's cases, and its [Scope](War-Rooms#scope) tab lists every asset
-with its flags, filtered by flag or kind *(on `main`, not yet released)*.
+with its flags, filtered by flag or kind, and sets or removes flags on many assets at once
+(each asset in a case you hold full access to).
 
 Flags apply to the assets of a case. Registry entries, IOCs and other objects do not
 carry them.
@@ -89,4 +87,4 @@ guest sees the flag figures of every case attached to the room (attaching is the
 decision), read-only and without links into the cases.
 
 Every field has an (i) [help icon](Help-Icons) with its definition. The endpoints are in
-the [API Reference](API-Reference#on-main-not-yet-released).
+the [API Reference](API-Reference#added-in-iris-ng-v2100).

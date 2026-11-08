@@ -26,9 +26,9 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Grouping related alerts, cluster triage workspace | [Alert Clusters](Alert-Clusters) |
 | Auto-attached checklists on alerts and clusters | [Investigation Flows](Investigation-Flows) |
 | One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
-| A vulnerability catalogue, findings on assets, war-room tracking *(on `main`, not yet released)* | [Vulnerabilities](Vulnerabilities) |
-| Status flags on case assets, exceptions backed by a decision *(on `main`, not yet released)* | [Asset Flags](Asset-Flags) |
-| Multi-case incident workspaces, SitReps, stream; decisions, the Board and Scope *(on `main`, not yet released)* | [War Rooms](War-Rooms) |
+| A vulnerability catalogue, findings on assets, war-room tracking | [Vulnerabilities](Vulnerabilities) |
+| Status flags on case assets, exceptions backed by a decision | [Asset Flags](Asset-Flags) |
+| Multi-case incident workspaces: Board, Stream, Scope, decisions, SitReps | [War Rooms](War-Rooms) |
 | ICS room notes (201/202/203; 204/205A/209/214), seeded then AI-completed, exported as the official FEMA PDFs | [ICS Forms](ICS-Forms) |
 | Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
@@ -66,7 +66,7 @@ Everything in the [iris-ng repository](https://github.com/zach115th/iris-ng) and
 | **Telemetry** | None. IRIS-NG does not report usage anywhere |
 | **Hosting** | Self-hosted. Case data, evidence, and AI prompts stay on your infrastructure |
 
-If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network — and the AI layer is entirely optional, with every other feature working normally when no backend is configured. Two components reach the public internet on their own, both read-only against GitHub and both silent when it is unreachable: the Sponsor tab in Server Settings (reads the project's `FUNDING.yml`) and the release check behind the update banner (reads the newest release; Server Settings → System → Updates turns it off). *(on `main`, not yet released)* The vulnerability catalogue's cve.org lookup sends a CVE id to cve.org only when someone presses *Fill* or *Sync from cve.org*; Server Settings → System turns it off.
+If you point the AI layer at a local model (LM Studio, Ollama), nothing leaves your network — and the AI layer is entirely optional, with every other feature working normally when no backend is configured. Two components reach the public internet on their own, both read-only against GitHub and both silent when it is unreachable: the Sponsor tab in Server Settings (reads the project's `FUNDING.yml`) and the release check behind the update banner (reads the newest release; Server Settings → System → Updates turns it off). Since `IRIS-NG-v2.10.0`, the vulnerability catalogue's cve.org lookup sends a CVE id to cve.org only when someone presses *Fill* or *Sync from cve.org*; Server Settings → System turns it off.
 
 ## Contributing and support
 
@@ -112,5 +112,5 @@ Each of these has its own page (see the table above):
 - **Dual timeline** — a working timeline for Hayabusa (CSV) and EZ Tools/KAPE ingest, promotion with asset materialization and IOC extraction, deduplication, [event triage verdicts](Event-Triage).
 - **Case relationships** — task linking with a dependency tree, IOC ↔ note provenance, asset ↔ evidence links, [object history](Object-History), the [knowledge map](Knowledge-Map).
 - **Operations** — the [per-case updates bell](Case-Notifications), [encrypted case export/import](Case-Export-Import), [time tracking](Analyst-Time-Tracking), [skills and teams](Analyst-Skills-and-Teams), sector tagging, [evidence drive inventory](Evidence-Inventory) with retention and capacity planning, [dashboard metrics](Dashboard-Analytics), the [reviewer-before-close rule](Case-Lifecycle), [IOC deduplication](IOC-Deduplication) and [@mention completion on every comment box](Notifications#mentioning-someone).
-- **Vulnerabilities and recovery** *(on `main`, not yet released)* — a [vulnerability catalogue](Vulnerabilities) with CVSS, EPSS, KEV and cve.org fill, findings on case assets and registry entries with CISA VEX statuses; [asset flags](Asset-Flags) for containment and recovery status; and in war rooms a [decision register](War-Rooms#decisions) with approvals and a [Board](War-Rooms#the-board).
+- **Vulnerabilities and recovery** (since `IRIS-NG-v2.10.0`) — a [vulnerability catalogue](Vulnerabilities) with CVSS, EPSS, KEV and cve.org fill, findings on case assets and registry entries with CISA VEX statuses; [asset flags](Asset-Flags) for containment and recovery status; and in war rooms a [decision register](War-Rooms#decisions) with approvals, a [Board](War-Rooms#the-board), a three-column [Stream](War-Rooms#the-stream) with an activity log, and a [Scope](War-Rooms#scope) workspace over the attached cases' assets and IOCs.
 - **Settings** — any number of AI backends since `IRIS-NG-v2.7.0` (two slots before), each a card with per-feature overrides by label (OpenAI-compatible, since `IRIS-NG-v2.5.0` [AWS Bedrock](AI-Features#aws-bedrock) with its inference profiles listed by name, or since `IRIS-NG-v2.6.0` [OpenAI's own API](AI-Features#openai-apiopenaicom) with `max_completion_tokens`), the tabbed settings page with the *Verify executive summaries* switch (since `IRIS-NG-v2.8.0`), the Sponsor tab, and the [update banner](Getting-Started#update-notifications).
