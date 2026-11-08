@@ -28,7 +28,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
 | A vulnerability catalogue, findings on assets, war-room tracking *(on `main`, not yet released)* | [Vulnerabilities](Vulnerabilities) |
 | Status flags on case assets, exceptions backed by a decision *(on `main`, not yet released)* | [Asset Flags](Asset-Flags) |
-| Multi-case incident workspaces, SitReps, stream; decisions and the Board *(on `main`, not yet released)* | [War Rooms](War-Rooms) |
+| Multi-case incident workspaces, SitReps, stream; decisions, the Board and Scope *(on `main`, not yet released)* | [War Rooms](War-Rooms) |
 | ICS room notes (201/202/203; 204/205A/209/214), seeded then AI-completed, exported as the official FEMA PDFs | [ICS Forms](ICS-Forms) |
 | Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |

@@ -132,8 +132,10 @@ A room's **Vulnerabilities** tab has two parts: **Tracked** — the entries the 
 follows, each with the room's note (responders and leads add, annotate and remove them) —
 and **Across the room's cases**, every vulnerability recorded in the attached cases you
 can open, with open / recorded counts per case; a case's column header opens the
-catalogue's Case filter for it. Exploited vulnerabilities also appear on the room's
-[Board](War-Rooms#the-board). Guests do not get the tab.
+catalogue's Case filter for it. The room's [Board](War-Rooms#the-board) counts the open,
+exploited, overdue and KEV findings and lists each exploited or overdue one under *Needs
+attention*; its [Scope](War-Rooms#scope) tab filters the room's assets by their findings.
+Guests do not get either tab.
 
 ## Access
 

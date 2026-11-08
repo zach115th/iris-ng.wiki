@@ -9,8 +9,8 @@ its cases.
 Rooms live in the sidebar under **Investigation → War Rooms**, as a card grid filtered
 by status chips.
 
-*(on `main`, not yet released)* A room's tabs run Board, Stream, Decisions, Summary, Timelines, Tasks, Notes,
-SitReps, Cases, Members, Teams, Correlation and Vulnerabilities, and a room opens on its
+*(on `main`, not yet released)* A room's tabs run Board, Stream, Scope, Decisions, Summary, Timelines, Tasks,
+Notes, SitReps, Cases, Members, Teams, Correlation and Vulnerabilities, and a room opens on its
 [Board](#the-board); `?pane=<tab>` in the address opens another tab.
 
 ## The one rule that governs everything
@@ -40,7 +40,7 @@ where it always was, on the case.
   IRIS-NG users. They sign in through the guest portal with email and password, take part
   at responder level on the room's own content (stream, polls, room tasks, room notes,
   SitRep drafts, room timelines, teams, ICS forms; *(on `main`, not yet released)* they read the Decisions and Board
-  tabs and change nothing), see every attached case read-only
+  tabs and change nothing, and get no Scope tab), see every attached case read-only
   (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
   revoke, or when the room closes. Rooms also carry a
   **slug** (Edit dialog) for their portal address. Everything about them is on
@@ -206,24 +206,76 @@ room, that case or that asset. A vulnerability finding may cite one under the sa
 
 *(on `main`, not yet released)* The **Board** tab — the first tab, where a room opens — shows the room at a glance, built from what the
 room and its attached cases already hold. Figures cover the attached cases **you** can
-open — membership still grants nothing (a guest sees every attached case, read-only).
+open — membership still grants nothing (a guest sees every attached case, read-only); an
+attached case you cannot open shows as a locked card and counts in no figure. The header
+says how many cases that is and when the board was computed, and the board refreshes
+itself every minute while it is on screen and nobody is editing it.
 
-| Widget | Shows |
+It has three zones. **Indicator tiles** run across the top; each opens the tab that
+explains it, already filtered:
+
+| Tile | Shows | Opens |
+|---|---|---|
+| Compromised | Compromised assets, and how many carry no flag yet | [Scope](#scope): compromised assets |
+| Open decisions | Open decisions; how many are overdue and how many are due within 24 hours | Decisions, on the *Open* chip |
+| Exceptions | Assets with an exception flag | Scope: exception flags |
+| Open tasks | Open room tasks; how many are in progress and how many overdue | Tasks |
+| Flags | The share of assets done, and how many carry each [asset flag](Asset-Flags) or none (a double-width tile) | Scope; each flag in its legend opens Scope on that flag |
+| Open vulnerabilities | Open findings on the assets of the attached cases | Scope: vulnerable assets |
+| Exploited & open | Exploited findings not fixed yet (the tile turns red) | Scope: exploited findings |
+| Overdue | Open findings past their due date | Scope: overdue findings |
+| KEV open | Open findings listed in CISA KEV | Scope: KEV findings |
+| Vulnerable assets | Assets with an open finding | Scope: vulnerable assets |
+
+**Panels** fill a wide main column and a narrow side column:
+
+| Panel | Shows |
 |---|---|
-| Indicators | Open and overdue decisions, open tasks and those in progress, assets, assets done, exceptions, compromised assets, open and exploited vulnerabilities |
-| Needs attention | Asset exceptions, compromised assets not done, exploited vulnerabilities, overdue decisions, decisions awaiting your vote, overdue tasks |
-| Assets by flag | How many assets carry each [asset flag](Asset-Flags), the share done, exceptions, assets without a flag |
-| Cases | One card per attached case: state, assets, done, exceptions, compromised, open vulnerabilities |
-| Open decisions | The open decisions and their targets |
-| Open tasks | Open room tasks, the ones in progress first; can be limited to chosen teams |
-| Vulnerabilities | Open findings on the assets of the attached cases |
+| Cases | One card per attached case: customer, owner, state, severity, the share of its assets done, compromised assets, case tasks open and in progress, exceptions, open findings, and its assets by flag |
+| Open decisions | The open decisions with their targets (overdue in red, due within 24 hours in amber), votes still pending, and *awaits your vote* |
+| Needs attention | What nobody has acted on yet — below |
+| Open tasks | Open room tasks, the ones in progress first; can be limited to chosen teams or to the tasks in progress |
 | Note | A Markdown note for everyone in the room |
 
-A **lead** sets the room's board for everyone with *Edit board* — which widgets, their
-order, the main or side column, titles, and the options above (up to 24 widgets; a closed
-room's board cannot be changed). Anyone can **Customize** the board for themselves —
-hide or reorder widgets — and that choice is kept in their browser only. The default
-board has every widget but the note.
+**Needs attention** lists, the most urgent first:
+
+- a compromised asset with **no flag at all** (high) — any flag set on it shows someone
+  has looked;
+- an exception flag that cites **no decision** (medium);
+- a decision past its target (high), due within 24 hours or awaiting your vote (medium);
+- each exploited finding still open (high), and each open finding past its due date
+  (medium) — one line per finding;
+- a room task past its due date (medium).
+
+Each line names its case and carries an **Open** or **Review** button; the panel says when
+it was computed and shows 50 lines at most. A guest's list has no finding lines and no
+links into the cases.
+
+A **lead** sets the room's board for everyone with *Edit board*: an editor showing the
+three zones, where widgets are dragged between compatible zones (a tile stays among the
+tiles), added with *Add an indicator* or *Add a widget*, set up (title, column, task
+options, note text) or removed — arrow buttons do the same from the keyboard. A board
+holds 40 widgets at most, and a closed room's board cannot be changed. Anyone can
+**Customize** the board for themselves — show or hide widgets, reorder them, move a panel
+to the other column — and that choice is kept in their browser only. The default board has
+every tile and the Cases, Open decisions, Needs attention and Open tasks panels.
+
+## Scope
+
+*(on `main`, not yet released)* The **Scope** tab lists every asset of the attached cases you can open: its type, IP and
+domain, its case, its compromise status, its [flags](Asset-Flags) (with the decision each
+cites) and its open [vulnerability findings](Vulnerabilities) — exploited, in CISA KEV,
+overdue. Quick filters with counts — *Compromised*, *Without a flag*, *Done*,
+*Exceptions*, *Vulnerable*, *Exploited*, *KEV*, *Overdue findings* — combine with a case
+picker, a flag picker and a search over name, IP, domain and type; rows sort by case, by
+name, compromised first or most findings first, 100 to a page. An asset's name opens it
+on its case's Assets page, its findings on its Vulnerabilities tab.
+
+The Board's tiles and flag legend open this tab already filtered, and an address does the
+same: `?pane=scope&compromised=1`, or `flag=` (a flag id or `none`), `kind=` (`status`,
+`done` or `exception`), `vulnerable=` (`open`, `exploited`, `kev` or `overdue`), `case_id=`,
+`q=`. The attached cases you cannot open are counted, never listed. Guests do not get this
+tab.
 
 ## Vulnerabilities
 

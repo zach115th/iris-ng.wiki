@@ -9,7 +9,8 @@ types, while flags are a **managed list** an administrator defines, each with a 
 the product understands (a status, done, or an accepted exception), optional rules
 (a written reason, an approved decision), and a recorded history of every change. A war
 room's [Board](War-Rooms#the-board) reads them to show how far containment and recovery
-have come across the room's cases.
+have come across the room's cases, and its [Scope](War-Rooms#scope) tab lists every asset
+with its flags, filtered by flag or kind *(on `main`, not yet released)*.
 
 Flags apply to the assets of a case. Registry entries, IOCs and other objects do not
 carry them.
@@ -25,7 +26,7 @@ has:
 | Name | Up to 64 characters, unique ignoring letter case |
 | Description | Shown wherever the flag can be chosen |
 | Colour, icon | 19 colours and 19 icons |
-| Kind | **Status** — a fact about the asset; **Done** — nothing left to do on it (the Board counts it as done); **Exception** — an accepted gap (the Board lists it under *Needs attention*) |
+| Kind | **Status** — a fact about the asset; **Done** — nothing left to do on it (the Board counts it as done); **Exception** — an accepted gap (the Board counts it, and lists it under *Needs attention* while it cites no decision) |
 | Requires a reason | Setting the flag, or removing it, asks for a written reason, kept in the flag history |
 | Requires a decision | Setting the flag must cite an approved [war-room decision](War-Rooms#decisions) — see below |
 

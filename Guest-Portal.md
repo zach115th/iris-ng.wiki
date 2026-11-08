@@ -32,8 +32,9 @@ folders, draft and edit SitReps (with preview and the revision trail), add room 
 and their events, create and edit teams, seed the ICS forms and export them as PDF, and
 read the operational summary and the member list. *(on `main`, not yet released)* A guest also reads the
 [Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
-every attached case, without links into the cases — and changes nothing there: no proposal,
-no vote, no board layout (hiding or reordering widgets for oneself is kept in the browser).
+every attached case, without links into the cases or per-finding attention lines — and changes
+nothing there: no proposal, no vote, no board layout (hiding, reordering or moving widgets for
+oneself is kept in the browser). A guest gets no [Scope](War-Rooms#scope) tab.
 The room opens on its Board.
 
 A guest also sees **every case attached to the room**, read-only: the Cases tab lists

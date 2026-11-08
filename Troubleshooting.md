@@ -249,6 +249,15 @@ by default; naming another member as owner while proposing hands that right to t
 
 The Board's figures cover the attached cases **you** can open; room membership grants no
 case access. A colleague with access to more cases sees larger figures on the same board.
+The Scope tab lists the same assets and counts the cases it leaves out.
+
+### Needs attention does not list an asset I expected
+
+*(on `main`, not yet released)* The panel lists what nobody has acted on yet. A compromised asset leaves it as soon as it
+carries any flag — a status flag such as *Isolated* is enough — and an exception flag stays
+only while it cites no decision. The [Scope](War-Rooms#scope) tab's *Compromised* chip lists
+every compromised asset, flagged or not; combine it with the flag picker to find the ones
+not done yet.
 
 ## Working timeline
 
