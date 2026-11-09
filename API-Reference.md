@@ -52,6 +52,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.11.0
+
+Migrations `b2d7f4a9c1e6` and `d4c8e1f7a3b9`. Both are additive and existing clients keep working
+unchanged; `GET /alerts/filter` and `GET /overview/filter` answer as before. A browser `POST` carries
+`csrf_token` in the body, as everywhere.
+
+| Family | Notes | Page |
+|---|---|---|
+| Alert queue (read-only) | `GET /api/v2/alert-queue` takes `q` (the search language), `order_by`, `sort`, `page`, `per_page`, `group=0` and the Filter panel's `/alerts/filter` field names; `GET …/board` adds `board` = `severity` or `status`; `GET …/clusters/<id>/alerts` adds `offset` and `limit`; `GET …/alerts/<id>`; `GET …/state`. All need alerts read and apply the customer rule. A bad search is a 400 with its position in `data.query_error`, and an alert you cannot see is a 404. Changes go through the existing `/alerts/*` routes | [Alerts](Alerts) |
+| Case queue (read-only) | `GET /api/v2/case-queue`, `GET …/state`, `GET …/cases/<id>` (404 for a missing case and for one you cannot open). Saved filters are the existing `/filters` routes with type `cases` | [Case Queue](Case-Queue) |
+| Custom dashboards | `GET` / `POST /api/v2/custom-dashboards`; `GET …/schema`, `GET …/presets`; `POST …/validate`, `POST …/preview`; `GET` / `PUT` / `DELETE …/<key>`; `POST …/<key>/clone`; `GET …/<key>/data`. A shared dashboard is read-only to everyone but its owner and server administrators | [Custom Dashboards](Custom-Dashboards) |
+
+`/dashboard` is a page, not an API route, and now redirects to Home.
+
 ## Added in IRIS-NG-v2.10.0
 
 Migrations `58207f87c9e2`, `b6d1e4f8a2c7`, `c5e9a2f7d4b8`, `e1d7b4a9c3f6` and `f3b8d6a1c9e4`. All

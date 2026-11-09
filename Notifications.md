@@ -78,7 +78,7 @@ notified.
 ## The bell
 
 The global bell shows unread notifications with per-item read state and *Mark all
-read*. It appears in both headers (dashboard/manage pages and case pages).
+read*. It appears in both headers (Home/manage pages and case pages).
 
 ## Following and Home
 

@@ -26,7 +26,7 @@ the same object twice.
 
 ## Working a checklist
 
-Checklists appear in the alert's own expanded view on the alerts page, and on a
+Checklists appear on an alert's **Investigation** tab on the [Alerts](Alerts) page, and on a
 cluster's Summary tab.
 
 - Steps are marked **done** or **skipped**, with an optional note, and a record of who

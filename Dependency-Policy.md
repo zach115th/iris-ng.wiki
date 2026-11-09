@@ -127,16 +127,15 @@ parsing with named zones, offsets and DST gaps.
 
 ### Chart.js
 
-The charts on the dashboard, Inventory and Metrics pages are written for Chart.js 2. Version
+The charts on the Dashboards, Inventory and Metrics pages are written for Chart.js 2. Version
 3 was a rewrite, and an automated bump to 4.x breaks twice over:
 
 - **The copied file no longer exists.** The build copies `chart.js/dist/Chart.min.js` into the
   static assets; 4.x ships `chart.umd.min.js` instead, and the copy step skips a missing
   source without failing the build, so the library would quietly disappear from the bundle
   and every chart page would load without it.
-- **The options changed.** All seven charts use options 3.0 renamed or removed — `xAxes` /
-  `yAxes`, top-level `tooltips` and `legend`, `cutoutPercentage` — and the dashboard builds
-  its legend with `legendCallback` / `generateLegend()`, which no longer exist.
+- **The options changed.** The charts use options 3.0 renamed or removed — `xAxes` /
+  `yAxes`, top-level `tooltips` and `legend`, `cutoutPercentage`.
 
 2.9.4 carries no open advisory. The migration is planned as a change of its own: copy
 `chart.umd.min.js` to the same path, port each chart, and check every page in a browser.

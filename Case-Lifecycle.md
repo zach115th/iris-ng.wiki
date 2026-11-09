@@ -71,7 +71,7 @@ Cases closed before this shipped are untouched and keep whatever reviewer they h
 | **Close date** | Set to now (UTC) |
 | **Related alerts** | Moved to *Closed*, and their resolution status is set from the case's outcome |
 | **Time tracking** | Locked — entries can no longer be created, edited or deleted while the case is closed. See [Analyst Time Tracking](Analyst-Time-Tracking) |
-| **Dashboard** | The case drops out of *Attributed open tasks*, and its tasks stop counting toward that tile even if they were never individually marked done |
+| **Home** | The case's tasks drop out of *My pending tasks* and stop counting toward that tile, even if they were never individually marked done |
 
 Closing does **not** delete or hide anything. The case, its evidence and its timeline stay
 fully readable, and [export](Case-Export-Import) still produces a complete file.

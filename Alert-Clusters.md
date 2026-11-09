@@ -54,7 +54,7 @@ Each cluster has a detail page with seven tabs:
 - **Summary** — an editable triage document that saves as you type, alongside the AI
   triage panel and any attached investigation-flow checklists.
 - **Alerts** — the members, each removable individually. Opening an alert from here
-  deep-links to the alerts page with that alert's detail already expanded.
+  opens it on the [Alerts](Alerts) page.
 - **Assets** and **IOCs** — everything seen across the cluster, **de-duplicated by
   identity**: the same indicator imported by three member alerts is one row, with the
   alerts it came from.

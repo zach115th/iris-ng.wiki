@@ -107,8 +107,8 @@ Clusters are worked from their own pages, not just listed:
 - **Escalate or merge**: a cluster escalates into a new case or merges into an existing
   one using the same machinery as single-alert escalation, importing the members'
   indicators and assets. An escalated cluster records which case it became.
-- **Alerts open pre-expanded** when reached from a cluster — a deep link to one alert
-  lands on the alerts page with that alert's detail already unfolded.
+- **Alerts open directly** when reached from a cluster — a deep link to one alert
+  opens it on the [Alerts](Alerts) page.
 
 ## Investigation flows attach checklists automatically
 
@@ -181,7 +181,7 @@ tasks, recent case activity, and what you follow. **Following** is a star on cas
 alerts; the home card lists the objects you follow, and a follower count appears on the
 case header. Objects you cannot see are never revealed by a count.
 
-An **Overview** page gives a denser, sortable view of cases than the dashboard tiles.
+The **Overview** page is a [case queue](Case-Queue) since `IRIS-NG-v2.11.0`.
 
 ## War rooms
 

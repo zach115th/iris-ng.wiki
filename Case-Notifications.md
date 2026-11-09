@@ -149,7 +149,7 @@ same convention the working timeline follows.
 | Styles + behaviour | `source/app/templates/includes/case_notifications_assets.html` |
 
 The bell is a pair of shared partials included from **both** navigation
-templates — `navigation.html` (dashboard and manage pages) and
+templates — `navigation.html` (Home and manage pages) and
 `navigation_ext.html` (case pages). Adding a header element to only one of them
 makes it disappear on half the application; see
 [Development Guide → Two navigation templates](Development-Guide#two-navigation-templates).

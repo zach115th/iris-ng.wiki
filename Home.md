@@ -23,6 +23,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
 | Version 2 feature tour and status | [Version 2 Preview](Version-2-Preview) |
 | Mailbox → alerts: rules, ingest log, AI triage | [Mail Rules](Mail-Rules) |
+| The Alerts page: views, search language, filters, the board | [Alerts](Alerts) |
 | Grouping related alerts, cluster triage workspace | [Alert Clusters](Alert-Clusters) |
 | Auto-attached checklists on alerts and clusters | [Investigation Flows](Investigation-Flows) |
 | One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
@@ -40,11 +41,13 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Finding and merging duplicate indicators in a case, links carried over | [IOC Deduplication](IOC-Deduplication) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
+| The Overview page: filters, stages, idle time | [Case Queue](Case-Queue) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |
 | Evidence drive inventory, barcode lookup, retention policy | [Evidence Inventory](Evidence-Inventory) |
-| Dashboard metrics tabs (Metrics / Correlation / Inventory) | [Dashboard Analytics](Dashboard-Analytics) |
+| Dashboards you build yourself from widgets | [Custom Dashboards](Custom-Dashboards) |
+| Metrics, Global tasks, and where the old Dashboard's views went | [Dashboard Analytics](Dashboard-Analytics) |
 | Logging investigation hours, cost estimation | [Analyst Time Tracking](Analyst-Time-Tracking) |
 | Skill catalog, per-case team building | [Analyst Skills and Teams](Analyst-Skills-and-Teams) |
 | Encrypted `.iris-case` export / import | [Case Export / Import](Case-Export-Import) |

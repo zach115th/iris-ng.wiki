@@ -159,12 +159,12 @@ The header exists twice, and both are live:
 
 | Template | Used by |
 |---|---|
-| `includes/navigation.html` | Dashboard, manage and admin pages |
+| `includes/navigation.html` | Home, manage and admin pages |
 | `includes/navigation_ext.html` | Case pages (timeline, IOCs, notes, assets, tasks, evidence, graph) |
 
 Adding a header element to only one makes it vanish across half the application —
-and the case pages are where analysts spend most of their time, so testing on the
-dashboard alone will not catch it. Put shared header UI in a partial and include it
+and the case pages are where analysts spend most of their time, so testing on
+Home alone will not catch it. Put shared header UI in a partial and include it
 from both, as `case_notifications_bell.html` does.
 
 Both navigation templates render **before** jQuery loads, so any behaviour attached

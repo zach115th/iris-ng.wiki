@@ -2,18 +2,34 @@
 
 ## Where these views live
 
-> **Changed in `IRIS-NG-v2.0.0`.** The dashboard's tab bar is gone: `/dashboard` is
-> now purely the operational view (assigned cases, open alerts, recent activity,
-> attributed open tasks). The other three tabs became standalone pages, content
-> unchanged:
+> **Changed in `IRIS-NG-v2.11.0`.** The Dashboard page is retired. `/dashboard` and the site
+> root forward to Home, and so does the logo, so existing links keep working. The API routes the
+> page used are unchanged.
 
 | View | Now at | Covered in |
 |---|---|---|
+| **Your cases, alerts, tasks and reviews** | `/home` (sidebar: Home) | — |
+| **Global tasks** | `/home` | [below](#global-tasks) |
+| **Import, Open a case, the case list** | `/overview` (sidebar: Overview) | [Case Queue](Case-Queue) |
+| **Dashboards you build** | `/dashboards` (sidebar: Dashboards) | [Custom Dashboards](Custom-Dashboards) |
 | **Metrics** — sector matrices, case-tagging health, time-tracking aggregates | `/manage/metrics` (sidebar: Manage) | this page, below |
 | **Correlation** — cross-case IOC clusters, graph, campaign tags, AI narratives | `/correlation` (sidebar: Intel) | [IOC Correlation](IOC-Correlation) |
 | **Inventory** — evidence drive tracking, barcode lookup, drive lifecycle | `/manage/inventory` (sidebar: Manage) | [Evidence Inventory](Evidence-Inventory) |
 
-On 1.4.x, all four remain tabs on `/dashboard`.
+On 1.4.x, Metrics, Correlation and Inventory remain tabs on `/dashboard`.
+
+---
+
+## Global tasks
+
+Team work that belongs to no case, such as renewing a licence or wiping a drive. Since
+`IRIS-NG-v2.11.0` they are on Home, beside My pending tasks. **Add** creates one, clicking a title
+edits or deletes it, and the menu on a row sets its status. Done and Canceled tasks stay hidden until
+you show them, and the most recently changed task comes first.
+
+Every signed-in user can see, edit and delete global tasks, and the assignee can be any active user.
+Assigning one sends no notification. The same status menu is on each row of My pending tasks; Done or
+Canceled takes a task off that list.
 
 ---
 

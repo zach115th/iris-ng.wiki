@@ -53,7 +53,7 @@ dialog, then triggers a browser download.
 - Requires the `standard_user` permission.
 - Creates a **brand-new** case (it does not overwrite an existing one).
 
-In the UI, the **Import** dialog on the dashboard takes a file and a password.
+In the UI, **Import** on the [Overview](Case-Queue) page opens a dialog that takes a file and a password.
 
 ### Wrong password / corrupted file
 
