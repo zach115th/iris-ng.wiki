@@ -281,8 +281,9 @@ means every IOC you can see was left out.
 
 ### A file will not attach: "A file can be 25 MB at most"
 
-A stream message takes ten files of 25 MB each at most. Put larger files in a case's
-datastore and link the case in the message.
+A stream message takes ten files of 25 MB each at most. Since `IRIS-NG-v2.12.0`, put a larger
+file (up to 100 MB) in the room's [Datastore](War-Rooms#datastore) and paste its *Copy as Markdown
+link* into the message; otherwise keep it in a case's datastore and link the case.
 
 ### The Activity panel does not show events I expected
 
@@ -298,6 +299,29 @@ You follow a thread when you wrote its first message or replied in it, or chose 
 *Unfollow* stops it. The event is *A reply in a war-room thread you follow* (in-app by
 default, email off, under your notification preferences), and someone who has left the room
 is no longer told.
+
+### A room is missing from the War Rooms list
+
+The sidebar's category is remembered in your browser: pick *All*. The status chips and the search
+box filter too. An archived room waits in the *Archived* section at the bottom of the page, which
+follows the same category and chip; a lead brings it back with *Restore*. A room you are not a
+member of is not listed (a server administrator sees every room).
+
+### Copy to a case: "You need full access to case #N to add files to it"
+
+Copying a datastore file or a Stream attachment into a case needs full access to that case, and the
+case must be attached to the room ("Case #N is not attached to this room"); read-only access is not
+enough. The dialog lists only the attached cases you can open, and observers and guests have no
+*Copy to a case*.
+
+### A datastore upload fails: "A file can be 100 MB at most"
+
+The room's datastore takes files of 100 MB at most, 20 at a time.
+
+### "Only the person who created this folder, or a lead, can delete it"
+
+A datastore file or folder is deleted by whoever created it or by one of the room's leads. Deleting a
+folder never deletes its files: they move up one level.
 
 ## Working timeline
 

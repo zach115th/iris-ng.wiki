@@ -29,7 +29,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | One asset identity across all cases and alerts | [Customer Asset Registry](Customer-Asset-Registry) |
 | A vulnerability catalogue, findings on assets, war-room tracking | [Vulnerabilities](Vulnerabilities) |
 | Status flags on case assets, exceptions backed by a decision | [Asset Flags](Asset-Flags) |
-| Multi-case incident workspaces: Board, Stream, Scope, decisions, SitReps | [War Rooms](War-Rooms) |
+| Multi-case incident workspaces: Board, Stream, Scope, decisions, SitReps, a datastore; categories and archive | [War Rooms](War-Rooms) |
 | ICS room notes (201/202/203; 204/205A/209/214), seeded then AI-completed, exported as the official FEMA PDFs | [ICS Forms](ICS-Forms) |
 | Global event catalog, @mentions, email, following | [Notifications](Notifications) |
 | Publishing a correlation cluster to MISP as a campaign event | [MISP Cluster Publishing](MISP-Cluster-Publishing) |
@@ -40,7 +40,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | AI-proposed next tasks, reviewed and accepted by the analyst | [AI Task Suggester](AI-Task-Suggester) |
 | Finding and merging duplicate indicators in a case, links carried over | [IOC Deduplication](IOC-Deduplication) |
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
-| Per-case graph with note/evidence layer filter | [Knowledge Map](Knowledge-Map) |
+| Per-case graph with note, evidence and vulnerability layers | [Knowledge Map](Knowledge-Map) |
 | The Overview page: filters, stages, idle time | [Case Queue](Case-Queue) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |

@@ -45,7 +45,10 @@ stream message is shown inline only when its first bytes are a PNG, JPEG, GIF or
 picture — never by its name or the type the browser sent, so an SVG or an HTML file
 downloads; everything else downloads as `application/octet-stream`. Both are served only to
 the room's members and guests, with `X-Content-Type-Options: nosniff`, a `sandbox`
-Content-Security-Policy and `Cache-Control: private, no-store`.
+Content-Security-Policy and `Cache-Control: private, no-store`. Since `IRIS-NG-v2.12.0` the files
+of a room's [datastore](War-Rooms#datastore) are served the same way, as downloads with the same
+headers and to the same people; a picture recognised by its first bytes is shown inline only when
+asked for (`?inline=1`).
 
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
 same-origin connections only.

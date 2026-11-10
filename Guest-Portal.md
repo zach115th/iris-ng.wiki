@@ -25,6 +25,9 @@ Cloudflare tunnel that exposes only that portal.
 | Room role | lead / responder / observer | responder level, never lead |
 | Ends | account deactivation | expiry (14 days by default), revoke, or the room closing |
 
+Archiving a room does not end a guest's access (since `IRIS-NG-v2.12.0`; see
+[Categories and archive](War-Rooms#categories-and-archive)).
+
 A guest does what a responder does with the room's own content: read and post in the
 stream (threads, pins, decisions and notes included; since `IRIS-NG-v2.10.0` also editing and
 deleting its own messages, reacting, attaching files, creating topics and following threads,
@@ -32,7 +35,9 @@ each reply arriving by email), create polls and close their own,
 vote, create, update and delete room tasks, create, edit and delete room notes and
 folders, draft and edit SitReps (with preview and the revision trail), add room timelines
 and their events, create and edit teams, seed the ICS forms and export them as PDF, and
-read the operational summary and the member list. Since `IRIS-NG-v2.10.0` a guest also reads the
+read the operational summary and the member list. Since `IRIS-NG-v2.12.0` a guest uses the room's
+[datastore](War-Rooms#datastore) like a responder - uploading, editing and moving files, creating
+folders, deleting what it created - but cannot copy a file to a case. Since `IRIS-NG-v2.10.0` a guest also reads the
 [Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
 every attached case, without links into the cases or per-finding attention lines — and changes
 nothing there: no proposal, no vote, no board layout (hiding, reordering or moving widgets for
@@ -49,8 +54,8 @@ guests is the sharing decision** — there is no per-case switch, so a lead atta
 case only when its content may reach every guest in the room.
 
 A guest cannot publish or delete a SitRep, delete a timeline, manage members or guests,
-attach, detach or annotate cases, open a case peek, change the room's status, name or
-settings, use correlation, STIX or MISP, or run any AI feature (SitRep draft, ICS draft,
+attach, detach or annotate cases, open a case peek, change the room's status, name, category or
+settings, archive it, use correlation, STIX or MISP, or run any AI feature (SitRep draft, ICS draft,
 operational summary); the Correlation and Scope tabs are not shown. A guest who seeds the ICS forms
 gets the plain forms, and the AI pass waits for an analyst. The server enforces all of
 this; the portal only hides what would be refused.

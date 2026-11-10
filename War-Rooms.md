@@ -7,11 +7,14 @@ notes, timelines and situation reports, and carries the cross-case correlation v
 its cases.
 
 Rooms live in the sidebar under **Investigation → War Rooms**, as a card grid filtered
-by status chips.
+by status chips. Since `IRIS-NG-v2.12.0` a sidebar of [categories](#categories-and-archive) files
+them, and archived rooms wait in an *Archived* section below the grid.
 
 Since `IRIS-NG-v2.10.0` a room's tabs run Board, Stream, Scope, Decisions, Summary, Timelines,
 Tasks, Notes, SitReps, Cases, Members, Teams and Correlation, and a room opens on its
 [Board](#the-board); `?pane=<tab>` in the address opens another tab.
+Since `IRIS-NG-v2.12.0` the **Datastore** button in the room header opens the room's own files
+([Datastore](#datastore)).
 
 ## The one rule that governs everything
 
@@ -32,19 +35,60 @@ where it always was, on the case.
 - **Statuses**: *open*, *active*, *standby*, *closed*. Only a closed room is read-only.
   Closing a room that was promoted from a correlation group frees that group to be
   promoted again.
+  Archiving is not a status: an archived room keeps its own (see
+  [Categories and archive](#categories-and-archive)).
 - **Deleting a room is lead-only** and removes the room and its own content (stream,
-  tasks, notes, SitReps, room timelines). Linked cases are untouched — the room only
+  tasks, notes, SitReps, room timelines, the files of the Stream and the datastore). Linked cases are untouched — the room only
   ever referenced them.
 - **Guests** *(since `IRIS-NG-v2.4.0`)* Outside participants — the affected
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
   at responder level on the room's own content (stream, polls, room tasks, room notes,
-  SitRep drafts, room timelines, teams, ICS forms; since `IRIS-NG-v2.10.0` they read the Decisions and Board
+  SitRep drafts, room timelines, teams, ICS forms, and since `IRIS-NG-v2.12.0` the [datastore](#datastore)
+  apart from copying to a case; since `IRIS-NG-v2.10.0` they read the Decisions and Board
   tabs and change nothing, and get no Scope tab), see every attached case read-only
   (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
-  revoke, or when the room closes. Rooms also carry a
+  revoke, or when the room closes (archiving it does not). Rooms also carry a
   **slug** (Edit dialog) for their portal address. Everything about them is on
   [Guest Portal](Guest-Portal).
+
+## Categories and archive
+
+*(Since `IRIS-NG-v2.12.0`.)*
+
+**Categories** file rooms on the War Rooms page. Its sidebar lists *All*, *Uncategorised* and one
+entry per category, each with the number of rooms in it; picking one filters the grid, and your
+choice is remembered in your browser. The list is shared by everyone:
+
+- Anyone signed in adds a category (*+* at the top of the sidebar) or renames one (the pencil).
+  A name has 1 to 64 characters and is unique whatever its letter case; there can be 200
+  categories.
+- Deleting a category (the bin) is for the person who created it or a server administrator. Its
+  rooms become uncategorised; nothing else changes.
+- A room's **leads** file it: drag its card onto a category (or onto *Uncategorised*), or pick one
+  from the card's **Move** menu. The *New war room* dialog files a new room as it is created
+  (*Category (optional)*).
+
+**Archiving** takes a room off the list and changes nothing in it. Archived is neither closed nor
+deleted:
+
+| | Closed | Archived | Deleted |
+|---|---|---|---|
+| On the War Rooms page | in the grid (the *Closed* chip lists them) | in the *Archived* section | no |
+| Content | read-only | unchanged (read-only only if the room is also closed) | gone |
+| Guests | lose access until the room is reopened | keep their access | gone |
+| Undo | choose another status | *Restore* | none |
+
+A lead archives a room with **Archive** on its card or in its header, and brings it back with
+**Restore** - on its card in the *Archived* section, or in the banner an archived room shows at the
+top ("This room is archived ... It keeps its state and works as usual; it is only off the War
+Rooms list."). The room keeps its status, members, guests, cases and content, and still opens from
+its address and its notifications. The *Archived* section at the bottom of the War Rooms page opens
+on a click, follows the selected category and status chip, and gives each room the date it was
+archived. Archiving, restoring and filing each write a line in the room's activity log
+([the Stream's Activity panel](#the-stream)).
+
+As everywhere in war rooms, a server administrator who is not a member of a room acts as its lead.
 
 ## The stream
 
@@ -116,7 +160,8 @@ In the chat:
   picture attaches files to a message — ten at most, 25 MB each. A picture shows in the
   message; every other file downloads. Files are kept with the server's datastore (the
   `server_data` volume, under `datastore/war-rooms/room-<id>/`, so a backup of that volume holds
-  them) and removed with the room.
+  them) and removed with the room. Since `IRIS-NG-v2.12.0` the room's [Datastore](#datastore) lists them
+  under *Stream attachments* and keeps larger files (100 MB each) in folders of its own.
 - **Emoji**: the smiley inserts one, and `:name` completes one as you type (`:tada:`).
 - **@mentions** autocomplete over the room's members (by login) and its teams (by
   slug). A mention notifies — including a self-mention, since typing a login is an
@@ -182,6 +227,45 @@ tab the same way. Opening the Stream shows its newest message.
   sparkle icons in the Notes rail header run the seed and the AI pass on demand, and
   each ICS note downloads as the filled official FEMA PDF (since `IRIS-NG-v2.2.0`). Full
   detail on the [ICS Forms](ICS-Forms) page.
+
+## Datastore
+
+*(Since `IRIS-NG-v2.12.0`.)* **Datastore** in the room header opens the room's own files: a folder
+tree on the left (*Room files*, its folders with their file counts, and *Stream attachments*) and,
+on the right, the files of the selected folder with their size, when they were added and by whom,
+their description and tags.
+
+| Who | What |
+|---|---|
+| Observers | Browse, search and download |
+| Responders, leads and guests | Also upload, edit (name, description, tags), replace the contents, move files, and create, rename and move folders |
+| Whoever created a file or folder, and the room's leads | Delete it |
+| Responders and leads, not guests | Copy a file to a case |
+
+- **Upload** (or drop files on the list) takes up to 20 files at once, 100 MB each, into the folder
+  you are in. **Edit** changes a file's name, description and comma-separated tags, and can replace
+  its contents.
+- **Folders** nest eight deep at most, 500 per room; a folder's name is unique in its parent
+  whatever its letter case. **Deleting a folder deletes no file**: what it holds moves up one
+  level, and a subfolder whose name is taken there gets a number added.
+- **Search** looks through every folder of the room's files at once (names, descriptions and tags;
+  not the Stream attachments) and shows each file's folder.
+- **Stream attachments** lists the files attached to messages in the [Stream](#the-stream) that have
+  not been deleted, read-only: they download, link and copy to a case like the others and are managed in
+  the Stream.
+- **Copy as Markdown link** copies a Markdown link to the file, to paste into a room note, a SitRep
+  or the chat.
+- **Copy to a case** puts a copy in the datastore of a case attached to the room, in a folder named
+  *War rooms*, described as `Copied from war room WR#<id> (<name>)` followed by the file's own
+  description, with its tags; the room keeps its own copy, and the case's activity log
+  records the copy. It needs full access to that case; the dialog lists the attached cases you can
+  open.
+- A **closed** room's datastore is read-only. Every upload, change, move and deletion writes a line
+  in the room's activity log.
+
+The files are kept with the Stream's, in the `server_data` volume under
+`datastore/war-rooms/room-<id>/datastore/`, and are removed with the room. They are served as
+downloads, never run in the page ([Security](Security)).
 
 ## The Summary tab
 

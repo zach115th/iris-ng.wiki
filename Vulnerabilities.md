@@ -104,6 +104,10 @@ assets, with the Exposure column counting that case's findings; with *Affected o
 the entries still open in that case. The filter offers the cases you can open that hold
 findings.
 
+Since `IRIS-NG-v2.12.0` the case's **Graph** tab draws the open findings as its Vulnerabilities
+layer: one node per entry, coloured by severity and linked to the assets it is open on
+([Knowledge Map](Knowledge-Map#the-vulnerabilities-layer)).
+
 ### On a registry entry
 
 A customer's [registry](Customer-Asset-Registry#the-detail-panel) entry has a

@@ -267,6 +267,15 @@ from a closed set (`v === 'thread' ? 'thread' : 'main'`, the Stream's `attachSlo
 `String(parseInt(v, 10))`, a lookup in a constant table - or escape it where it is written. A test that hands the
 tested value on (`/^\d+$/.test(v) ? v : ''`) still returns the page's text and does not count.
 
+### Trim a request value before matching it
+
+Code scanning (`py/polynomial-redos`, "Polynomial regular expression used on uncontrolled data")
+flags a pattern such as `\s*\d+\s*` applied to request data, under `re.fullmatch` too. Strip the
+value first and match a bounded pattern: `text = value.strip()`, then `re.fullmatch(r'\d{1,12}', text)`
+(since `IRIS-NG-v2.12.0`, alerts #51-#53). It also keeps the pattern and the parser in agreement:
+Python's `\s` and `str.strip()` count U+001C-U+001F as whitespace and `int()` does not, so a value
+that `\s*\d+\s*` accepted could still make `int()` raise.
+
 ### Chart.js in a hidden Bootstrap tab
 
 Defer chart rendering to `shown.bs.tab` — hidden tab panes have `offsetWidth = 0` and
