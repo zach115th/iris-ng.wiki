@@ -52,6 +52,15 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.12.1
+
+No migration.
+
+| Family | Notes | Page |
+|---|---|---|
+| Vulnerability tags | `POST /api/v2/manage/vulnerabilities` and `PUT …/<id>` take `tags` as comma-separated text or a list (a list element holding a comma is split). Commas and line breaks separate tags; a `\|` belongs to the tag (it separated tags before). A tag runs up to 512 characters (64 before) and an entry holds at most 30; more is a 400. Each tag of a saved entry joins the server's tag list, the one `GET /manage/tags/suggest` completes from, as case-object tags do | [Vulnerabilities](Vulnerabilities#the-catalogue) |
+| Custom dashboards | `GET /api/v2/custom-dashboards/<key>/data`, `POST /api/v2/custom-dashboards/preview` and the dashboard pages leave out the cases of the IrisInitialClient customer, what those cases hold and its alerts; `GET /api/v2/custom-dashboards/schema` and a dashboard's filter bar no longer offer that customer or its cases | [Custom Dashboards](Custom-Dashboards#sharing-and-access) |
+
 ## Added in IRIS-NG-v2.12.0
 
 Migration `b7e2c9f4a1d6`, additive. A browser `POST` carries `csrf_token` in the body, as everywhere.

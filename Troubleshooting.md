@@ -887,6 +887,16 @@ tokens and reported this as *AI backend returned empty response (finish_reason=l
 the first attempt, for every object type; a reply that started but was cut off before its
 JSON closed now says *truncated* instead of *did not return JSON*.
 
+## Dashboards
+
+### A dashboard counts fewer cases than I can open
+
+Since `IRIS-NG-v2.12.1` every [custom dashboard](Custom-Dashboards#sharing-and-access), the built-in Statistics
+included, leaves out the IrisInitialClient customer: the bootstrap customer kept for testing. Its cases, what they
+hold and its alerts count nowhere, and the Customer filter does not offer it; [Metrics](Dashboard-Analytics#metrics)
+has always left it out. If a real case was filed under it, give the case its customer in the case's information
+window (Edit); it counts from the next load.
+
 ## Help icons, lists and timeline files
 
 ### No (i) icons on any page

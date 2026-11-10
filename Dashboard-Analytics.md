@@ -37,6 +37,10 @@ Canceled takes a task off that list.
 
 `GET /api/v2/dashboard/metrics?start=&end=&ci_year=&tag_year=`
 
+Figures count every case on the server, not only the cases you can open, and leave out the cases of the
+IrisInitialClient bootstrap customer, kept for testing. The [custom dashboards](Custom-Dashboards#sharing-and-access)
+leave it out too since `IRIS-NG-v2.12.1`.
+
 ### Sectors card
 
 Counts cases in each DHS CIIP sector (and other configured sectors) for the selected

@@ -34,6 +34,11 @@ One entry per vulnerability, shared by every case, registry entry and war room.
   vendor and versions optional — the catalogue's Vendor and Product filters read them),
   **references**, **aliases**, **TLP** and **tags**.
 
+**Tags** work as on every other tag field (since `IRIS-NG-v2.12.1`): press Enter after each one, or pick a
+suggestion - the tags already used on this server and those of the bundled MISP catalog. A tag still being typed
+when you save is kept. On save each tag joins the server's tag list, so it is suggested on cases, IOCs, assets and
+every other tag field too. A tag runs up to 512 characters, and an entry holds at most 30.
+
 The list filters by text (identifier, title, description, tags, aliases, products), severity, kind,
 vendor, product, case, KEV and private, with **Affected only** for entries that still have
 an open finding you can see. The **Exposure** column counts where each entry is recorded,
