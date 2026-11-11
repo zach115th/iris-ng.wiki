@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.12.1`, appVersion `IRIS-NG-v2.12.1`).
+(chart `1.13.0`, appVersion `IRIS-NG-v2.13.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, and a normal cluster volume instead of a node-local one.
@@ -39,8 +39,8 @@ unaffected.
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.12.1
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.12.1
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.13.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.13.0
 ```
 
 > **The image tag matches the release name** under the current

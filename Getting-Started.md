@@ -291,6 +291,8 @@ in `task_hook_wrapper` before any module's `hooks_handler` runs.
 2. Sign in with the admin credentials from `.env`
 3. Go to `/manage/modules` → enable **IrisMISPSync** if you have a MISP instance
 4. Go to `/manage/settings` → AI tab → enter your LM Studio (or cloud) backend URL
+5. New to IRIS? **Tutorials** in the user menu walks you through a first investigation, alert triage and more on
+   the real pages - see [Tutorials](Tutorials)
 
 > **Going beyond a local lab?** Work through the checklist in [Security](Security) before
 > the instance is reachable by anyone else. The short version: change every credential in

@@ -718,6 +718,15 @@ If a new dependency starts importing `pkg_resources`, add a target to
 CLI-only entry points (`qrcode`) and test apps (`werkzeug`) are not on the
 application path and need no patch.
 
+### A control a tutorial points at keeps its name
+
+The [built-in tutorials](Tutorials#names-to-point-at) (`source/app/resources/tutorials/*.json`) reach the
+page through `data-tour` names and element ids: `case-quick-add`, `#case_name`, `#ioc_value`… Rename
+one and the step's outline vanishes, an element step never completes and a Fill button finds nothing -
+no error anywhere. Grep `resources/tutorials/` before renaming a control, and add a `data-tour` name to a
+control a tutorial needs rather than relying on a class. A step that waits on a request names the path
+the page sends (without its query): moving a form to another route breaks it the same way.
+
 ---
 
 ## Adding new features

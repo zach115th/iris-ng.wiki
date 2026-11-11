@@ -919,6 +919,32 @@ was entered in, and the import reads the time in that offset, so events entered 
 non-zero offset move by it. Download the timeline again from 2.9.0 or later and import that
 file; events entered in UTC (`+00:00`) were never affected.
 
+## Tutorials
+
+### The tutorial panel says *Waiting for you…* and does not move on
+
+The step finishes when what it waits for happens: an element appears, a page opens, or IRIS saves
+something - a save the server refuses does not count. **Take me there** opens the page the step is
+about. **Skip** marks the step done by hand, except on a step whose result the next steps need (the
+id of the case it opens, for example): there, do the step. See [Tutorials](Tutorials#running-a-tutorial).
+
+### A Fill button says "That field is not on the page yet: open the form first."
+
+The value goes into a field of a form that is not open. Open it (the step's outline usually points at
+the button that does), then click **Fill** again.
+
+### The clean-up does not offer to delete the case
+
+It offers only what you created after the tutorial started, with the right you already have to delete
+it, and says why otherwise. A case you opened before starting, someone else's, or one you cannot open
+with full access stays; delete it from the case's own menu if you should. See
+[Practice data and clean-up](Tutorials#practice-data-and-clean-up).
+
+### A built-in tutorial is missing from the list
+
+A server administrator saved a version of it and unpublished that version (Settings → Tutorials shows
+it as *Hidden*), or the tutorial is for administrators only.
+
 ## Database
 
 ### After migrating from vanilla DFIR-IRIS, no account can log in
