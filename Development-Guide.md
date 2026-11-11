@@ -267,6 +267,12 @@ from a closed set (`v === 'thread' ? 'thread' : 'main'`, the Stream's `attachSlo
 `String(parseInt(v, 10))`, a lookup in a constant table - or escape it where it is written. A test that hands the
 tested value on (`/^\d+$/.test(v) ? v : ''`) still returns the page's text and does not count.
 
+Browser storage passes that on: a value a script stores in `sessionStorage` or `localStorage` and reads back is,
+to code scanning, the value it was stored from - a value taken from the page address is followed through the
+storage key into markup (`js/xss`, "Client-side cross-site scripting"). Rebuild what you read back from storage
+the same way: the tutorial panel parses its saved step into a whole number and keeps a saved value only under the
+rules of a captured value (`readPending()`, since `IRIS-NG-v2.13.1`).
+
 ### Trim a request value before matching it
 
 Code scanning (`py/polynomial-redos`, "Polynomial regular expression used on uncontrolled data")
