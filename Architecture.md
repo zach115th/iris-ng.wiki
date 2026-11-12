@@ -57,8 +57,9 @@ legacy shape) returns `undefined`. Read the body as-is: `Array.isArray(resp) ? r
 
 ## Svelte + Jinja hybrid frontend
 
-IRIS-NG v2.5.0-beta.1 introduced a Svelte 5 + Tailwind + shadcn-svelte frontend under
-`ui/`. Legacy page templates are Jinja (`source/app/blueprints/pages/`).
+IRIS-NG v2.5.0-beta.1 introduced a Svelte 5 frontend under `ui/`; the Tailwind / shadcn-svelte
+scaffolding that came with it was never used by a page and was removed in `IRIS-NG-v2.13.2`.
+Legacy page templates are Jinja (`source/app/blueprints/pages/`).
 
 - **Bundled JS** (`ui/src/pages/*.js` → Vite → image) — changes require an image rebuild
 - **Static assets** (`ui/public/assets/`) — baked into the image at build time; deploy

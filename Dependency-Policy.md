@@ -16,7 +16,9 @@ being closed, this is the page.
 | **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
 | **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
 | **marshmallow-sqlalchemy** | 1.5.x | 1.6.0 requires marshmallow 4, so it moves with the marshmallow migration |
-| **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet |
+| **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet; pymisp 3 waits on it |
+| **celery** | 5.6.x | 5.7 stores task results as JSON, which the status the module hooks return cannot be |
+| **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
 | **Chart.js** | 2.x | Chart.js 3 and later are a rewrite: the copied file is gone and every chart's options changed |
 
 ### PostgreSQL
@@ -125,6 +127,28 @@ PEP 495 for times inside a daylight-saving gap (the offset from before the trans
 of a bundled copy, and `tz.TZPATHS` removed. That move needs a before/after check of date
 parsing with named zones, offsets and DST gaps.
 
+Two more updates now wait on it. **pymisp 3.0** (the MISP module's client) requires
+`python-dateutil>=3.0.0`, and **celery 5.7.0** pins `python-dateutil==2.9.0.post0` exactly (celery's
+development branch already relaxes that pin again). graphene's only use of dateutil parses `DateTime`
+*inputs*, and IRIS's GraphQL schema takes none, so dateutil 3 would not change `/graphql` for IRIS.
+
+### celery
+
+celery is held at **5.6.x**. celery 5.7's database result backend, the one IRIS uses, encodes task
+results with the configured result serializer (JSON here) instead of pickling them. The module hooks,
+the import pipelines and the AI job runner return a status object JSON cannot encode, so under 5.7 each
+of those tasks would be stored as failed: the work itself still runs, but DIM Tasks would report a
+failure and lose the module's own verdict and logs. Results stored by 5.6 still read on 5.7, and 5.7 adds
+its new result-table columns by itself. The hold lifts once that status is stored in a JSON-safe form;
+5.6.x patch releases keep coming. (See also the [Development Guide](Development-Guide#celerys-database-result-backend-stores-results-as-pickles).)
+
+### pymisp
+
+pymisp, the MISP client of the bundled MISP module, is held at **2.5.x**: pymisp 3.0 requires
+python-dateutil 3, so the update cannot install (see above). Nothing else in 3.0 reaches IRIS: the
+search and request code the module uses is unchanged, and it connects to an older MISP server the same
+way, logging only that the server recommends an older PyMISP. It moves together with python-dateutil.
+
 ### Chart.js
 
 The charts on the Dashboards, Inventory and Metrics pages are written for Chart.js 2. Version
@@ -142,9 +166,9 @@ The charts on the Dashboards, Inventory and Metrics pages are written for Chart.
 
 ## Kept current
 
-Everything else tracks its latest release, including `alembic`, `celery`, `Flask` and
-its extensions, `cryptography`, `requests`, the nginx base image, and Python's 3.12 patch
-releases.
+Everything else tracks its latest release, including `alembic`, `Flask` and its extensions,
+`cryptography`, `requests`, the nginx base image, and Python's 3.12 patch releases (celery
+within 5.6.x, see above).
 Dependency updates arrive grouped (Python, npm, GitHub Actions, base images), are applied
 in the development tree, validated against a running stack — a rebuilt image, a lockstep
 restart, before/after behaviour snapshots — and published; a proposed update that only
@@ -182,7 +206,11 @@ forms byte-for-byte the same as 6.19.0, and 6.21.1 (`IRIS-NG-v2.8.3`) and 6.21.2
 (`IRIS-NG-v2.8.4`), which closed nine more of those advisories between them, did the same.
 6.21.4 (`IRIS-NG-v2.9.2`, seven more) also changed how pypdf copies a document's internal
 dictionaries, which every export runs; counting the calls showed that code running thousands
-of times per set of forms, and the seven forms again came out the same.
+of times per set of forms, and the seven forms again came out the same. 7.0.1
+(`IRIS-NG-v2.13.2`) is a major version: it removes deprecated calls (none of which the export uses),
+makes file identifiers random (the export writes none) and closes five more advisories - 7.0.0, the
+version proposed, still lacked one of them, so the update went straight to 7.0.1. The seven forms came
+out the same again, ICS 204 byte for byte.
 
 **Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
 idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
@@ -304,6 +332,10 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   shapes three do — a `#` line directly under a list item, a tab after a quote's `>`, an HTML
   block opened with a tab — each one a named fix. The rest of that update (autoprefixer,
   svelte) left every built file byte-identical, which is the check for a bundler-side bump.
+  18.1.3 (`IRIS-NG-v2.13.2`) fixes a quadratic scan over unmatched emphasis markers: marked's own
+  fixtures (thousands of unmatched `*`, `_` or `~`) took 1.8 to 7.5 seconds to render on 18.1.2 and
+  under 20 ms on 18.1.3; of 22 note shapes, one renders differently (`xwww.example.org` is no longer
+  a link).
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
@@ -330,7 +362,9 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   build never sees, and the shipped images run no Node. The second one shows the other trap:
   the fix exists only on the 7.x line while Tailwind CSS 3 declares 6.x, so a plain bump cannot
   move it — the lockfile pins 7.1.6 through an npm `overrides` entry, and the control was that
-  the compiled Tailwind stylesheet is byte-identical with the forced version.
+  the compiled Tailwind stylesheet is byte-identical with the forced version. Tailwind itself was
+  removed in `IRIS-NG-v2.13.2` (no page used it, and the built UI is byte-identical without it); the
+  override stays, because the linter's Svelte parser still installs the package.
 - `minimatch` (`IRIS-NG-v2.9.4`) is the same trap in the linter. Its advisory (a crafted glob
   multiplying into pattern variants when `optimizationLevel` is 2) is fixed only in 11.x, while
   eslint declares 10.x. eslint never sets that option and matches only the repository's own
@@ -339,6 +373,13 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   eslint's own output — the same files linted with the same findings — and every pattern of the
   eslint configuration matched against every path of the tree, fully and partially, with the
   same result under both versions.
+- `vite` (`IRIS-NG-v2.13.2`) carried a critical advisory (GHSA-p4f5-76q4-ffq7) that only a Vite
+  *development server* exposed to the network could hit; IRIS builds with `vite build` and never
+  runs one. The grouped update proposed 8.3.6, which still had it - the fix, 8.3.7, was already
+  out - so check the package's own repository advisories, not only the version an update proposes
+  (`npm audit` and OSV did not list it yet). The advisory's own steps, run against a development
+  server bound to localhost, read a file outside the project on 8.3.5 and 8.3.6 and were refused on
+  8.3.7.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
 control applies.
@@ -348,7 +389,8 @@ prints "up to date" while leaving the vulnerable copy on disk, so `npm audit` �
 the lockfile — reports clean while a local build still uses the old version. Run `npm ci`
 before testing.
 
-**`npm run lint` already fails on an unmodified tree** (94 errors) and there is no eslint job
+**`npm run lint` already fails on an unmodified tree** (88 errors since `IRIS-NG-v2.13.2`, 94
+before it - six were in the removed Tailwind scaffolding) and there is no eslint job
 in CI, so eslint-only bumps are inert by construction. Use the error count as the control:
 unchanged means the bump changed nothing.
 

@@ -631,6 +631,13 @@ Two consequences:
   code built on that assumption shipped a defect: every row of the DIM Tasks list rendered
   its raw result blob as its state, so every task displayed the failure icon.
 
+This is celery 5.6's behaviour. celery 5.7 encodes the database backend's results with
+`result_serializer` as well, and the module hooks, the import pipelines and the AI job runner return an
+`IrisInterfaceStatus`, which JSON cannot encode: under 5.7 each of those tasks would be stored as
+failed (`EncodeError`). That is why celery is held at 5.6.x ([Dependency Policy](Dependency-Policy#celery));
+moving to 5.7 needs a JSON-safe form of that status first. Rows 5.6 wrote still read on 5.7, which falls
+back to unpickling a row that starts with the pickle marker.
+
 **Checking whether a pickle sink survives needs a parser, not a grep.** `grep -c pickle` on
 the fixed file returns 3, all of them comments explaining why not to reintroduce it, and a
 pattern like `^\s*.*pickle\.loads\(` matches those comments too — `.*` swallows the `#`.
