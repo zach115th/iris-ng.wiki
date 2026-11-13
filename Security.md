@@ -65,7 +65,10 @@ Since `IRIS-NG-v2.10.0` a third reaches the internet only when a user asks: *Fil
 send one GET carrying the CVE id to cve.org's CVE Services API, through the same proxy;
 Server Settings → System → *Look up CVEs on cve.org* turns it off.
 
-**Passwords** use bcrypt, which generates a per-password salt. `.iris-case` exports use
+**Passwords** use bcrypt, which generates a per-password salt. As in every bcrypt
+implementation, only the first 72 bytes of a password count (a character outside plain ASCII
+takes two or more); before `IRIS-NG-v2.13.3` a longer password could not be set and could not be
+used to log in. `.iris-case` exports use
 AES-256-GCM with PBKDF2-HMAC-SHA256 at 600,000 iterations, and the iteration count carried
 in the file is range-checked on import so a crafted file cannot force either a weak key or
 a CPU exhaustion.

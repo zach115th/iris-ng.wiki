@@ -219,7 +219,17 @@ pin sat inside the metadata of the vendored `evtx2splunk` wheel (`Requires-Dist:
 that one line of the wheel's metadata and pinned idna in `requirements.txt`, where it is now
 tracked. Before calling a set of alerts "all addressed", check what the built image actually
 contains: GitHub's dependency-graph SBOM for the repository, and `pip list` of the pulled
-image, both run through OSV.
+image, both run through OSV. The `evtx2splunk` wheel itself left the image in `IRIS-NG-v2.13.3`,
+with the EVTX import module that installed it, and the same one-line metadata repack dropped a
+`pyunpack` requirement that the bundled Seika module's wheel declared and never imported.
+
+**A dependency nothing pins can change under you.** Flask-Bcrypt accepts any bcrypt from 3.1.1
+on, so every v2 image installed bcrypt 5, which refuses a password over 72 bytes where earlier
+versions silently used its first 72: until `IRIS-NG-v2.13.3`, setting a longer password, or
+logging in with one hashed before, failed with an error. bcrypt is now a direct requirement, and
+IRIS cuts the password to its first 72 bytes before hashing and before checking, exactly as
+bcrypt 4 did, so every stored hash still verifies. A transitive package's new major version is a
+change like any other: read its release notes.
 
 **Pin base images to a version, never `latest`.** `docker compose up --build` reuses a cached
 `latest` image instead of downloading the current one, so a Dockerfile that starts from
@@ -335,7 +345,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   18.1.3 (`IRIS-NG-v2.13.2`) fixes a quadratic scan over unmatched emphasis markers: marked's own
   fixtures (thousands of unmatched `*`, `_` or `~`) took 1.8 to 7.5 seconds to render on 18.1.2 and
   under 20 ms on 18.1.3; of 22 note shapes, one renders differently (`xwww.example.org` is no longer
-  a link).
+  a link). 18.2.0 (`IRIS-NG-v2.13.3`) fixes four parsing cases; the comparison gained marked's own
+  fixtures for two of them, each version against itself still gives zero differences, and of the
+  note shapes one renders differently: an unindented line after a code block or a heading inside a
+  nested list item now starts a paragraph after the list instead of joining the outer item. Notes
+  pass through the sanitiser afterwards, and its output over notes and hostile markup is the same
+  under both versions.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
