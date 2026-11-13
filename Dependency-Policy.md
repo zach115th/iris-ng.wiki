@@ -20,6 +20,8 @@ being closed, this is the page.
 | **celery** | 5.6.x | 5.7 stores task results as JSON, which the status the module hooks return cannot be |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
 | **Chart.js** | 2.x | Chart.js 3 and later are a rewrite: the copied file is gone and every chart's options changed |
+| **RabbitMQ** | 4.x | A major can remove broker features Celery relies on: 4.0 refused queues Celery declares until the app opted out (`IRIS-NG-v2.14.0`) |
+| **actions/download-artifact** | 7.x | v8 stops unzipping artifacts by default; it moves with the CI test jobs that download the image tarballs |
 
 ### PostgreSQL
 
@@ -164,12 +166,36 @@ The charts on the Dashboards, Inventory and Metrics pages are written for Chart.
 2.9.4 carries no open advisory. The migration is planned as a change of its own: copy
 `chart.umd.min.js` to the same path, port each chart, and check every page in a browser.
 
+### RabbitMQ
+
+The broker moved from 3.13 to 4.4 in `IRIS-NG-v2.14.0`: RabbitMQ 3.13's community support
+ended in September 2024 and its image stopped receiving updates. It stayed that long because
+nothing proposed it — the compose files were not among the manifests Dependabot read, so
+the tag never moved. Dependabot reads them now and proposes 4.x minor versions; a major is
+a deliberate move, because it can remove what Celery relies on. RabbitMQ 4 refuses
+transient queues that are not exclusive, the kind Celery declares for each worker's remote
+control and events, so the app declares those exclusive (see the
+[Development Guide](Development-Guide#rabbitmq-4-needs-celerys-control-and-event-queues-exclusive)).
+The broker keeps no data volume, so a version change migrates nothing; replacing it drops
+tasks still queued, which is why `scripts/update.sh` waits for the queues to empty first.
+The Helm chart's `rabbitmq.tag` in `values.yaml` is kept equal to the compose files' tag
+by hand (a comment beside it says so).
+
+### actions/download-artifact
+
+Held at 7. Version 8 stops unzipping artifacts by default and makes a digest mismatch an
+error; the CI test jobs that would download the three image tarballs (`pattern:` +
+`merge-multiple`) are switched off, so v8 moves together with them. The upload side follows
+its majors (upload-artifact 7 since `IRIS-NG-v2.14.0`, Dependabot #186): version 7 added
+optional unzipped uploads, which the workflow does not use.
+
 ## Kept current
 
 Everything else tracks its latest release, including `alembic`, `Flask` and its extensions,
 `cryptography`, `requests`, the nginx base image, and Python's 3.12 patch releases (celery
 within 5.6.x, see above).
-Dependency updates arrive grouped (Python, npm, GitHub Actions, base images), are applied
+Dependency updates arrive grouped (Python, npm, GitHub Actions, base images, the compose
+files' images), are applied
 in the development tree, validated against a running stack — a rebuilt image, a lockstep
 restart, before/after behaviour snapshots — and published; a proposed update that only
 proves the image *builds* has proven nothing yet.

@@ -208,7 +208,7 @@ the reset would lose, fetches, prints what the update brings (commits, database
 migrations, whether the db and nginx images changed, the version before and after),
 backs the database up with `pg_dump` into `backups/` (gitignored; the restore command
 is printed with it), resets the checkout, rebuilds and recreates `app`, `worker`,
-`ai_worker` and `nginx` (and `db` only when its image changed), starts the
+`ai_worker` and `nginx` (and `db` or the RabbitMQ broker only when its image changed), starts the
 [guest-portal](Guest-Portal) tunnel agent when `PORTAL_TUNNEL_AGENT_KEY` is set, and
 waits for the app's ready line. It asks for confirmation once and stops at the first
 failure.
@@ -220,8 +220,16 @@ bash scripts/update.sh --dry-run              # print the plan, change nothing
 bash scripts/update.sh --enable-portal        # also generate the tunnel key and start the agent
 ```
 
-On a checkout that predates the script, fetch the one file first and let it update
-the rest:
+**When an update changes the broker's image** (`IRIS-NG-v2.14.0` moves it from RabbitMQ 3.13
+to 4.4), the broker restarts empty: it keeps no data volume, so tasks still queued are
+lost. Since `IRIS-NG-v2.14.0` the script builds the new images first, then waits up to
+`IRIS_BROKER_DRAIN_TIMEOUT` seconds (default 120) for the task queues to empty; if tasks
+remain it says how many would be lost and asks — `--yes` continues, answering no restores
+the checkout and stops before anything restarts. Update while the instance is idle.
+Earlier scripts replace the broker straight away, so fetch the newest script first (below).
+
+Fetch the newest copy of the script first and let it update the rest — on a checkout
+that predates the script, and before any update, since the script changes with releases:
 
 ```bash
 git fetch origin && git show origin/main:scripts/update.sh > scripts/update.sh
@@ -252,8 +260,8 @@ untouched. The dump is the only road back once a migration has run, so take it e
 time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
 `.env`.)
 
-> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0`, `IRIS-NG-v2.7.0`, `IRIS-NG-v2.8.0`, `IRIS-NG-v2.9.0`, `IRIS-NG-v2.10.0`, `IRIS-NG-v2.11.0` and `IRIS-NG-v2.12.0` each carry database migrations**
-> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0, 2.7.0, 2.8.0 and 2.9.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards, 2.8.0's adds the executive summary's review tables; 2.10.0 carries five, one of them filling each war room's activity log, and adds the `cvss` dependency; 2.11.0 carries two and 2.12.0 one).
+> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0`, `IRIS-NG-v2.7.0`, `IRIS-NG-v2.8.0`, `IRIS-NG-v2.9.0`, `IRIS-NG-v2.10.0`, `IRIS-NG-v2.11.0`, `IRIS-NG-v2.12.0` and `IRIS-NG-v2.13.0` each carry database migrations**
+> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0, 2.7.0, 2.8.0 and 2.9.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards, 2.8.0's adds the executive summary's review tables; 2.10.0 carries five, one of them filling each war room's activity log, and adds the `cvss` dependency; 2.11.0 carries two, 2.12.0 and 2.13.0 one each).
 > Back the database up before those upgrades (migrations are one-way), and keep `--build`:
 > the rebuild is what installs the dependency, bakes the new static assets and rebuilds
 > nginx. `scripts/update.sh` does all of that.

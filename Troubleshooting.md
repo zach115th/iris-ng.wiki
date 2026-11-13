@@ -49,7 +49,9 @@ Something tracked by git was changed in place — usually a compose file or an n
 conf edited by hand. The reset would silently throw that away, so the script refuses.
 Move the change into an override file (`IRIS_COMPOSE_EXTRA="-f my.override.yml"`),
 commit or stash it, or pass `--discard-local` when you mean to drop it. Untracked files
-(`.env`, `backups/`, certificates) never trigger this.
+(`.env`, `backups/`, certificates) never trigger this, and since `IRIS-NG-v2.14.0` neither
+does the script's own file, so fetching a newer `scripts/update.sh` over the old one before
+running it (see [Getting Started](Getting-Started#upgrading-iris-ng)) is fine.
 
 ### `scripts/update.sh` stops with "the app did not report ready"
 
@@ -61,6 +63,22 @@ checkout is already on the new version; fix the cause and run
 or go back by restoring the dump the script wrote to `backups/` (the restore command is
 in its output) and resetting the checkout to the previous commit named in the dump's
 file name.
+
+### Workers restart in a loop after an update: `transient_nonexcl_queues` is deprecated
+
+The worker and AI worker logs repeat
+``Queue.declare: (541) INTERNAL_ERROR - Feature `transient_nonexcl_queues` is deprecated``
+and stop with `RestartFreqExceeded`; the broker's log says the feature "is not permitted
+anymore". Pages load, but no module hook, import, AI job or mail poll runs.
+
+**Cause:** an app image older than `IRIS-NG-v2.14.0` against RabbitMQ 4, the broker of the
+compose files and the Helm chart since `IRIS-NG-v2.14.0`. RabbitMQ 4 refuses the temporary
+queues those workers declare for remote control and events; `IRIS-NG-v2.14.0` declares them
+exclusive. It happens when an older image is pinned with the newer compose files or chart
+(`APP_IMAGE_TAG` in `.env`, or `irisapp.tag` / `irisworker.tag` / `irisaiworker.tag` on Helm).
+
+**Fix:** run the app image of the same release as the compose files or chart — remove the
+pin. Going back to an earlier release means its compose files too, which name RabbitMQ 3.13.
 
 ### After an upgrade, background tasks fail but the app looks fine
 
@@ -123,6 +141,13 @@ helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/<TAG
 
 Every published release attaches a chart whose image tags match its own images. See
 [Kubernetes](Kubernetes).
+
+### Every page answers 404 through the Helm chart's Ingress
+
+Charts before `1.14.0` route `/(.*)`, an ingress-nginx regular expression that other
+controllers read literally — on Traefik nothing matches. Chart `1.14.0` routes `/` with
+`pathType: Prefix` for any controller. Upgrade the chart and copy its `ingress` section into
+your values file; see [Kubernetes](Kubernetes#upgrading-the-chart).
 
 ---
 

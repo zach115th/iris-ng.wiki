@@ -1,14 +1,17 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.13.3`, appVersion `IRIS-NG-v2.13.3`).
+(chart `1.14.0`, appVersion `IRIS-NG-v2.14.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
-> deployment, and a normal cluster volume instead of a node-local one.
-> **Verified on a live single-node cluster (kind, Kubernetes 1.34)** — all five pods
-> reach `Running`, the schema is created, and the app serves HTTP 200. It has **not**
-> been tested on a managed multi-node cluster, where node rescheduling and a real CSI
-> driver are the parts that differ. See [Test results](#test-results).
+> deployment, a normal cluster volume instead of a node-local one, and (since chart
+> `1.14.0`) an Ingress that works with any controller. **Verified on live single-node
+> clusters (kind):** on Kubernetes 1.34 all five pods reach `Running`, the schema is
+> created and the app serves HTTP 200; chart `1.14.0` on Kubernetes 1.37, behind Traefik,
+> serves the login page, signs the administrator in and accepts a 60 MB request through
+> the Ingress. It has **not** been tested on a managed multi-node cluster, where node
+> rescheduling and a real CSI driver are the parts that differ. See
+> [Test results](#test-results).
 > [Docker Compose on a single host](#simpler-docker-compose-on-one-host) remains the
 > configuration this project tests continuously.
 
@@ -30,8 +33,8 @@ anonymously — no registry secret needed.
 iris-ng images and the templates fall back to the chart's own `appVersion`, so a
 packaged chart always deploys the release it shipped with. Override per component
 if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
-`postgres.tag`); `rabbitmq` is an upstream image on its own version and is
-unaffected.
+`postgres.tag`); `rabbitmq` is the official RabbitMQ image on its own version
+(`rabbitmq:4.4-management-alpine` since chart `1.14.0`) and is unaffected.
 
 > Charts attached to releases before `IRIS-NG-v1.0.1` **did** pin, and the one
 > attached to `IRIS-NG-v1.0.0` pinned the *previous* release's images — installing
@@ -39,8 +42,8 @@ unaffected.
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.13.3
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.13.3
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.14.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.14.0
 ```
 
 > **The image tag matches the release name** under the current
@@ -50,34 +53,61 @@ docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.13.3
 The `app` image runs three roles; the entrypoint target selects which. There is no
 `nginx` deployment — the ingress controller terminates TLS in its place.
 
+## Requirements
+
+- **Kubernetes 1.19 or later** (`kubeVersion` in `Chart.yaml`, for the `networking.k8s.io/v1`
+  Ingress) — in practice a version your provider still supports.
+- **Helm 4.** Helm 3 still works, but its security fixes end on 2027-02-10.
+- **An Ingress controller and its IngressClass** (`kubectl get ingressclass`). ingress-nginx,
+  which earlier versions of this page installed, was retired in March 2026 and receives no
+  more fixes; use a maintained controller — Traefik, HAProxy Ingress, the F5 NGINX Ingress
+  Controller, Contour, or your cloud provider's.
+- **A default StorageClass**, or set `postgres.persistence.storageClass` (see Persistence
+  below).
+
 ## Installing
 
 ```bash
 git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
 
-# Ingress controller (once per cluster)
-helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-helm install ingress ingress-nginx/ingress-nginx -n iris --create-namespace
+# An Ingress controller, once per cluster, if it has none - Traefik for example,
+# made the cluster's default IngressClass:
+helm repo add traefik https://traefik.github.io/charts
+helm install traefik traefik/traefik -n traefik --create-namespace --set ingressClass.isDefaultClass=true
 
 cp deploy/kubernetes/charts/values.yaml my-values.yaml
 $EDITOR my-values.yaml          # see "What you must change" below
 
-helm install iris-ng ./deploy/kubernetes/charts -n iris -f my-values.yaml
+helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my-values.yaml
 ```
 
-Point DNS at the ingress load balancer once it has an external IP:
+Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-kubectl get svc -n iris ingress-ingress-nginx-controller
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.14.0/iris-web-1.14.0.tgz \
+  -n iris --create-namespace -f my-values.yaml
+```
+
+The app applies its database migrations when it starts; the first start takes a few
+minutes. Then point DNS at the address the controller gives the Ingress:
+
+```bash
+kubectl get ingress -n iris
 ```
 
 ## What you must change
 
-The chart installs with defaults, but three things are placeholders you are expected
-to replace.
+The chart installs with defaults, but these are placeholders you are expected to
+replace or check.
 
 **The ingress hostname.** `ingress.hosts[0].host` and `ingress.tls[0].hosts[0]` both
 default to `iris.example.com`.
+
+**The Ingress class and certificate.** `ingress.className` names your controller's
+IngressClass; leave it empty to use the cluster's default class (Kubernetes writes the
+default into the Ingress when it is created). `ingress.tls[0].secretName` is a TLS Secret
+for the hostname in the release's namespace (`kubectl create secret tls ...`, or
+cert-manager); remove `tls` if the controller provides the certificate itself.
 
 **Every secret.** `IRIS_SECRET_KEY`, `IRIS_SECURITY_PASSWORD_SALT`, the Postgres
 passwords and `IRIS_ADM_PASSWORD` all ship with well-known development values, and
@@ -85,6 +115,48 @@ they appear in `values.yaml` in plaintext. Change them, and prefer wiring them t
 Kubernetes Secret rather than committing a filled-in values file.
 
 **Storage size.** `postgres.persistence.size` defaults to 20 GiB.
+
+## Settings that depend on your controller
+
+The chart sets nothing controller-specific; such settings go in `ingress.annotations` (the
+chart quotes each value, so numbers and booleans arrive as the strings annotations must be).
+
+- **Uploads.** Timeline imports and datastore files can be hundreds of megabytes. A
+  controller that limits the request body needs the limit raised for this Ingress — the
+  F5 NGINX Ingress Controller, for example, with `nginx.org/client-max-body-size: "0"`
+  (no limit). Traefik sets no limit by default.
+- **Long requests.** A synchronous AI request can take up to ten minutes; raise the
+  controller's read timeout for the app's responses where it has one (F5 NGINX:
+  `nginx.org/proxy-read-timeout: "600s"`).
+- **HTTP to HTTPS.** Redirecting plain HTTP is a controller setting (an entry-point or
+  annotation option), not part of the chart.
+- **Your own Ingress.** `ingress.enabled: false` leaves the chart's out (honoured since
+  chart `1.14.0`).
+
+## Upgrading the chart
+
+```bash
+kubectl exec -n iris deploy/postgres -- pg_dump -U postgres -Fc iris_db > iris.dump
+helm upgrade iris-ng ./deploy/kubernetes/charts -n iris -f my-values.yaml
+```
+
+Take the dump first: a migration is one-way. RabbitMQ keeps no volume, so an upgrade that
+changes its image (chart `1.14.0` moves it from 3.13 to 4.4) starts it with empty queues —
+upgrade when no background task is waiting. Keep the app, worker and AI worker on the
+chart's own image: from chart `1.14.0` on, workers older than `IRIS-NG-v2.14.0` cannot start
+on its broker, so do not pin an older `irisapp.tag`, `irisworker.tag` or `irisaiworker.tag`.
+
+**From chart `1.13.3` or earlier,** the Ingress changed:
+
+- The old path `/(.*)` was an ingress-nginx regular expression; other controllers read it
+  literally, and on Traefik it served nothing (404 for every page). The new path is `/` with
+  `pathType: Prefix`. A values file kept from an earlier chart keeps its own path and
+  annotations, so copy the new `ingress` section from `values.yaml` into it.
+- The chart no longer sets `className: nginx` or ingress-nginx annotations. Set
+  `ingress.className` (or leave it empty for the default class) and put what your controller
+  needs in `ingress.annotations`. Still on ingress-nginx for now? Keep `className: nginx`,
+  and leave `nginx.ingress.kubernetes.io/rewrite-target: /$1` behind: it rewrote the old
+  path's capture group, which `/` does not have.
 
 ## Persistence — read this before storing real cases
 
@@ -182,8 +254,26 @@ Full walkthrough in [Getting Started](Getting-Started).
 
 ## Test results
 
-Verified on **kind, Kubernetes 1.34, single node**, installing with the shipped
-defaults and no overrides:
+### Chart `1.14.0` (kind v0.33.0, Kubernetes 1.37, single node)
+
+Traefik installed as the cluster's default IngressClass, the chart with its shipped
+values, and the app, worker and AI worker on an image built from the `IRIS-NG-v2.14.0`
+code (the published release images were booted separately, with Docker Compose):
+
+| Check | Result |
+|---|---|
+| The previous chart's path (`/(.*)`, `pathType: Prefix`) to a test service | `404` for `/` and `/login` (the new `/`: `200`) |
+| App pod | reports ready |
+| Broker | `rabbitmq:4.4-management-alpine` |
+| Worker + AI worker | both answer `celery inspect ping` |
+| The Ingress | created without a class; Kubernetes stored the default (`traefik`) |
+| `GET /login` through the Ingress | `HTTP 200` with the login form |
+| Administrator login through the Ingress | `302` into the application |
+| A 60 MB request body through the Ingress | not refused (no `413`) |
+
+### First test (kind, Kubernetes 1.34, single node)
+
+Installing with the shipped defaults and no overrides:
 
 | Check | Result |
 |---|---|
@@ -200,8 +290,8 @@ That last Postgres row is the meaningful one: password auth is enforced *and* th
 application authenticates, which could not happen while the env var was misspelled.
 
 **Not covered:** any managed multi-node cluster. Node rescheduling, a real CSI
-driver, ingress-nginx with a cloud load balancer and cert-manager are exactly the
-parts a single-node test cannot exercise.
+driver, an Ingress controller behind a cloud load balancer, and cert-manager are
+exactly the parts a single-node test cannot exercise.
 
 ## Known gaps
 

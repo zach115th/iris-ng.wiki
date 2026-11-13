@@ -447,6 +447,15 @@ Configured in `source/app/__init__.py` when `"worker" in sys.argv`. Do not add
 per-module `db.session.remove()` shims — they detach ORM objects passed in by
 `task_hook_wrapper`.
 
+### RabbitMQ 4 needs Celery's control and event queues exclusive
+
+`CeleryConfig` sets `control_queue_exclusive = True` and `event_queue_exclusive = True`.
+Celery declares each worker's remote-control (pidbox) queue and its event queue as
+transient queues that are not exclusive, which RabbitMQ 4 refuses by default (the
+deprecated feature `transient_nonexcl_queues`): without the two settings every worker
+stops at startup with `RestartFreqExceeded`, while the app keeps serving pages. Keep them,
+and start any new worker or queue against the compose files' broker before trusting it.
+
 ### Seed catalogs need slug-keyed upserts, not `create_safe`
 
 `create_safe` matches on ALL kwargs; a name or description edit creates a duplicate.
@@ -888,6 +897,12 @@ permissions:
 
 Add job-level `permissions:` for any job needing additional scope — don't promote to
 workflow level.
+
+Use the Node 24 majors of the actions (`actions/upload-artifact@v7`,
+`actions/download-artifact@v7`) and a fixed runner label (`ubuntu-24.04`): GitHub removed
+Node 20 from its runners on 2026-09-23, and `ubuntu-latest` moves to each new Ubuntu on
+GitHub's schedule. download-artifact 8 waits for the switched-off test jobs (see
+[Dependency Policy](Dependency-Policy#actionsdownload-artifact)).
 
 ---
 
