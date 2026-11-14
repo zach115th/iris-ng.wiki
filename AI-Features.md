@@ -779,6 +779,14 @@ No dispatcher edits needed — but restart **both** `worker` and `ai_worker` aft
 Each holds its own copy of the registry in memory, and a worker started before the
 entry existed answers `Unknown AI feature '<name>'` for every job of that kind.
 
+**Where the jobs run:** on the `ai_worker` alone, one at a time (`--concurrency=1`). Since
+`IRIS-NG-v2.14.2` the main worker consumes only the default queue; before, it took about
+half the AI jobs, and a long model call held a slot that module hooks and imports need.
+Without an AI worker the jobs stay queued - to run them on the main worker instead, set
+`IRIS_WORKER_QUEUES=celery,ai_queue` on it (the Helm chart does when
+`irisaiworker.enabled` is false). `celery -A app.celery inspect active_queues` shows which
+worker takes which queue.
+
 ## Reasoning model support
 
 `OpenAIClient.extract_content()` strips internal chain-of-thought before returning text

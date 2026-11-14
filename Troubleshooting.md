@@ -666,13 +666,19 @@ Configure under **Settings → AI**.
 ### A summary or chat request never completes
 
 AI summary and chat are queued rather than run inline: the POST returns `202` with a
-`task_id` and the client polls. If jobs stay queued forever, the `ai_worker` container is
-not running or is not consuming `ai_queue`.
+`task_id` and the client polls. If jobs stay queued forever, nothing consumes `ai_queue`:
+the `ai_worker` container is not running, or a deployment of your own has none. Since
+`IRIS-NG-v2.14.2` the main worker takes only the default queue, so it no longer picks
+them up instead.
 
 ```bash
 docker ps --filter name=iriswebapp_ai_worker
 docker logs --tail 40 iriswebapp_ai_worker
+docker exec iriswebapp_worker celery -A app.celery inspect active_queues   # who takes which queue
 ```
+
+Start the AI worker, or set `IRIS_WORKER_QUEUES=celery,ai_queue` on the main worker to run
+AI jobs there.
 
 A different shape — **"AI summary failed. job poll failed: HTTP 502 `<!DOCTYPE html>`…"** —
 is nginx answering while the app container was restarting (an update, a `docker restart`).

@@ -456,6 +456,18 @@ deprecated feature `transient_nonexcl_queues`): without the two settings every w
 stops at startup with `RestartFreqExceeded`, while the app keeps serving pages. Keep them,
 and start any new worker or queue against the compose files' broker before trusting it.
 
+### Each queue needs a worker that consumes it
+
+`iris-worker` starts with `-Q celery` (`IRIS_WORKER_QUEUES` overrides it) and
+`iris-ai-worker` with `-Q ai_queue --concurrency=1`, since `IRIS-NG-v2.14.2`; before, the
+main worker consumed every queue. `task_routes` sends only `run_ai_job` to `ai_queue`. A
+task routed to a queue of its own runs nowhere until a worker consumes that queue, and
+nothing reports it - it waits in RabbitMQ. After any routing change:
+
+```bash
+docker exec iriswebapp_worker celery -A app.celery inspect active_queues
+```
+
 ### Seed catalogs need slug-keyed upserts, not `create_safe`
 
 `create_safe` matches on ALL kwargs; a name or description edit creates a duplicate.

@@ -47,12 +47,40 @@ To use your own certificate instead — Let's Encrypt, an internal CA, or a comm
 cert — point `CERT_DIR` in `.env` at the directory holding it. No image rebuild is
 needed. See [TLS Certificates](TLS-Certificates).
 
+### Run the published images instead
+
+`docker-compose.yml` runs the released images from `ghcr.io/zach115th` instead of
+building them. Check out a release tag: since `IRIS-NG-v2.14.2` each image defaults to the
+checkout's own release, so the compose files and the images always match.
+
+```bash
+git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
+git checkout IRIS-NG-v2.14.2
+bash scripts/generate_dev_certs.sh
+cp .env.model .env    # set the passwords and secrets; leave the *_IMAGE_* lines commented
+docker compose pull && docker compose up -d
+```
+
+To update, take a database dump first, then check out the new tag:
+
+```bash
+docker compose exec -T db pg_dump -U postgres -Fc iris_db > ../iris-backup-$(date +%F).dump
+git fetch --tags && git checkout <new tag>
+docker compose pull && docker compose up -d
+```
+
+`scripts/update.sh` builds from source with `docker-compose.dev.yml` and does not apply
+here. A `.env` made from an older `.env.model` sets `NGINX_IMAGE_*`, `DB_IMAGE_*` and
+`APP_IMAGE_*` to `iris-next/*:latest`, which was never published: remove those lines, or
+set them only to run other images. Releases before `IRIS-NG-v2.14.2` also had no AI worker
+in this file.
+
 ### Services
 
 | Container | Role |
 |---|---|
 | `iriswebapp_app` | Flask/gunicorn web + REST API |
-| `iriswebapp_worker` | Celery default queue (hooks, modules) |
+| `iriswebapp_worker` | Celery default queue only (hooks, modules, imports, MISP sync, scheduled tasks) |
 | `iriswebapp_ai_worker` | Celery `ai_queue` (AI jobs, concurrency=1) |
 | `iriswebapp_db` | PostgreSQL 17 |
 | `iriswebapp_nginx` | TLS termination + reverse proxy |

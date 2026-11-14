@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.14.1`, appVersion `IRIS-NG-v2.14.1`).
+(chart `1.14.2`, appVersion `IRIS-NG-v2.14.2`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.14.1
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.14.1
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.14.2
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.14.2
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.14.1/iris-web-1.14.1.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.14.2/iris-web-1.14.2.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -152,6 +152,10 @@ controller: besides the stricter answers listed in the [Changelog](Changelog), i
 request whose `Transfer-Encoding` is not `chunked` (such as `gzip` or `identity`) with `400`,
 if your controller passes one on.
 
+**Chart `1.14.2`** sets `IRIS_WORKER_QUEUES=celery,ai_queue` on the worker when
+`irisaiworker.enabled` is false (see [The AI worker](#the-ai-worker)); with the AI worker
+deployed, the default, nothing in your values changes.
+
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
 - The old path `/(.*)` was an ingress-nginx regular expression; other controllers read it
@@ -204,10 +208,11 @@ concurrency 1 — one model call in flight at a time.
 Keep `replicaCount` at 1. The bound is deliberate; scaling it up multiplies concurrent
 load on whatever backend is serving the model.
 
-If you are not using the AI layer you can set `irisaiworker.enabled: false`. Do not
-disable it while an AI backend is configured — the executive case summary and case
-chat would enqueue jobs that nothing consumes, and the UI would show them queued
-forever rather than reporting an error. See
+The main worker takes only the default queue, so AI jobs run on this deployment alone.
+With `irisaiworker.enabled: false` the chart sets `IRIS_WORKER_QUEUES=celery,ai_queue` on
+the main worker (since chart `1.14.2`), so AI jobs still run, there - but a long model
+call then holds a slot that module hooks, imports and MISP sync need. Without an AI
+backend configured, nothing is queued either way. See
 [AI Features → Async job queue](AI-Features#async-job-queue).
 
 The model itself runs outside the cluster in most setups; if that is a local LM Studio
