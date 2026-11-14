@@ -15,7 +15,6 @@ being closed, this is the page.
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
 | **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
-| **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
 | **marshmallow-sqlalchemy** | 1.5.x | 1.6.0 requires marshmallow 4, so it moves with the marshmallow migration |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet; pymisp 3 waits on it |
 | **celery** | 5.6.x | 5.7 stores task results as JSON, which the status the module hooks return cannot be |
@@ -95,31 +94,6 @@ kept current. It is used when a report template embeds another document, and bef
 was adopted the reports were compared part by part: the bundled templates, a customised one,
 and templates embedding documents with their own styles, numbering, tables, pictures and
 sections rendered the same.
-
-### SQLAlchemy
-
-SQLAlchemy 2.1 is a new minor series, and it rides in the same automated "minor and patch"
-group as everything else — but installing it produces an image whose app **fails at boot**,
-not at build. Two independent reasons, both outside this codebase:
-
-- **SQLAlchemy-Utils** (used for `create_database` / `database_exists` at first boot, and
-  imported by graphene-sqlalchemy's type converter) subclassed an internal attribute class
-  that 2.1 made private, so up to 0.42.1 it raised `AttributeError` on import under 2.1.
-  **0.43.0 adds 2.1 support** and ships in `IRIS-NG-v2.8.1` (on SQLAlchemy 2.0.x, where the
-  database helpers IRIS calls behave exactly as before).
-- **greenlet** is no longer installed by default with 2.1, while **graphene-sqlalchemy**
-  imports `sqlalchemy.ext.asyncio` unconditionally — that needs the `SQLAlchemy[asyncio]`
-  extra.
-
-`pip` resolves all of this happily, because none of those packages declares an upper bound.
-The automated bump is therefore ignored for `sqlalchemy >= 2.1.0`. With SQLAlchemy-Utils no
-longer in the way, the move is a deliberate change rather than an automated one: pin
-`SQLAlchemy[asyncio]` 2.1 (which brings `greenlet` back), rebuild, and run the boot and
-behaviour checks below before publishing it. The 2.0.x line keeps receiving its patch
-releases. For this project's own code the 2.1 changes checked so far are inert: the database
-URLs name `psycopg2` explicitly (2.1 changed the default PostgreSQL driver), and the
-`filter_by()` ambiguity rule applies only to 2.0-style `select()` statements, not the legacy
-`Query` API used throughout.
 
 ### python-dateutil
 
@@ -308,6 +282,33 @@ with it: click 8.5.1 (Flask, celery), graphql-core 3.2.14 (graphene) and pycrypt
 (oic, pyjwkest), each imported from the published image. Describe the package list of the
 published image, not of a local build.
 
+### SQLAlchemy
+
+SQLAlchemy moved to the 2.1 series in `IRIS-NG-v2.15.0` (2.1.8) and is kept current. It was
+held at 2.0.x until then, because installing 2.1 produced an image whose app **failed at
+boot**, not at build, for two reasons outside this codebase:
+
+- **SQLAlchemy-Utils** (used for `create_database` / `database_exists` at first boot, and
+  imported by graphene-sqlalchemy's type converter) subclassed an internal attribute class
+  that 2.1 made private, so up to 0.42.1 it raised `AttributeError` on import under 2.1.
+  0.43.0, in the image since `IRIS-NG-v2.8.1`, supports 2.1.
+- **greenlet** is no longer installed by default with 2.1, and graphene-sqlalchemy imports
+  `sqlalchemy.ext.asyncio`, which refuses to import without it (`ImportError`, naming the
+  extra). The requirement is therefore `SQLAlchemy[asyncio]`: the extra keeps greenlet
+  installed.
+
+`pip` resolves either way, because none of those packages declares an upper bound. What 2.1
+changes was read against IRIS's own code before the move: the database URLs name `psycopg2`
+explicitly, so 2.1's new default PostgreSQL driver does not apply; the `filter_by()`
+ambiguity rule concerns 2.0-style `select()` statements, and IRIS uses the legacy `Query`
+API, which 2.1 keeps; and raw SQL through the session now writes pending changes before it
+runs (see the
+[Development Guide](Development-Guide#raw-sql-through-the-session-writes-pending-changes-first)).
+The move was proven by upgrading a copy of a 1.4.1 database through every migration on 2.0
+and on 2.1 - the same schema and the same number of rows in every table - and by `/graphql`
+answering its recorded requests identically, the reports and ICS exports rendering the same,
+and every test suite giving the results it gave on 2.0.
+
 ## Verifying a dependency change
 
 A green build is not evidence that a Python dependency upgrade worked. The `pkg_resources`
@@ -327,7 +328,9 @@ curl -sk -o /dev/null -w "%{http_code}\n" https://127.0.0.1/login
 For specific areas: generate a `.docx` report after touching the reporter stack, query
 `/graphql` and compare the printed schema after touching graphene, graphene-sqlalchemy or
 graphql-core, confirm `alembic_version` advanced after touching
-alembic, and exercise a CSRF-protected POST after touching Flask-WTF. After touching WTForms,
+alembic, upgrade a copy of an older database through every migration and compare the
+schema (`pg_dump -s`) and each table's row count with the old version's after touching
+SQLAlchemy, and exercise a CSRF-protected POST after touching Flask-WTF. After touching WTForms,
 compare the forms themselves: WTForms 3.3.0 (`IRIS-NG-v2.8.5`) refactored select fields,
 render-time attributes and attribute escaping, so every form class was rendered field by field
 (bare, with template-style arguments, with a hostile value) and validated with empty, valid and

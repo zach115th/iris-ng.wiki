@@ -314,6 +314,19 @@ rows before the old CHECK is dropped raises it too. `c4d9a2e7f1b3` (`IRIS-NG-v2.
 worked example: `_settle_columns()` first, then `_settle_checks()`, which drops, moves
 (`resolved` → `answered`) and creates.
 
+### Raw SQL through the session writes pending changes first
+
+Since SQLAlchemy 2.1 (`IRIS-NG-v2.15.0`), `db.session.execute(text(...))` autoflushes the way
+an ORM query does: objects added or changed in the session are written to the database
+before the statement runs (on 2.0 a `text()` statement did not see them). A raw statement
+that has to come first - an advisory lock, `SET LOCAL statement_timeout` - therefore runs
+before the `db.session.add()` of the object it protects; otherwise the pending `INSERT` is
+sent before the lock is taken, and a constraint error surfaces from the lock statement
+instead of the commit. Where pending changes must not be written yet, run the statement
+inside `with db.session.no_autoflush:`. The lock sites in the tree (the private
+vulnerability identifier, the war-room decision number, the custom dashboards' statement
+timeout) run before their object is added, or after an ORM query that flushed anyway.
+
 ### Never hash wall-clock values into a content cache key
 
 `input_hash` should include only what changes when the data changes, not when the clock
