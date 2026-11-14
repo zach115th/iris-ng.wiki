@@ -706,39 +706,43 @@ Modals shared between `add` (`user=None`) and `edit` (`user=<dict>`) paths:
 `{% if user and user.some_field is not none %}` — not just `{% if user.some_field ... %}`.
 `x.attr is not none` still evaluates `x.attr` and raises `UndefinedError` when `x` is None.
 
-### A green `docker build` does not validate a setuptools bump
+### A green `docker build` does not validate a dependency bump
 
-`setuptools >= 81` removed `pkg_resources`. Two pinned transitive dependencies
-still import it at module load on live application code paths:
+`setuptools >= 81` removed `pkg_resources`. Up to `IRIS-NG-v2.14.0` two dependencies
+(docxcompose 1.1.2 and graphene-sqlalchemy 3.0.0rc1) still imported it at module load and a
+build-time patch rewrote those imports; their current versions no longer need it, and since
+`IRIS-NG-v2.14.1` the patch is gone. The trap stays: **`pip install` succeeds and even `import setuptools`
+succeeds**, because `pkg_resources` is a separate module, so a dependency that imports it
+again fails only when the app boots - gunicorn crash-loops with `ModuleNotFoundError: No module
+named 'pkg_resources'`.
 
-| Package | Import site | Why it cannot simply be bumped |
-|---|---|---|
-| `docxcompose` | `properties.py` (bundled template read) | The vendored `docx_generator-0.8.0` wheel hard-pins `docxcompose==1.1.2` (plus `python-docx==1.1.2`, `docxtpl==0.19.0`) — the deliberately frozen reporter stack |
-| `graphene-sqlalchemy` | `utils.py` (installed-version checks) | — |
-
-The trap is that **`pip install` succeeds and even `import setuptools` succeeds**.
-`pkg_resources` is a separate module, so its absence only surfaces when the app
-boots and gunicorn crash-loops with `ModuleNotFoundError: No module named
-'pkg_resources'`.
-
-IRIS-NG resolves this without changing any dependency version:
-`source/patches/depatch_pkg_resources.py` runs in the Dockerfile `compile-image`
-stage **after `pip install` and before the venv is copied to the final stage**,
-rewriting both imports to `importlib.resources` / `importlib.metadata`. The patch
-is content-matched, idempotent, and fail-loud — it asserts every target it expects,
-so a future dependency bump that moves the code fails the build instead of
-silently regressing.
-
-**Acceptance bar for any setuptools major bump** — "the image builds" is not enough:
+**Acceptance bar for a Python dependency bump** — "the image builds" is not enough:
 
 1. `app`, `worker` and `ai_worker` all boot **healthy**
-2. Generate a `.docx` report (exercises the `docxcompose` path)
-3. Build and query the GraphQL schema (exercises the `graphene-sqlalchemy` path)
+2. Generate a `.docx` report (the report stack)
+3. Query `/graphql` and compare the printed schema (graphene, graphene-sqlalchemy,
+   graphql-core)
 
-If a new dependency starts importing `pkg_resources`, add a target to
-`depatch_pkg_resources.py`. Imports inside module **docstrings** (`click_plugins`),
-CLI-only entry points (`qrcode`) and test apps (`werkzeug`) are not on the
-application path and need no patch.
+Mentions of `pkg_resources` inside module docstrings (`click_plugins`), guarded fallbacks
+(`babel`) and test apps (`werkzeug`) are not on the application path.
+
+### `/graphql` answers from IRIS's own view
+
+`app/blueprints/graphql/graphql_view.py` serves the endpoint over graphql-core (since
+`IRIS-NG-v2.14.1`; graphql-server is not installed). What it answers is part of the API and
+is what clients have always received: `400` with `errors` only for a parse, validation or
+operation error, `200` with `data` and `errors` for an error on a field, a JSON
+`{"errors": [...]}` body for a request it cannot run (no query, invalid JSON, a batch), JSON,
+`application/graphql` and form bodies, a parameter missing from the body taken from the query
+string, and `?pretty`. Change any of it only as an API change. Authentication and CSRF stay
+in `graphql_route._check_authentication_wrapper`.
+
+`app/blueprints/graphql/scalar_filters.py` keeps the input type of the `cases` date filter
+named `DefaultDateTimeScalarFilter`: graphene-sqlalchemy 3.0.0rc2 registers its own
+`DateTimeFilter` for DateTime columns, which would rename it and add operators.
+`register_scalar_filters()` runs before any `SQLAlchemyObjectType` is defined, because the
+object types look their column filters up when they are built. After a graphene,
+graphene-sqlalchemy or graphql-core bump, the printed schema should not change.
 
 ### A control a tutorial points at keeps its name
 

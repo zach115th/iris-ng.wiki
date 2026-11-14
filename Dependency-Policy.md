@@ -13,7 +13,8 @@ being closed, this is the page.
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
-| **docxcompose / python-docx / docxtpl** | pinned | The vendored report generator hard-pins them |
+| **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
+| **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
 | **SQLAlchemy** | 2.0.x | Until 2.1 is adopted deliberately: SQLAlchemy-Utils supports it since 0.43.0 (in `IRIS-NG-v2.8.1`), but graphene-sqlalchemy still needs the `asyncio` extra and the move needs its own validation |
 | **marshmallow-sqlalchemy** | 1.5.x | 1.6.0 requires marshmallow 4, so it moves with the marshmallow migration |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet; pymisp 3 waits on it |
@@ -63,7 +64,7 @@ tracking Current buys nothing. The project moves to the next LTS deliberately.
 
 The app image runs `python:3.12-slim` (its build stage `python:3.12`); both tags follow 3.12's
 patch releases. A new minor version (3.13, 3.14, ...) is an interpreter upgrade, not a tag
-bump: the `pkg_resources` patch and the frozen report stack below are exercised only when the
+bump: the vendored report generator and wheels below are exercised only when the
 app boots and builds a report, and compiled extensions need wheels for the new interpreter, so
 a green build proves nothing. It is adopted deliberately, with the full boot, report and
 GraphQL checks.
@@ -86,9 +87,14 @@ failed. It is held at 1.5.x and moves together with marshmallow 4.
 
 ### The report generator
 
-`docx_generator` is vendored as a wheel and hard-pins `docxcompose`, `python-docx` and
-`docxtpl`. Bumping any of them breaks `.docx` report generation. This stack is deliberately
-frozen; see [Development Guide](Development-Guide).
+`docx_generator` is vendored as a wheel and hard-pins `python-docx` and `docxtpl`; moving
+either changes the reports it writes, so they move only with a comparison of rendered
+reports. Its pin on `docxcompose` (1.1.2) was relaxed in `IRIS-NG-v2.14.1`: docxcompose is
+pinned in `requirements.txt` (2.2.0, which brings Babel for document date properties) and
+kept current. It is used when a report template embeds another document, and before 2.2.0
+was adopted the reports were compared part by part: the bundled templates, a customised one,
+and templates embedding documents with their own styles, numbering, tables, pictures and
+sections rendered the same.
 
 ### SQLAlchemy
 
@@ -132,7 +138,8 @@ parsing with named zones, offsets and DST gaps.
 Two more updates now wait on it. **pymisp 3.0** (the MISP module's client) requires
 `python-dateutil>=3.0.0`, and **celery 5.7.0** pins `python-dateutil==2.9.0.post0` exactly (celery's
 development branch already relaxes that pin again). graphene's only use of dateutil parses `DateTime`
-*inputs*, and IRIS's GraphQL schema takes none, so dateutil 3 would not change `/graphql` for IRIS.
+*inputs*, which IRIS's GraphQL schema has in one place - the date filter of `cases`
+(`filter: {initialDate: {eq: ...}}`) - so the dateutil move also checks that filter's date parsing.
 
 ### celery
 
@@ -200,11 +207,18 @@ in the development tree, validated against a running stack — a rebuilt image, 
 restart, before/after behaviour snapshots — and published; a proposed update that only
 proves the image *builds* has proven nothing yet.
 
-`setuptools` is kept current despite a complication worth knowing about: **setuptools 81
-removed `pkg_resources`**, which two dependencies still import at module load. A build-time
-patch (`source/patches/depatch_pkg_resources.py`) rewrites those imports to `importlib`
-equivalents. It is content-matched and fails the build loudly if a future version moves the
-code, rather than regressing silently.
+`setuptools` is kept current. **setuptools 81 removed `pkg_resources`**, which two
+dependencies imported at module load; up to `IRIS-NG-v2.14.0` a build-time patch rewrote
+those imports. Their current versions (docxcompose 2.2.0, graphene-sqlalchemy 3.0.0rc2) no
+longer need it, and since `IRIS-NG-v2.14.1` the patch is gone. A dependency that imported
+`pkg_resources` again would fail when the app boots, not when the image builds.
+
+graphene-sqlalchemy has no final 3.0 release; IRIS runs its newest pre-release (3.0.0rc2)
+and serves `/graphql` from its own view over graphql-core instead of graphql-server, whose
+3.0.0 changed the answers clients get. gunicorn is kept current: 27.0 (`IRIS-NG-v2.14.1`)
+parses HTTP/1.1 more strictly, and with raw requests sent before and after, through nginx
+only two answers to malformed requests changed (`414` for a request line over 4094 bytes,
+`400` for raw non-ASCII bytes in a path).
 
 `PyJWT` is pinned exactly and kept current; its advisories concern token *parsing*, which
 IRIS reaches only in the OIDC `signature` mode of SSO (every other path validates tokens at
@@ -297,9 +311,9 @@ published image, not of a local build.
 ## Verifying a dependency change
 
 A green build is not evidence that a Python dependency upgrade worked. The `pkg_resources`
-case is the reference example: `pip install` succeeds, `docker build` succeeds, the image is
-produced — and the application dies at startup, because the missing module is only imported
-when the app boots.
+case (patched at build time up to `IRIS-NG-v2.14.0`) is the reference example: `pip install`
+succeeded, `docker build` succeeded, the image was produced — and the application died at
+startup, because the missing module was only imported when the app booted.
 
 Check the things that actually break:
 
@@ -311,7 +325,8 @@ curl -sk -o /dev/null -w "%{http_code}\n" https://127.0.0.1/login
 ```
 
 For specific areas: generate a `.docx` report after touching the reporter stack, query
-`/graphql` after touching graphene, confirm `alembic_version` advanced after touching
+`/graphql` and compare the printed schema after touching graphene, graphene-sqlalchemy or
+graphql-core, confirm `alembic_version` advanced after touching
 alembic, and exercise a CSRF-protected POST after touching Flask-WTF. After touching WTForms,
 compare the forms themselves: WTForms 3.3.0 (`IRIS-NG-v2.8.5`) refactored select fields,
 render-time attributes and attribute escaping, so every form class was rendered field by field

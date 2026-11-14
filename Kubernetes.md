@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.14.0`, appVersion `IRIS-NG-v2.14.0`).
+(chart `1.14.1`, appVersion `IRIS-NG-v2.14.1`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.14.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.14.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.14.1
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.14.1
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.14.0/iris-web-1.14.0.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.14.1/iris-web-1.14.1.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -145,6 +145,12 @@ changes its image (chart `1.14.0` moves it from 3.13 to 4.4) starts it with empt
 upgrade when no background task is waiting. Keep the app, worker and AI worker on the
 chart's own image: from chart `1.14.0` on, workers older than `IRIS-NG-v2.14.0` cannot start
 on its broker, so do not pin an older `irisapp.tag`, `irisworker.tag` or `irisaiworker.tag`.
+
+**Chart `1.14.1`** changes only the image version. The chart runs no nginx, so the app
+server (gunicorn 27 since `IRIS-NG-v2.14.1`) takes requests straight from your Ingress
+controller: besides the stricter answers listed in the [Changelog](Changelog), it refuses a
+request whose `Transfer-Encoding` is not `chunked` (such as `gzip` or `identity`) with `400`,
+if your controller passes one on.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 

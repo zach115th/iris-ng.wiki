@@ -207,6 +207,14 @@ both JSON and multipart bodies:
 
 ---
 
+### `414 URI Too Long` for a very long link or API request
+
+The app server refuses a request line - the method, the path and the query string together -
+longer than 4094 bytes. Since `IRIS-NG-v2.14.1` (gunicorn 27) it answers `414 URI Too Long`;
+before, the same request answered `400 Bad Request` with "Request Line is too large". Nothing
+that worked before is refused now. Send long values in a POST body instead of the query
+string, or shorten the filter or search the link carries.
+
 ## Assets
 
 ### A changed Compromise Status reverts after *Save Changes* on the Assets page
