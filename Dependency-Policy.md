@@ -10,6 +10,7 @@ being closed, this is the page.
 |---|---|---|
 | **PostgreSQL** | 17 | A major Postgres version is a data migration, not a dependency bump |
 | **jQuery** | 3.x | jQuery 4 removes APIs used in ~86 places, and Bootstrap 4 forbids it |
+| **Bootstrap** | 4.6.x | Bootstrap 5 reads only `data-bs-*` attributes and needs Popper 2 and its own stylesheet: a migration of the whole interface, not an update |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
 | **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
@@ -47,6 +48,22 @@ The interface is Bootstrap 4 and jQuery 3. Two independent blockers:
 Nothing fails at build time. The bundle would build, ship, and break in the browser one
 interaction at a time. Migrating means moving to Bootstrap 5 first — which drops jQuery
 entirely — then replacing jQuery UI and sweeping the removed APIs.
+
+### Bootstrap
+
+Held at **4.6.x**. Every page loads the Bootstrap JavaScript an update would replace, while
+the page markup and the stylesheet stay Bootstrap 4 - so Bootstrap 5 is a migration, not an
+update:
+
+- **It reads only `data-bs-*` attributes.** The templates use the Bootstrap 4 names
+  throughout - about 120 `data-toggle`, 140 `data-dismiss` and 50 `data-backdrop`.
+- **It needs Popper 2**, where the pages load Popper 1, and it pairs with Bootstrap 5's own
+  stylesheet.
+
+The build would pass, and every dialog's close button, every toggle and every dropdown would
+stop working. 4.6.2 carries no open advisory. Dependabot ignores Bootstrap majors since
+`IRIS-NG-v2.15.1` (it proposed 5.3.9 in #189); 4.6.x patch releases still come through. The
+move is planned as a migration of its own.
 
 ### Node
 

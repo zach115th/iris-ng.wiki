@@ -414,6 +414,17 @@ The case holds an indicator that carries a comment, and the case-delete path rem
 indicators without clearing their comment links first. Known gap, not yet fixed. Workaround:
 delete the commented indicator (or its comments) from the IOC page, then delete the case.
 
+### An IOC's linked assets, or an asset's linked IOCs, are gone
+
+Before `IRIS-NG-v2.15.1`, deleting any case that had at least one asset deleted every link
+between an IOC and an asset in the database, in every case: the step meant to select the
+deleted case's links selected all of them. The IOCs and assets themselves stayed; only their
+links went. 2.15.1 deletes only the deleted case's own links.
+
+Updating does not bring lost links back - they are only in a database dump taken before that
+deletion (`scripts/update.sh` keeps its dumps in `backups/`). The activity log dates each
+deletion (`Case <id> deleted successfully`), and with it the loss.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
