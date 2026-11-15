@@ -745,6 +745,11 @@ text you write by hand is your own responsibility.
 Both correlation routes resolve the artifact anchor as `min(case_ids)` — the same
 convention `generate_cluster_narrative` uses.
 
+Since `IRIS-NG-v2.15.3` the three cluster-narrative routes answer only when the caller can
+open every case in `case_ids` (read-only access is enough, as for the correlation report)
+and `cluster_id` is the id those cases give; anything else is a 404 (`Cluster not found
+among the cases you can access`).
+
 ### Extending it to another surface
 
 The columns live on `case_ai_artifact`, so any cached AI surface can adopt this without a

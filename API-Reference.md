@@ -359,6 +359,10 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download a STIX 2.1 bundle for the cluster (query: same `min_shared` / `start_date` / `end_date` as `/report`). Response is a file, not JSON |
 | `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish a cluster to MISP as a campaign event (body: `min_shared`, `start_date`, `end_date`, `force`). Returns **409** if already published |
 
+The three cluster-narrative routes answer only for a cluster whose cases the caller can all
+open (read-only access is enough) and only under the `cluster_id` those cases give; anything
+else is a **404** (since `IRIS-NG-v2.15.3`).
+
 **Both outbound paths publish TLP:GREEN and TLP:CLEAR indicators only**, on a
 most-restrictive-wins rule across the indicator's appearances, and an indicator with no TLP
 set is treated as not cleared. Omissions are reported — `tlp_withheld_count` in the MISP

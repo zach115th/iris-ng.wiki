@@ -438,6 +438,20 @@ Pass the object's own case as `?cid=` - for a module hook or a webhook, the case
 payload carries. An asset or task update also ignores a `case_id` / `task_case_id` in its
 body now: it no longer moves the object into another case.
 
+### A cluster narrative request gets 404 Cluster not found
+
+Since `IRIS-NG-v2.15.3` the cluster-narrative routes - `POST /api/v2/correlation/cluster-narrative`
+and `PUT` / `DELETE /api/v2/correlation/cluster-narrative/edit` - answer only when the caller can
+open every case the request lists (read-only access is enough) and the cluster id is the one
+those cases give. Anything else gets status 404 and the message
+`Cluster not found among the cases you can access`, whether or not the cases or a narrative
+exist.
+
+The Correlation page sends each cluster as the report gave it, so on the page the message means
+the report is older than a change to your case access: reload the page. An API client sends the
+`cluster` (or `cluster_id` and `case_ids`) of its own `GET /api/v2/correlation/report`,
+unchanged.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
