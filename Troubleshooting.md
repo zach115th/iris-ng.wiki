@@ -425,6 +425,19 @@ Updating does not bring lost links back - they are only in a database dump taken
 deletion (`scripts/update.sh` keeps its dumps in `backups/`). The activity log dates each
 deletion (`Case <id> deleted successfully`), and with it the loss.
 
+### A case API call rejects an object id that exists
+
+Since `IRIS-NG-v2.15.2` the legacy case routes - `/case/ioc/...`, `/case/assets/...`,
+`/case/tasks/...` and the comment routes of evidence, notes and timeline events - find an
+object only in the case named by `?cid=`. A request that names an object of another case gets
+the reply an unknown id gets: status 400, `"status": "error"` and a message such as
+`Invalid ioc ID` or `Invalid asset ID for this case`. Before 2.15.2 these routes found the
+object in any case, which let a user reach the objects of cases they cannot open.
+
+Pass the object's own case as `?cid=` - for a module hook or a webhook, the case id its
+payload carries. An asset or task update also ignores a `case_id` / `task_case_id` in its
+body now: it no longer moves the object into another case.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 

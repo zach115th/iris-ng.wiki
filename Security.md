@@ -195,6 +195,7 @@ external scan.
 | 2026-08-05 | First internal review — 10 findings, all fixed | `IRIS-NG-v1.2.0` |
 | 2026-08-10 | External scanner — 3 further defects, all inherited from upstream | `IRIS-NG-v1.2.0` |
 | 2026-08/09 | Defects found during v2 development: a zero-access account could read the whole organisation's correlation data (and tag arbitrary cases), and a crafted `cid` URL parameter executed script (DOM XSS) on two pages | `IRIS-NG-v2.0.0` |
+| 2026-10/11 | Cross-case access through the legacy case routes: with their own case in `?cid=`, a user could read, comment on, update or delete the objects of cases they cannot open; an asset or task update could move it into another case; the GraphQL `iocUpdate` mutation updated any case's IOC. All inherited | `IRIS-NG-v2.15.2` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are
