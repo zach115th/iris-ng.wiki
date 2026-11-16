@@ -452,6 +452,28 @@ the report is older than a change to your case access: reload the page. An API c
 `cluster` (or `cluster_id` and `case_ids`) of its own `GET /api/v2/correlation/report`,
 unchanged.
 
+### A link shows as plain text
+
+Since `IRIS-NG-v2.15.4` a link keeps its address only when it is a safe one; any other link
+shows its text and nothing else.
+
+- **The case pages' AI panels** (the case summary panel, case chat and the timeline's
+  per-event analysis) keep a link to an `http` or `https` URL or to a path on the same site
+  (one leading `/`, such as `/case?cid=12`). A `mailto:` address, a relative path without a
+  leading `/`, a `//host` address and every other scheme show as text. A bare URL in an AI
+  reply, one not written as a Markdown link, has never been a link, and the indicator and
+  asset profiles on the IOCs and Assets pages make no links at all.
+- **Markdown the server renders** (alert descriptions and notes in the Alerts queue, case
+  descriptions and summaries in the Overview queue and the case preview, war-room notes,
+  SitReps, decision rationales, Board notes, the room's operational summary, the note
+  excerpts in the correlation workspace, the update banner's release notes) keeps `http`,
+  `https` and `mailto` links and links with no scheme (a relative path, a `?query` or a
+  `#fragment`). A link with any other scheme - `ftp:`, `file:`, `tel:`, an application's own
+  scheme - shows as text. The scheme is read after HTML entities are decoded, so
+  `&#104;ttps://...` is still an `https` link.
+
+There is nothing to configure: copy such an address from the text.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 

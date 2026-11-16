@@ -197,6 +197,7 @@ external scan.
 | 2026-08/09 | Defects found during v2 development: a zero-access account could read the whole organisation's correlation data (and tag arbitrary cases), and a crafted `cid` URL parameter executed script (DOM XSS) on two pages | `IRIS-NG-v2.0.0` |
 | 2026-10/11 | Cross-case access through the legacy case routes: with their own case in `?cid=`, a user could read, comment on, update or delete the objects of cases they cannot open; an asset or task update could move it into another case; the GraphQL `iocUpdate` mutation updated any case's IOC. All inherited | `IRIS-NG-v2.15.2` |
 | 2026-10/11 | The correlation cluster-narrative routes checked no case access: any signed-in user could read, replace or revert the narrative of any cluster, which the STIX export and the MISP push publish | `IRIS-NG-v2.15.3` |
+| 2026-10/11 | Links that kept unsafe addresses: in the case pages' AI panels a quote in a link's address ended the attribute and any scheme was kept; in server-rendered Markdown a `javascript:` link spelled with HTML entities passed the check and came out live | `IRIS-NG-v2.15.4` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are
