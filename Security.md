@@ -58,6 +58,12 @@ signed in is answered `401 Authentication required` before anything reads its bo
 CSRF check, which parses the body, and the lookup of a case id in a JSON body both run only
 after sign-in. A caller without an account cannot make the server parse what it sends.
 
+**The second factor is limited and used once** (since `IRIS-NG-v2.16.0`). Ten wrong codes lock an
+account's second factor for 15 minutes, a code is accepted once, and an account with MFA set up
+replaces its authenticator only from a session that has passed the second factor - so a password
+alone cannot enrol a new one. The user routes never return or accept the MFA secrets, nor return
+the password hash. See [Multi-Factor Authentication](Multi-Factor-Authentication#codes-are-limited-used-once-and-an-authenticator-is-replaced-only-when-signed-in).
+
 **Request bodies are capped** (since `IRIS-NG-v2.15.5`): 32 MB by default, a `413` above it.
 The routes that take files or whole imports keep nginx's limits instead - see
 [Request size limit](#request-size-limit-iris_max_request_mb).
@@ -230,6 +236,7 @@ external scan.
 | 2026-10/11 | The correlation cluster-narrative routes checked no case access: any signed-in user could read, replace or revert the narrative of any cluster, which the STIX export and the MISP push publish | `IRIS-NG-v2.15.3` |
 | 2026-10/11 | Links that kept unsafe addresses: in the case pages' AI panels a quote in a link's address ended the attribute and any scheme was kept; in server-rendered Markdown a `javascript:` link spelled with HTML entities passed the check and came out live | `IRIS-NG-v2.15.4` |
 | 2026-10/11 | The CSRF check, and on most case routes the lookup of a case id, read the request body before sign-in was checked, so a caller without an account could make the server parse bodies up to nginx's limit (none on the upload paths), and the application capped no body; a page opened with another case's id put that case's name and customer in the page and the session cookie of a user who could not open it | `IRIS-NG-v2.15.5` |
+| 2026-10/11 | MFA: right after the password, the setup page let that password alone replace an account's authenticator; second-factor codes could be tried without limit and reused; the user routes returned every account's MFA secret (and accepted one), and returned the password hash | `IRIS-NG-v2.16.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

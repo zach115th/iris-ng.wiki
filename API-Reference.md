@@ -445,6 +445,8 @@ scoped by case access instead. See
 
 There is no `/api/v2/auth/` or `/api/v2/context/` route: sign-in and the case context stay on the legacy paths above.
 
+**User replies** (since `IRIS-NG-v2.16.0`): `/user/whoami`, `POST /user/update` and the administrator's `/manage/users/...` routes that return a user (the filter, a user's details, add, update, deactivate / activate, API-key renewal) no longer return `mfa_secrets`, `webauthn_credentials` or `user_password`, nor `mfa_failed_attempts`, `mfa_locked_until` or `mfa_last_timestep`, and ignore the MFA fields when they are sent. A password is still set through `user_password`; MFA is set up only through `/auth/mfa-setup` and cleared with *Reset MFA* (`GET /manage/access-control/reset-mfa/<id>`).
+
 ---
 
 ## Legacy API (backwards-compatible, not recommended for new clients)

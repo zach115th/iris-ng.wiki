@@ -8,7 +8,7 @@
 A second factor on top of the password, using time-based one-time passwords (TOTP).
 
 Unlike [Single Sign-On](Single-Sign-On), MFA **is** configured in the interface:
-**Advanced → Server Settings → Security → Enforce MFA for all users**.
+**Settings → Server settings → Security → Enforce MFA for all users**.
 
 ---
 
@@ -43,7 +43,7 @@ in text form for apps where you would rather type it in.
 
 ## Enabling it
 
-Tick **Enforce MFA for all users** under **Advanced → Server Settings → Security**, then
+Tick **Enforce MFA for all users** under **Settings → Server settings → Security**, then
 *Save changes*.
 
 That checkbox is the entire administrative surface, and it applies immediately — no
@@ -57,7 +57,9 @@ It is all-or-nothing: there is no per-user or per-role MFA requirement.
 1. They sign in with their password as usual.
 2. They are redirected to MFA setup and shown a QR code.
 3. They scan it, then enter a current 6-digit code **and their password** to confirm.
-4. Every later login asks for a code after the password.
+4. They are asked for a code again straight away. The code that confirmed the setup does not work a second time
+   (since `IRIS-NG-v2.16.0`), so they enter the next one their app shows.
+5. Every later login asks for a code after the password.
 
 ### The QR code is one click further in
 
@@ -68,11 +70,43 @@ The profile page does **not** show the QR code inline. It shows a button — lab
 The controls are gated on enforcement being on:
 
 - on each user's own profile page, next to *Change password*
-- per user under **Advanced → Access Control → Users**, for administrators
+- per user under **Settings → Access Control → Users**, for administrators
 
 Because they are hidden while enforcement is off, the interface can look as though it
 has no MFA support at all before the box is ticked. Nothing is missing — the controls
 appear once you save.
+
+## Codes are limited, used once, and an authenticator is replaced only when signed in
+
+Since `IRIS-NG-v2.16.0`:
+
+- **Ten wrong codes lock the second factor for 15 minutes.** Every code entered on the setup
+  and verification pages counts against the **account**, not the browser: signing in again
+  does not reset the count. The page says *Too many failed attempts. Try again in 15 minutes.*
+  (the minutes left). A correct code clears the count, and an administrator's *Reset MFA*
+  clears the count and the lock.
+- **A code works once.** A code that has been accepted - the one that confirmed a setup
+  included - is refused afterwards with *Invalid or already used token. Please try again.*
+  Wait for the next code (30 seconds at most).
+- **An enrolled account replaces its authenticator only from a signed-in session.** Right
+  after the password, before the code, `/auth/mfa-setup` sends the user back to the code
+  prompt: the password alone cannot enrol a new authenticator over the user's own. To move to a
+  new phone, sign in with a code and use *Reset MFA* on the profile page; a user who has lost
+  the old one needs an administrator's *Reset MFA* (below).
+
+The lock is per account, so someone who knows a user's password can lock that user's second
+factor for 15 minutes by entering wrong codes. *Reset MFA*, or the unlock command under
+[There are no recovery codes](#there-are-no-recovery-codes), lifts it.
+
+### A stored secret IRIS no longer accepts
+
+The library behind the codes (pyotp, since `IRIS-NG-v2.16.0`) refuses a secret shorter than
+112 bits or one that is not valid Base32. IRIS has always generated 160-bit secrets, so this
+only concerns a secret written some other way. Such an account can never pass the second
+factor: its verification page says *Your MFA setup can no longer be used. Ask an
+administrator to reset your MFA* and counts no attempt. An administrator's *Reset MFA*
+(**Settings → Access Control → Users** → the user) clears it, and the user sets up a new
+authenticator at the next sign-in.
 
 ## Exempt accounts
 
@@ -136,15 +170,26 @@ docker restart iriswebapp_app
 ### Reset a single user instead
 
 Clears their enrolment so they re-enrol at next login, leaving enforcement on for
-everyone else:
+everyone else. Since `IRIS-NG-v2.16.0` it also clears the attempt count, the lock and the
+last accepted code, as *Reset MFA* does:
 
 ```bash
 docker exec iriswebapp_db psql -U postgres -d iris_db \
-  -c "UPDATE \"user\" SET mfa_secrets = NULL, mfa_setup_complete = false WHERE \"user\" = 'analyst';"
+  -c "UPDATE \"user\" SET mfa_secrets = NULL, mfa_setup_complete = false, mfa_failed_attempts = 0, mfa_locked_until = NULL, mfa_last_timestep = NULL WHERE \"user\" = 'analyst';"
 ```
 
 Prefer the *Reset MFA* button when you still have an administrator session — it does the
 same thing through the application.
+
+### Lift a lock without resetting
+
+To let a user try again before the 15 minutes are up, keeping their authenticator
+(`IRIS-NG-v2.16.0` and later):
+
+```bash
+docker exec iriswebapp_db psql -U postgres -d iris_db \
+  -c "UPDATE \"user\" SET mfa_failed_attempts = 0, mfa_locked_until = NULL WHERE \"user\" = 'analyst';"
+```
 
 ---
 
@@ -159,6 +204,7 @@ Worth knowing before you roll this out widely:
 | No per-user or per-role policy | Enforcement is global. |
 | No parameter control | Digits, period and algorithm are not configurable. |
 | Not applied to OIDC | By design — enforce at the IdP instead. |
+| The lock is per account | Anyone who knows a user's password can lock that user's second factor for 15 minutes with wrong codes. *Reset MFA* or the unlock command lifts it. |
 
 ---
 
@@ -171,7 +217,10 @@ Worth knowing before you roll this out widely:
 | MFA button is greyed out | The account is exempt — the built-in administrator or a service account. The tooltip says which. |
 | MFA prompt never appears for SSO users | Expected — OIDC logins skip MFA. Enforce it at the IdP. |
 | Changing `IRIS_MFA_ENABLED` in `.env` does nothing | Correct behaviour. It seeds the setting only on first creation; use the GUI checkbox. |
-| Codes are rejected as invalid | TOTP depends on clock agreement. Check time sync on both the server and the phone. |
+| Codes are rejected as invalid | TOTP depends on clock agreement. Check time sync on both the server and the phone. Since `IRIS-NG-v2.16.0` a code also works only once: after a setup, or a second attempt within the same 30 seconds, wait for the next one. |
+| *Too many failed attempts. Try again in N minutes.* | Ten wrong codes locked the account's second factor (since `IRIS-NG-v2.16.0`). Wait, or have an administrator click *Reset MFA* or run the unlock command. |
+| *Your MFA setup can no longer be used.* | The stored secret is one pyotp refuses (under 112 bits, or not Base32). An administrator's *Reset MFA* clears it. |
+| `/auth/mfa-setup` sends you back to the code prompt | The account already has MFA set up and the session has not passed the second factor yet. Sign in with a code first, then use *Reset MFA* on the profile page. |
 | Enforcement toggled in the database but nothing changed | Server settings are cached in the process — restart the app container. |
 
 Check what the application parsed at startup:

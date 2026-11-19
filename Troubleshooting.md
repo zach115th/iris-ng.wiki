@@ -656,7 +656,7 @@ There is not meant to be one. The profile page shows a **button** — *Set up MF
 Two reasons the button itself can appear to be missing:
 
 - **Enforcement is off.** Every MFA control is hidden until *Enforce MFA for all users*
-  is saved under **Advanced → Server Settings → Security**. Before that the interface
+  is saved under **Settings → Server settings → Security**. Before that the interface
   genuinely looks as though it has no MFA support.
 - **It is below the fold.** Up to and including `IRIS-NG-v1.4.0`, the account actions sit
   *after* the whole cyber-security skills catalogue — roughly 34 checkboxes further down
@@ -687,9 +687,42 @@ docker restart iriswebapp_app
 ```
 
 Since `IRIS-NG-v1.4.1` the built-in administrator is exempt, so it can still log in and
-reset another user's MFA from **Access Control → Users** without touching the database.
+reset another user's MFA from **Settings → Access Control → Users** without touching the database.
 On `IRIS-NG-v1.4.0` and earlier that account is subject to enforcement like any other,
 and the database route above is the only way out.
+
+### "Too many failed attempts. Try again in N minutes."
+
+Since `IRIS-NG-v2.16.0` ten wrong codes lock an account's second factor for 15 minutes. The
+count belongs to the account, so signing in again or using another browser does not reset
+it; a correct code does. Wait for the minutes shown, or have an administrator click *Reset
+MFA* (**Settings → Access Control → Users** → the user), which clears the lock - and the
+authenticator, so the user sets MFA up again. To lift only the lock, see
+[Multi-Factor Authentication → Lift a lock without resetting](Multi-Factor-Authentication#lift-a-lock-without-resetting).
+
+### "Invalid or already used token" for a code that is correct
+
+Since `IRIS-NG-v2.16.0` each code is accepted once. Right after a setup, the verification asks
+for a code again, and the one that confirmed the setup is refused; so is a code entered twice
+within the same 30 seconds (two browsers, a double click). Wait for the next code. If every
+code is refused, check the time on the server and on the phone - TOTP needs both clocks to
+agree.
+
+### "Your MFA setup can no longer be used. Ask an administrator to reset your MFA"
+
+The account's stored secret is one that IRIS-NG's code library refuses since `IRIS-NG-v2.16.0`
+(shorter than 112 bits, or not valid Base32). IRIS has always generated longer secrets, so it
+was written some other way. No code can ever match it, and no attempt is counted. An
+administrator's *Reset MFA* clears it; the user then sets up a new authenticator at the next
+sign-in. See [Multi-Factor Authentication](Multi-Factor-Authentication#a-stored-secret-iris-no-longer-accepts).
+
+### The MFA setup page sends me back to the code prompt
+
+Since `IRIS-NG-v2.16.0` an account that already has MFA set up can open `/auth/mfa-setup` only
+from a session that has passed the second factor: right after the password, the page returns
+to the code prompt, so a password alone cannot enrol a new authenticator. To move to a new
+phone, sign in with a code from the old one and use *Reset MFA* on the profile page. Without
+the old phone, an administrator's *Reset MFA* is the way back.
 
 ### Changing `IRIS_MFA_ENABLED` in `.env` does nothing
 

@@ -448,7 +448,8 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   11.0.4 through `overrides` all the same. minimatch 11 is a rewrite, so the controls were
   eslint's own output — the same files linted with the same findings — and every pattern of the
   eslint configuration matched against every path of the tree, fully and partially, with the
-  same result under both versions.
+  same result under both versions. The override was removed in `IRIS-NG-v2.16.0`, once eslint
+  10.15 required minimatch 11 itself: npm resolves the same tree without it.
 - `vite` (`IRIS-NG-v2.13.2`) carried a critical advisory (GHSA-p4f5-76q4-ffq7) that only a Vite
   *development server* exposed to the network could hit; IRIS builds with `vite build` and never
   runs one. The grouped update proposed 8.3.6, which still had it - the fix, 8.3.7, was already

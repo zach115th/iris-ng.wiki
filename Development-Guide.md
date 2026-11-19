@@ -955,6 +955,8 @@ what to change before exposing an instance, and the review history.
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
 | Check sign-in before anything reads the request body | `access_controls.py` |
 | A route that takes files or a whole import is listed in `UPLOAD_RULES` | `request_limits.py` |
+| An auto-generated schema excludes every secret column, for dumps and loads | `marshables.py` |
+| pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
 
 ### `add_header` without `always` is invisible on error responses
 
@@ -1005,6 +1007,17 @@ files or whole imports lift it for their own request from a `before_request` hoo
 upload route adds its rule to `UPLOAD_RULES`, written exactly as `url_map` shows it
 (`/api/v2/war-rooms/<int:room_id>/files`); without it, uploads over 32 MB get `413`. A CSV
 import sent as JSON counts as an upload.
+
+### An auto-generated schema sends every column it is not told to leave out
+
+`ma.SQLAlchemyAutoSchema` builds a field for every model column, and an `exclude` list is the
+only thing that keeps one out - of the dump and of the load alike. A column added to a model
+later lands in every reply, and every partial load, unless it is added to the lists. Until
+`IRIS-NG-v2.16.0` the three user schemas returned `mfa_secrets` and `webauthn_credentials` this
+way (and an update loaded them), and `user_password` - an `auto_field` without
+`load_only=True` - returned the bcrypt hash. When you add a sensitive column, exclude it from
+every schema of its model, and test by planting a marker value and reading the reply's keys,
+aliases included.
 
 ### Only put variables nginx templates in the envsubst allowlist
 
