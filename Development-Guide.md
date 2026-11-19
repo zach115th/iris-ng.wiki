@@ -800,6 +800,9 @@ CHECK + UNIQUE constraints on the model's `__table_args__` (not just the migrati
 4. Return data directly (no `response_success()` wrapper)
 5. Require CSRF on `POST/PUT/DELETE`
 6. Check access control with the existing `ac_api_requires()` decorator
+7. A route that takes files or a whole import: add its rule to `UPLOAD_RULES` in
+   `blueprints/request_limits.py` (see
+   [above](#a-route-that-takes-files-or-a-whole-import-belongs-in-upload_rules))
 
 ### New AI orchestrator
 
@@ -950,6 +953,8 @@ what to change before exposing an instance, and the review history.
 | Render analyst Markdown through `render_markdown_safe`, never bare `mistletoe` | `safe_markdown.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
+| Check sign-in before anything reads the request body | `access_controls.py` |
+| A route that takes files or a whole import is listed in `UPLOAD_RULES` | `request_limits.py` |
 
 ### `add_header` without `always` is invisible on error responses
 
@@ -980,6 +985,26 @@ one with no token produced byte-identical responses.
 The reason it survived so long is that it **fails open**. A permissive guard behaves
 exactly like a working one until someone tests the negative case, so test that a request
 *missing* the token is rejected, not just that a valid one is accepted.
+
+### Check sign-in before anything reads the request body
+
+The CSRF check parses the body (a form or JSON) whenever a POST carries a session cookie,
+and `ac_requires_case_identifier` reads a JSON body to find its `cid` when the query has
+none. Both used to run before sign-in, so a caller without an account could make the server
+parse whatever it sent. Since `IRIS-NG-v2.15.5` `ac_api_requires`, `ac_room_api_requires`
+and `ac_requires_case_identifier` check sign-in first. Read a guard at the **route**: the
+outer decorator runs first, and on most legacy case routes that is
+`ac_requires_case_identifier`, not `ac_api_requires`. A new decorator that reads the body
+checks sign-in before it.
+
+### A route that takes files or a whole import belongs in `UPLOAD_RULES`
+
+`MAX_CONTENT_LENGTH` (32 MB, `IRIS_MAX_REQUEST_MB`) caps every body. The routes that take
+files or whole imports lift it for their own request from a `before_request` hook in
+`blueprints/request_limits.py`, which runs before any view decorator reads the body. A new
+upload route adds its rule to `UPLOAD_RULES`, written exactly as `url_map` shows it
+(`/api/v2/war-rooms/<int:room_id>/files`); without it, uploads over 32 MB get `413`. A CSV
+import sent as JSON counts as an upload.
 
 ### Only put variables nginx templates in the envsubst allowlist
 

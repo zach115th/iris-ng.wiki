@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.15.4`, appVersion `IRIS-NG-v2.15.4`).
+(chart `1.15.5`, appVersion `IRIS-NG-v2.15.5`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.15.4
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.15.4
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.15.5
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.15.5
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.15.4/iris-web-1.15.4.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.15.5/iris-web-1.15.5.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -124,7 +124,10 @@ chart quotes each value, so numbers and booleans arrive as the strings annotatio
 - **Uploads.** Timeline imports and datastore files can be hundreds of megabytes. A
   controller that limits the request body needs the limit raised for this Ingress — the
   F5 NGINX Ingress Controller, for example, with `nginx.org/client-max-body-size: "0"`
-  (no limit). Traefik sets no limit by default.
+  (no limit). Traefik sets no limit by default. Since `IRIS-NG-v2.15.5` the app itself
+  refuses a body over 32 MB on every route that does not take files or an import
+  ([Security](Security#request-size-limit-iris_max_request_mb)); the controller's limit only
+  has to admit the uploads.
 - **Long requests.** A synchronous AI request can take up to ten minutes; raise the
   controller's read timeout for the app's responses where it has one (F5 NGINX:
   `nginx.org/proxy-read-timeout: "600s"`).
@@ -170,6 +173,11 @@ in your values changes.
 
 **Chart `1.15.4`** changes only the image version (the link fixes in AI replies and rendered
 Markdown); nothing in your values changes.
+
+**Chart `1.15.5`** changes only the image version (sign-in before a request body is read, and
+the request size limit); nothing in your values changes. The chart does not set
+`IRIS_MAX_REQUEST_MB`, so the app refuses a body over 32 MB on its ordinary routes; the
+upload and import routes are not limited by it.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 

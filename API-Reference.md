@@ -14,6 +14,16 @@ from CSRF validation entirely. Browser/session-cookie `POST`s must carry `csrf_t
 from `<input id="csrf_token">`. The `X-CSRFToken` *header* is never read by any code
 path — sending only the header fails with `400 Invalid CSRF token`.
 
+**Not signed in:** since `IRIS-NG-v2.15.5` a request without a valid session or API key gets
+`401 Authentication required` before anything reads its body. Before, a POST carrying a session
+cookie got `400 Invalid CSRF token`, and most legacy `/case/...` and `/datastore/...` routes
+answered `403 Permission denied`.
+
+**Body size:** since `IRIS-NG-v2.15.5` a body over 32 MB gets `413` with the message `The request
+is too large: this route accepts at most 32 MB`, except on the routes that take files or whole
+imports. `IRIS_MAX_REQUEST_MB` changes the limit - see
+[Security](Security#request-size-limit-iris_max_request_mb).
+
 ---
 
 ## New endpoint families in `IRIS-NG-v2.0.0`

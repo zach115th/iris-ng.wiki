@@ -53,6 +53,15 @@ asked for (`?inline=1`).
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
 same-origin connections only.
 
+**Sign-in comes before the request body** (since `IRIS-NG-v2.15.5`). A request that is not
+signed in is answered `401 Authentication required` before anything reads its body - the
+CSRF check, which parses the body, and the lookup of a case id in a JSON body both run only
+after sign-in. A caller without an account cannot make the server parse what it sends.
+
+**Request bodies are capped** (since `IRIS-NG-v2.15.5`): 32 MB by default, a `413` above it.
+The routes that take files or whole imports keep nginx's limits instead - see
+[Request size limit](#request-size-limit-iris_max_request_mb).
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the
@@ -114,6 +123,28 @@ Scheme and host must match exactly. A matching origin is echoed back verbatim; t
 `*` is never sent, because a browser refuses to attach credentials to a wildcard response —
 which is why the wildcard this replaced never worked for authenticated calls in the first
 place.
+
+### Request size limit (`IRIS_MAX_REQUEST_MB`)
+
+Unset by default, which means **32 MB** (since `IRIS-NG-v2.15.5`): the largest request body an
+ordinary route reads. A larger one is refused with `413` and the message `The request is too
+large: this route accepts at most 32 MB`.
+
+The routes that take files or whole imports are not limited by it and keep nginx's limits:
+report templates, case files, asset-type icons, the datastore, war-room datastore and stream
+files, case and customer-asset imports, the working-timeline imports and the IOC, asset and
+timeline CSV imports.
+
+Raise it only when an API client needs more on an ordinary route - an n8n workflow posting
+alerts with very large content, for example:
+
+```bash
+IRIS_MAX_REQUEST_MB=64
+```
+
+Under Docker Compose, nginx's own 100 MB limit on the ordinary routes still applies in front of
+it. A value that is not a whole number falls back to 32. The Helm chart does not set the
+variable.
 
 ### Analytics (`IRIS_ANALYTICS_SCRIPT_URL`, `IRIS_ANALYTICS_SITE_ID`, `ANALYTICS_ORIGIN`)
 
@@ -198,6 +229,7 @@ external scan.
 | 2026-10/11 | Cross-case access through the legacy case routes: with their own case in `?cid=`, a user could read, comment on, update or delete the objects of cases they cannot open; an asset or task update could move it into another case; the GraphQL `iocUpdate` mutation updated any case's IOC. All inherited | `IRIS-NG-v2.15.2` |
 | 2026-10/11 | The correlation cluster-narrative routes checked no case access: any signed-in user could read, replace or revert the narrative of any cluster, which the STIX export and the MISP push publish | `IRIS-NG-v2.15.3` |
 | 2026-10/11 | Links that kept unsafe addresses: in the case pages' AI panels a quote in a link's address ended the attribute and any scheme was kept; in server-rendered Markdown a `javascript:` link spelled with HTML entities passed the check and came out live | `IRIS-NG-v2.15.4` |
+| 2026-10/11 | The CSRF check, and on most case routes the lookup of a case id, read the request body before sign-in was checked, so a caller without an account could make the server parse bodies up to nginx's limit (none on the upload paths), and the application capped no body; a page opened with another case's id put that case's name and customer in the page and the session cookie of a user who could not open it | `IRIS-NG-v2.15.5` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

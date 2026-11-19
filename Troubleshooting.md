@@ -205,6 +205,11 @@ The validator reads the token as a **form or JSON body field** and never looks a
 both JSON and multipart bodies:
 [Development Guide → CSRF](Development-Guide#csrf-on-multipart-requests).
 
+Since `IRIS-NG-v2.15.5` a request that is not signed in gets `401 Authentication required`
+before the CSRF check runs, so `400 Invalid CSRF token` always means a signed-in session
+whose request lacks the token or carries a stale one (reload the page). An expired session
+used to get the CSRF error and now gets `401`.
+
 ---
 
 ### `414 URI Too Long` for a very long link or API request
@@ -214,6 +219,18 @@ longer than 4094 bytes. Since `IRIS-NG-v2.14.1` (gunicorn 27) it answers `414 UR
 before, the same request answered `400 Bad Request` with "Request Line is too large". Nothing
 that worked before is refused now. Send long values in a POST body instead of the query
 string, or shorten the filter or search the link carries.
+
+---
+
+### `413` "The request is too large: this route accepts at most 32 MB"
+
+Since `IRIS-NG-v2.15.5` the app refuses a request body over 32 MB on every route that does
+not take files or an import. The usual cause is an API client - an n8n workflow posting an
+alert with very large content, say. Set `IRIS_MAX_REQUEST_MB` in `.env` to a larger whole
+number of MB and recreate the app and both workers (`docker restart` does not re-read
+`.env`); see [Security → Request size limit](Security#request-size-limit-iris_max_request_mb).
+A `413 Request Entity Too Large` page from nginx instead is nginx's own 100 MB limit, which
+the variable does not change.
 
 ## Assets
 
@@ -622,6 +639,14 @@ switch returned `400 Invalid CSRF token`. Since 2.1.0 the starting case is the l
 one the user can actually open (a user with no case access lands on Home) and the
 switcher carries its own token on every page. If you granted everyone case #1 as a
 workaround, you can revoke it after upgrading.
+
+### The header shows "Access denied to #N" on Home or another page
+
+The page was opened with `?cid=N` (a link someone shared, a bookmark) for a case you cannot
+open. Since `IRIS-NG-v2.15.5` the header then says `Access denied to #N` instead of showing
+the case's name, and nothing about the case is stored in your session. Open the page without
+`?cid=`, or ask a case owner or an administrator for access to the case. An id that does not
+exist still takes you to your default case.
 
 ### There is no MFA enrolment QR code on "My settings"
 
