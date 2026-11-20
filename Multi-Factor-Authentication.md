@@ -106,7 +106,8 @@ only concerns a secret written some other way. Such an account can never pass th
 factor: its verification page says *Your MFA setup can no longer be used. Ask an
 administrator to reset your MFA* and counts no attempt. An administrator's *Reset MFA*
 (**Settings → Access Control → Users** → the user) clears it, and the user sets up a new
-authenticator at the next sign-in.
+authenticator at the next sign-in. Since `IRIS-NG-v2.16.1` the message names that path; in
+2.16.0 it named one that does not exist.
 
 ## Exempt accounts
 

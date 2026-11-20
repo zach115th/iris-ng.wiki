@@ -108,6 +108,43 @@ was not recreated will happily log nothing unusual.
 | `PendingRollbackError` at `task_hook_wrapper`'s `db.session.commit()` | A module hit a database error and did not roll back — see below |
 | The app's own list pages also return 500 | Schema skew, not a worker problem |
 
+### AI jobs stay queued and module hooks never run, though every container is Up
+
+The AI panels sit on *Queued — position #N*, webhooks and MISP sync stop, and the scheduled
+tasks (the mail poller included) do nothing - while `docker ps` lists every container *Up*.
+Ask the broker who consumes:
+
+```bash
+docker exec iriswebapp_rabbitmq rabbitmqctl list_queues name messages_ready consumers
+```
+
+`0` consumers on `celery` or `ai_queue` means that worker's process is gone. Up to
+`IRIS-NG-v2.16.0`, a worker that started before the database - after a host or Docker restart,
+which starts every container at once - tried it three times within the same second, logged
+`Failed to connect to database after 3 attempts.` and exited, and its container stayed *Up*.
+Restart both workers; the work queued meanwhile then runs in order:
+
+```bash
+docker restart iriswebapp_worker iriswebapp_ai_worker
+```
+
+Since `IRIS-NG-v2.16.1` the app and the workers wait for the database at start
+(`DB_RETRY_COUNT` tries, `DB_RETRY_DELAY` seconds apart: 30 and 2 by default, so at least a
+minute), and a process that exits stops its container, which the restart policy starts again.
+
+**AI jobs that can never run.** A job whose queue message is gone (its worker was down, or the
+broker was recreated with messages on it) stays `queued` in the database. Once both queues
+have a consumer and `ai_queue` shows no messages, cancel what is left - a cancelled job's
+message, should one still arrive, is skipped:
+
+```bash
+docker exec iriswebapp_db psql -U postgres -d iris_db -c \
+  "update ai_job set state='cancelled', finished_at=now() where state='queued' and submitted_at < now() - interval '1 hour';"
+```
+
+Since `IRIS-NG-v2.16.1` such rows no longer push new jobs back: the queue position counts only
+the jobs submitted in the last 24 hours.
+
 ### `PendingRollbackError`, with the original error quoted inside it
 
 The traceback names `task_hook_wrapper`, so it reads like a core failure. It is not. A
@@ -796,7 +833,8 @@ docker exec iriswebapp_worker celery -A app.celery inspect active_queues   # who
 ```
 
 Start the AI worker, or set `IRIS_WORKER_QUEUES=celery,ai_queue` on the main worker to run
-AI jobs there.
+AI jobs there. When `ai_worker` is listed *Up* but the broker shows no consumer on `ai_queue`,
+see [AI jobs stay queued and module hooks never run](#ai-jobs-stay-queued-and-module-hooks-never-run-though-every-container-is-up).
 
 A different shape — **"AI summary failed. job poll failed: HTTP 502 `<!DOCTYPE html>`…"** —
 is nginx answering while the app container was restarting (an update, a `docker restart`).

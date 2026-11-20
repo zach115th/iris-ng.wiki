@@ -23,6 +23,13 @@ A restart picks them up without a rebuild.
 **Exception:** if you edited `docker/webApp/iris-entrypoint.sh` or gunicorn settings,
 you need a rebuild (the entrypoint is baked into the image).
 
+Since `IRIS-NG-v2.16.1` the entrypoint `exec`s celery and gunicorn, so the process is the
+container's main process: when it exits - an error at import, or the database not reachable
+within `DB_RETRY_COUNT` x `DB_RETRY_DELAY` - the container stops and `restart: always` starts it
+again. Such a fault shows as a restart loop (`docker ps`, `docker logs`), not as an *Up* container
+with nothing inside. A `docker stop` reaches celery and gunicorn themselves, which shut down
+cleanly within compose's 10-second grace.
+
 ### After editing a static asset (`ui/public/assets/`)
 
 Static assets are **baked into the image** at build time, not volume-mounted. Two steps:
@@ -254,9 +261,15 @@ Mismatches break autofill, a11y, and click-to-focus. Always set `for=` to the in
 
 ### `filterXSS` / `sanitizeHTML` is not an attribute escape
 
-`filterXSS` sanitizes HTML tag/attribute names — it does not escape `"` inside attribute
-values. Use `irisAttrEscape()` (defined in `suggesttag.js`) when interpolating values
-into `data-val="..."` or any HTML attribute.
+`filterXSS` sanitizes HTML tag/attribute names, and it and `sanitizeHTML` escape `<` and `>` in
+text — neither escapes `"` or `'` inside an attribute value. Since `IRIS-NG-v2.16.1` the one
+escaper for a value written into any attribute (`title`, `data-*`, `class`, `style`, a popover's
+`data-content`) is `iris_escape()`: it escapes `& < > " '`, lives in
+`ui/public/assets/js/iris/iris_escape.js` and is loaded in `<head>` of the four layouts (default,
+default_centered, default_ext and portal), so it exists before any page script runs. A page's own
+escape helper (`esc`, `iris_corr_esc`, `iris_home_esc` and the like) just returns `iris_escape(s)`. When the escaped text becomes the
+replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g, '$$$$')`):
+`$&` there means the match. (`irisAttrEscape()` in `suggesttag.js` predates it.)
 
 ### A value read back from the page is DOM text
 

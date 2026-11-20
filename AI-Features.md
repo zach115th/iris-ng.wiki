@@ -778,6 +778,11 @@ DELETE /api/v2/ai/jobs/<task_id>   # cancel a queued job
 GET /api/v2/ai/jobs?case_id=<id>&state=<state>   # list jobs
 ```
 
+While a job is `queued`, its reply carries `queue_position`: 1 plus the queued jobs ahead of it
+(a higher priority first, then older). It is an estimate - celery does the scheduling - and since
+`IRIS-NG-v2.16.1` it counts only jobs submitted in the last 24 hours, so a job whose queue message
+was lost no longer pushes later ones back.
+
 **Adding a new async surface:** add one entry to the `FEATURES` registry in
 `source/app/iris_engine/ai/ai_jobs.py` (`{runner, kind: 'artifact'|'dict', priority}`).
 No dispatcher edits needed — but restart **both** `worker` and `ai_worker` afterwards.

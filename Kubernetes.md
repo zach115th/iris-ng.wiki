@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.16.0`, appVersion `IRIS-NG-v2.16.0`).
+(chart `1.16.1`, appVersion `IRIS-NG-v2.16.1`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.16.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.16.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.16.1
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.16.1
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.16.0/iris-web-1.16.0.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.16.1/iris-web-1.16.1.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -182,6 +182,13 @@ upload and import routes are not limited by it.
 **Chart `1.16.0`** changes only the image version (the MFA hardening and the user-route changes);
 nothing in your values changes. Its image carries migration `b3f7d1a9c5e2`, which runs when the
 app pod starts: take a database dump before `helm upgrade`.
+
+**Chart `1.16.1`** changes only the image version (attribute escaping, the case import's event colour and time zone
+check, and the start-up wait for the database); nothing in your values changes, and there is no migration. Since this
+image each role is its container's main process: a worker that exits - for example because the database was not
+reachable within its wait - is now restarted by Kubernetes (the pod's restart count goes up), where before the pod
+stayed *Running* with nothing consuming its queue. The chart sets `DB_RETRY_COUNT` / `DB_RETRY_DELAY` to 5 / 5 for the app only; the two workers use the
+defaults, 30 tries 2 s apart.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 

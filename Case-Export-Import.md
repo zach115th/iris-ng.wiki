@@ -52,6 +52,10 @@ dialog, then triggers a browser download.
   field** (not only the `X-CSRFToken` header).
 - Requires the `standard_user` permission.
 - Creates a **brand-new** case (it does not overwrite an existing one).
+- Keeps an event's colour only when the timeline uses it (the event form's palette or a verdict colour) and its time
+  zone only when it parses the way the event form's does; otherwise the event imports without a colour, or at
+  `+00:00`, and the reply's `warnings` list names it *(since `IRIS-NG-v2.16.1`; an IRIS export never writes other
+  values)*.
 
 In the UI, **Import** on the [Overview](Case-Queue) page opens a dialog that takes a file and a password.
 
