@@ -211,6 +211,11 @@ Copy the **entire directory** to the new iris-ng host.
 bash scripts/import_vanilla_db.sh import --from /path/to/iris-export
 ```
 
+In the next release (not yet released) `import` changes into the clone root itself and reads a relative `--from` from
+the folder you start in, so it also runs from another folder; on Windows that `cd` also keeps Compose's build from
+being refused (see [Getting Started](Getting-Started#on-windows)). `export` still runs in the folder it is started in:
+it reads that install's `.env` and project name there.
+
 Example with a timestamped bundle name:
 
 ```bash

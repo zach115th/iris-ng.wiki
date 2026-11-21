@@ -38,7 +38,8 @@ lower case (`c:\iris-ng` rather than `C:\iris-ng`), Compose writes the build con
 lower-case letter and the Dockerfile with the upper-case one. Bake compares the two letter by
 letter, decides the Dockerfile lies outside the folder, and asks for permission to read it.
 Seen with Docker Compose v5.6.1 and Buildx v0.38.1 on Docker Desktop; `COMPOSE_BAKE=false`
-does not change it. Linux hosts have no drive letters and are not affected.
+does not change it. Linux hosts have no drive letters and are not affected (a clone reached
+through a symlinked folder builds too).
 
 Run the command from the folder with its drive letter in upper case:
 
@@ -55,9 +56,14 @@ the two paths Compose hands to Bake - their drive letters must match:
 docker compose -f docker-compose.dev.yml build --print app | Select-String '"(context|dockerfile)"'
 ```
 
-Setting `BUILDX_BAKE_ENTITLEMENTS_FS=0` for the one command also lets the build through, but
-it switches off Bake's check that a build reads only the files it is allowed to - prefer the
-`cd`.
+Or leave Compose's build out: `docker buildx build` makes the same images one at a time -
+[Building the images without Compose](Getting-Started#building-the-images-without-compose).
+In the next release (not yet released) `scripts/iris_helper.sh` and the `import` of
+`scripts/import_vanilla_db.sh` change into the clone root themselves, so they build from any
+starting folder; `scripts/update.sh` always has. Setting `BUILDX_BAKE_ENTITLEMENTS_FS=0` for
+the one command also lets the build through, but it switches off Bake's check that a build
+reads only the files it is allowed to - prefer the `cd` or the direct builds. More Windows
+notes: [Getting Started](Getting-Started#on-windows).
 
 ---
 

@@ -2,6 +2,10 @@
 
 ## Dev loop
 
+**On Windows,** run every `docker compose ... build` below after a `cd` into the clone: a Compose build started in a
+folder whose drive letter is lower case (`c:\...`) is refused by Buildx Bake. The images can also be built without
+Compose - [Getting Started](Getting-Started#building-the-images-without-compose).
+
 ### After editing a Jinja template
 
 ```powershell

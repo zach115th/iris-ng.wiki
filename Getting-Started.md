@@ -13,6 +13,8 @@ below is the faster and better-tested way to evaluate IRIS-NG.
 - Docker 24+ and Docker Compose v2
 - 8 GB RAM minimum (16 GB recommended when running local LLM via LM Studio)
 - Git
+- On Windows: Docker Desktop, and Git for Windows, whose Git Bash runs the `scripts/*.sh` files - see
+  [On Windows](#on-windows)
 
 ## Clone and run
 
@@ -47,6 +49,59 @@ To use your own certificate instead — Let's Encrypt, an internal CA, or a comm
 cert — point `CERT_DIR` in `.env` at the directory holding it. No image rebuild is
 needed. See [TLS Certificates](TLS-Certificates).
 
+### On Windows
+
+With Docker Desktop, run the commands above in **Git Bash** (installed with Git for Windows) as they are, or in
+PowerShell with the cert script run through Git Bash:
+
+```powershell
+git clone https://github.com/zach115th/iris-ng.git
+cd iris-ng
+& "$env:ProgramFiles\Git\bin\bash.exe" scripts/generate_dev_certs.sh
+Copy-Item .env.model .env     # then edit .env as above
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+`bash scripts/iris_helper.sh --init` runs in Git Bash. Two things differ from Linux:
+
+- **Start a Compose build after a `cd` into the clone.** Compose builds through Buildx Bake, which refuses the build
+  ("additional privileges requested") when the command starts in a folder whose drive letter is lower case
+  (`c:\iris-ng` rather than `C:\iris-ng`); a `cd` in PowerShell or Git Bash writes the letter in upper case. Seen with
+  Docker Compose v5.6.1 and Buildx v0.38.1 - see
+  [Troubleshooting](Troubleshooting#a-build-on-windows-stops-with-additional-privileges-requested). In the next release
+  (not yet released) `scripts/iris_helper.sh` and the `import` of `scripts/import_vanilla_db.sh` make that `cd`
+  themselves; up to `IRIS-NG-v2.16.1` start them from the clone root. Or leave Compose's build out:
+  [build the images directly](#building-the-images-without-compose).
+- **Take database dumps in Git Bash or PowerShell 7.** Windows PowerShell 5.1's `>` rewrites a command's output as
+  UTF-16 text, which breaks the binary `pg_dump -Fc` file the backup commands on this page write (PowerShell 7.6 keeps
+  the bytes). In PowerShell, write the date as `$(Get-Date -Format yyyy-MM-dd)` where the commands have
+  `$(date +%F)`.
+
+#### Building the images without Compose
+
+`docker buildx build` builds each image directly, on Windows or Linux, without Bake's check; Compose then starts the
+stack from those images. From the clone root (the image names are the ones `docker-compose.dev.yml` uses):
+
+```
+docker buildx build --load -t iriswebapp_db:develop docker/db
+docker buildx build --load -t iriswebapp_app:develop -f docker/webApp/Dockerfile .
+docker buildx build --load -t iriswebapp_nginx:develop --build-arg NGINX_CONF_GID=1234 --build-arg NGINX_CONF_FILE=nginx.conf docker/nginx
+docker compose -f docker-compose.dev.yml up -d
+```
+
+The images come out as Compose's own build makes them (the same layers and settings; Compose only adds three
+`com.docker.compose.*` labels). One app image serves `app`, `worker` and `ai_worker`. If `.env` sets
+`NGINX_CONF_FILE`, pass that value instead of `nginx.conf`. `up -d` without `--build` starts from the images as they
+are, so after a code change build the image again and recreate the services that use it:
+
+```
+docker compose -f docker-compose.dev.yml up -d --force-recreate --no-deps app worker ai_worker
+```
+
+(`--no-deps nginx` after rebuilding nginx). The [guest-portal](Guest-Portal) tunnel agent:
+`docker buildx build --load -t iriswebapp_tunnel:develop docker/tunnel`, then
+`docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml up -d tunnel`.
+
 ### Run the published images instead
 
 `docker-compose.yml` runs the released images from `ghcr.io/zach115th` instead of
@@ -68,6 +123,9 @@ docker compose exec -T db pg_dump -U postgres -Fc iris_db > ../iris-backup-$(dat
 git fetch --tags && git checkout <new tag>
 docker compose pull && docker compose up -d
 ```
+
+On Windows these commands build nothing, so the drive letter does not matter; run them in Git Bash, or see
+[On Windows](#on-windows) for the cert script and the dump line in PowerShell.
 
 `scripts/update.sh` builds from source with `docker-compose.dev.yml` and does not apply
 here. A `.env` made from an older `.env.model` sets `NGINX_IMAGE_*`, `DB_IMAGE_*` and
@@ -135,7 +193,9 @@ iris-export/
 
 ### Step 2 — Import on the new host
 
-Run this from the root of your iris-ng checkout on the **destination server**.
+Run this from the root of your iris-ng checkout on the **destination server**
+(in the next release, not yet released, from any folder: the import changes into the clone root itself and reads a
+relative `--from` from the folder you start in).
 The `--from` flag is **required** and must point to the directory you copied over:
 
 ```bash
@@ -286,7 +346,8 @@ can be replaced, so `git pull` may fail with a divergent-branches error. The res
 discards local edits to tracked files; `.env`, certificates and the database are
 untouched. The dump is the only road back once a migration has run, so take it every
 time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from your
-`.env`.)
+`.env`. On Windows, take the dump in Git Bash or PowerShell 7 and start the build after a `cd` into the clone - see
+[On Windows](#on-windows).)
 
 > **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0`, `IRIS-NG-v2.7.0`, `IRIS-NG-v2.8.0`, `IRIS-NG-v2.9.0`, `IRIS-NG-v2.10.0`, `IRIS-NG-v2.11.0`, `IRIS-NG-v2.12.0` and `IRIS-NG-v2.13.0` each carry database migrations**
 > (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0, 2.7.0, 2.8.0 and 2.9.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards, 2.8.0's adds the executive summary's review tables; 2.10.0 carries five, one of them filling each war room's activity log, and adds the `cvss` dependency; 2.11.0 carries two, 2.12.0 and 2.13.0 one each).
