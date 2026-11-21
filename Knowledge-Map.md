@@ -27,6 +27,11 @@ The toolbar also shows a live `N nodes / N links` readout for the current
 selection. The panel is hidden below 1200px viewport width, where the canvas
 needs the space more than the controls do.
 
+**Tooltips** show their text as text since `IRIS-NG-v2.16.2`: markup in a description or a name is
+shown as typed, and a description's line breaks are kept. Before, the graph rendered most tooltips
+as HTML (the Vulnerabilities layer's were escaped from the start). Labels, which the graph draws on
+its canvas, were always plain text.
+
 ## The Vulnerabilities layer
 
 *(Since `IRIS-NG-v2.12.0`.)* Every [catalogue entry](Vulnerabilities) - a CVE or any other kind
@@ -130,6 +135,10 @@ existing consumers are unaffected:
 Node id prefixes: `a` asset, `b` IOC, `n` note, `e` evidence, `v` vulnerability (the catalogue
 entry's id). An asset node carrying `"only_with": "vulnerability"` is on no timeline event and is
 drawn only while that layer is on.
+
+Since `IRIS-NG-v2.16.2` every node's and edge's `title` is escaped HTML (`&lt;`, `&amp;`, `&quot;`,
+...) with `<br>` for a line break; a client that shows a `title` as text unescapes it first.
+`label` is unchanged.
 
 ## Implementation
 

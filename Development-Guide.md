@@ -275,6 +275,16 @@ escape helper (`esc`, `iris_corr_esc`, `iris_home_esc` and the like) just return
 replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g, '$$$$')`):
 `$&` there means the match. (`irisAttrEscape()` in `suggesttag.js` predates it.)
 
+### vis.js shows a `title` as HTML
+
+vis.js 4.21 - the case Graph tab, the alert Relationships graph and the visual timeline - puts a
+network node's or edge's `title`, a timeline item's `content` and `title` and a timeline group's
+`content` into the page as HTML. Since `IRIS-NG-v2.16.2` the routes that build them pass stored text
+through `vis_text()` (`source/app/iris_engine/utils/vis_text.py`: escaped, line breaks as `<br>`,
+`None` stays `None`). A network `label` is drawn on the canvas as text and stays raw - escaped, it
+would show the entities. A timeline item's `style` is CSS: write it only from a validated value
+(`_event_style()` in `case_timeline_routes.py` takes a hex colour, nothing else).
+
 ### A value read back from the page is DOM text
 
 An attribute, a `data-*` value, an input's value or an element's `textContent` that a script reads back counts as

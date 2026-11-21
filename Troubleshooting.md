@@ -58,7 +58,7 @@ docker compose -f docker-compose.dev.yml build --print app | Select-String '"(co
 
 Or leave Compose's build out: `docker buildx build` makes the same images one at a time -
 [Building the images without Compose](Getting-Started#building-the-images-without-compose).
-In the next release (not yet released) `scripts/iris_helper.sh` and the `import` of
+Since `IRIS-NG-v2.16.2` `scripts/iris_helper.sh` and the `import` of
 `scripts/import_vanilla_db.sh` change into the clone root themselves, so they build from any
 starting folder; `scripts/update.sh` always has. Setting `BUILDX_BAKE_ENTITLEMENTS_FS=0` for
 the one command also lets the build through, but it switches off Bake's check that a build

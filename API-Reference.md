@@ -191,6 +191,14 @@ longer returned).
 | `POST` | `/api/v2/cases/<cid>/export` | Export case as AES-256-GCM encrypted `.iris-case` (password in body) |
 | `POST` | `/api/v2/cases/import` | Import encrypted `.iris-case` (multipart: `file` + `password`) |
 
+**Graph and visual-timeline replies** (since `IRIS-NG-v2.16.2`): the `title` of every node and edge
+in `GET /case/graph/getdata?cid=`, and the `title`, `content` and `group` of every item in
+`GET /case/timeline/visualize/data/by-asset?cid=` and `/by-category?cid=`, are escaped HTML (`&lt;`,
+`&amp;`, ...) with `<br>` for a line break, where most held the stored text as it was (the case
+graph's Vulnerabilities layer was escaped already). A timeline item
+whose `event_color` is not a hex colour comes without `style`. See
+[Knowledge Map](Knowledge-Map#api).
+
 ### Closing a case — the reviewer requirement is NOT enforced here
 
 The interface refuses to close a case that has no reviewer assigned (see
@@ -353,6 +361,11 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/v2/alerts/<alert_id>/ai/case-template-suggestion` | Suggest case template for an alert |
+
+**The Relationships graph** (since `IRIS-NG-v2.16.2`): `GET /alerts/similarities/<alert_id>` lists only
+the cases the caller can open (read-only access is enough), with their edges; before, it listed every
+case of the alert's customer that shared an asset or an IOC with the alert. Each node's `title` is
+escaped HTML with `<br>` for a line break.
 
 ---
 

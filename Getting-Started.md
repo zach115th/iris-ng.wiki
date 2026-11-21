@@ -68,8 +68,8 @@ docker compose -f docker-compose.dev.yml up -d --build
   ("additional privileges requested") when the command starts in a folder whose drive letter is lower case
   (`c:\iris-ng` rather than `C:\iris-ng`); a `cd` in PowerShell or Git Bash writes the letter in upper case. Seen with
   Docker Compose v5.6.1 and Buildx v0.38.1 - see
-  [Troubleshooting](Troubleshooting#a-build-on-windows-stops-with-additional-privileges-requested). In the next release
-  (not yet released) `scripts/iris_helper.sh` and the `import` of `scripts/import_vanilla_db.sh` make that `cd`
+  [Troubleshooting](Troubleshooting#a-build-on-windows-stops-with-additional-privileges-requested). Since
+  `IRIS-NG-v2.16.2` `scripts/iris_helper.sh` and the `import` of `scripts/import_vanilla_db.sh` make that `cd`
   themselves; up to `IRIS-NG-v2.16.1` start them from the clone root. Or leave Compose's build out:
   [build the images directly](#building-the-images-without-compose).
 - **Take database dumps in Git Bash or PowerShell 7.** Windows PowerShell 5.1's `>` rewrites a command's output as
@@ -110,7 +110,7 @@ checkout's own release, so the compose files and the images always match.
 
 ```bash
 git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
-git checkout IRIS-NG-v2.16.1
+git checkout IRIS-NG-v2.16.2
 bash scripts/generate_dev_certs.sh
 cp .env.model .env    # set the passwords and secrets; leave the *_IMAGE_* lines commented
 docker compose pull && docker compose up -d
@@ -194,8 +194,8 @@ iris-export/
 ### Step 2 — Import on the new host
 
 Run this from the root of your iris-ng checkout on the **destination server**
-(in the next release, not yet released, from any folder: the import changes into the clone root itself and reads a
-relative `--from` from the folder you start in).
+(since `IRIS-NG-v2.16.2`, from any folder: the import changes into the clone root itself and reads a relative
+`--from` from the folder you start in).
 The `--from` flag is **required** and must point to the directory you copied over:
 
 ```bash
@@ -349,8 +349,8 @@ time; the `-U` user and database name are `POSTGRES_USER` and `POSTGRES_DB` from
 `.env`. On Windows, take the dump in Git Bash or PowerShell 7 and start the build after a `cd` into the clone - see
 [On Windows](#on-windows).)
 
-> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0`, `IRIS-NG-v2.7.0`, `IRIS-NG-v2.8.0`, `IRIS-NG-v2.9.0`, `IRIS-NG-v2.10.0`, `IRIS-NG-v2.11.0`, `IRIS-NG-v2.12.0` and `IRIS-NG-v2.13.0` each carry database migrations**
-> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0, 2.7.0, 2.8.0 and 2.9.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards, 2.8.0's adds the executive summary's review tables; 2.10.0 carries five, one of them filling each war room's activity log, and adds the `cvss` dependency; 2.11.0 carries two, 2.12.0 and 2.13.0 one each).
+> **`IRIS-NG-v2.2.0`, `IRIS-NG-v2.3.0`, `IRIS-NG-v2.4.0`, `IRIS-NG-v2.4.1`, `IRIS-NG-v2.4.4`, `IRIS-NG-v2.5.0`, `IRIS-NG-v2.7.0`, `IRIS-NG-v2.8.0`, `IRIS-NG-v2.9.0`, `IRIS-NG-v2.10.0`, `IRIS-NG-v2.11.0`, `IRIS-NG-v2.12.0`, `IRIS-NG-v2.13.0` and `IRIS-NG-v2.16.0` each carry database migrations**
+> (2.2.0 also adds a Python dependency; 2.4.0 carries four and changes the nginx image; 2.4.1, 2.4.4, 2.5.0, 2.7.0, 2.8.0 and 2.9.0 carry one each — 2.7.0's turns the two AI backend slots into backend cards, 2.8.0's adds the executive summary's review tables; 2.10.0 carries five, one of them filling each war room's activity log, and adds the `cvss` dependency; 2.11.0 carries two, 2.12.0, 2.13.0 and 2.16.0 one each - 2.16.0's adds the MFA attempt counters).
 > Back the database up before those upgrades (migrations are one-way), and keep `--build`:
 > the rebuild is what installs the dependency, bakes the new static assets and rebuilds
 > nginx. `scripts/update.sh` does all of that.
