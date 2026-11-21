@@ -20,6 +20,47 @@ expected, and it names nothing useful.
 
 ---
 
+## Building the images
+
+### A build on Windows stops with "additional privileges requested"
+
+On Windows, `docker compose -f docker-compose.dev.yml build` (or `up -d --build`) stops at
+once, before anything is built:
+
+```
+additional privileges requested: pass "--allow=fs.read=docker\\webApp\\Dockerfile" to grant requested privileges
+```
+
+The other images name `docker\\db\\Dockerfile`, `docker\\nginx\\Dockerfile` or
+`docker\\tunnel\\Dockerfile`. Nothing is wrong with the clone or the Dockerfiles. Compose
+builds through Buildx Bake, and when the command starts in a folder whose drive letter is
+lower case (`c:\iris-ng` rather than `C:\iris-ng`), Compose writes the build context with the
+lower-case letter and the Dockerfile with the upper-case one. Bake compares the two letter by
+letter, decides the Dockerfile lies outside the folder, and asks for permission to read it.
+Seen with Docker Compose v5.6.1 and Buildx v0.38.1 on Docker Desktop; `COMPOSE_BAKE=false`
+does not change it. Linux hosts have no drive letters and are not affected.
+
+Run the command from the folder with its drive letter in upper case:
+
+```powershell
+cd C:\iris-ng    # PowerShell writes the drive letter in upper case, whatever you type
+docker compose -f docker-compose.dev.yml build app worker ai_worker
+```
+
+In Git Bash, `cd /c/iris-ng` first. A script or task runner that starts the command with a
+lower-case drive letter in its working directory hits this from the right folder too; compare
+the two paths Compose hands to Bake - their drive letters must match:
+
+```powershell
+docker compose -f docker-compose.dev.yml build --print app | Select-String '"(context|dockerfile)"'
+```
+
+Setting `BUILDX_BAKE_ENTITLEMENTS_FS=0` for the one command also lets the build through, but
+it switches off Bake's check that a build reads only the files it is allowed to - prefer the
+`cd`.
+
+---
+
 ## Upgrading
 
 ### Boot fails with `Can't locate revision <hex>`
