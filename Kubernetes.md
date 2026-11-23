@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.16.5`, appVersion `IRIS-NG-v2.16.5`).
+(chart `1.16.6`, appVersion `IRIS-NG-v2.16.6`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.16.5
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.16.5
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.16.6
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.16.6
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.16.5/iris-web-1.16.5.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.16.6/iris-web-1.16.6.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -203,6 +203,9 @@ migration.
 
 **Chart `1.16.5`** changes only the image version (table cells as text, `POST /user/update` for the
 password only); nothing in your values changes, and there is no migration.
+
+**Chart `1.16.6`** changes only the image version (the guest invitation form's example text); nothing in
+your values changes, and there is no migration.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
