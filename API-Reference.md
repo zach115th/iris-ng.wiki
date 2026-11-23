@@ -453,6 +453,7 @@ scoped by case access instead. See
 | `GET` / `POST` | `/login` | The sign-in page and form (`username`, `password` and the page's `csrf_token`); scripts and n8n send an API key instead (`Authorization: Bearer <key>`, above) |
 | `GET` | `/logout` | Ends the session |
 | `GET` | `/user/whoami` | The caller's profile (legacy envelope) |
+| `POST` | `/user/update` | Changes the caller's own password: `{"user_password": "..."}` (a browser adds `csrf_token`). Since `IRIS-NG-v2.16.5` a body naming any other field is refused (`400`); an administrator changes a user's name, login or email with `POST /manage/users/update/<id>` |
 | `GET` | `/context/search-cases?q=` | Cases the caller can open, for the case switcher (100 at most; legacy envelope) |
 | `POST` | `/context/set` | Makes `ctx` (a case id) the session's current case; a case the caller cannot open is a 404 |
 

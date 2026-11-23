@@ -848,6 +848,15 @@ OIDC with local fallback gets MFA on the fallback path only. See
 
 ---
 
+### `POST /user/update` answers "Only your password can be changed here"
+
+Since `IRIS-NG-v2.16.5` the route a user calls for their own account changes only the password - the
+profile page has only ever sent that, and shows the name, login and email read-only. A request naming
+any other field (`user_name`, `user_login`, `user_email`, `user_is_service_account`, ...) gets `400` with
+that message and changes nothing, the password included. An administrator changes those fields from
+**Manage > Users** (or `POST /manage/users/update/<id>` with an administrator's API key); a script that
+kept its own account's details current through `/user/update` moves to that route.
+
 ## Guest portal
 
 ### The invitation link uses the instance's own address

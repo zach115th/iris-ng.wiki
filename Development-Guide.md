@@ -283,6 +283,15 @@ escape helper (`esc`, `iris_corr_esc`, `iris_home_esc` and the like) just return
 replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g, '$$$$')`):
 `$&` there means the match. (`irisAttrEscape()` in `suggesttag.js` predates it.)
 
+### DataTables writes a cell with `innerHTML`
+
+A DataTables column without a `render` - or with one that returns the value as it is - puts the value
+into the page as HTML. Give every text column `"render": iris_dt_text()` (since `IRIS-NG-v2.16.5`, in
+`iris_escape.js`): it has the shape of `$.fn.dataTable.render.text()` but escapes through `iris_escape()` -
+the shipped DataTables 1.10.16's `render.text()` leaves `&` alone, so a stored `&amp;` would show as `&`.
+Sorting and search keep the raw value. A render that returns a property (`data.user_name`) escapes it
+itself for the `display` type.
+
 ### vis.js shows a `title` as HTML
 
 vis.js 4.21 - the case Graph tab, the alert Relationships graph and the visual timeline - puts a
