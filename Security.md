@@ -50,6 +50,14 @@ of a room's [datastore](War-Rooms#datastore) are served the same way, as downloa
 headers and to the same people; a picture recognised by its first bytes is shown inline only when
 asked for (`?inline=1`).
 
+**Markdown is filtered wherever it is drawn.** On the case pages the browser's shared Markdown
+converter filters its own output with one list of elements and attributes (since `IRIS-NG-v2.16.3`):
+in a note, a description or an event's content an element the list does not allow shows as text, an
+attribute it does not allow is dropped, and nothing on the list runs script. The Markdown the server
+renders (the Alerts queue, war rooms, the correlation workspace) is sanitised on the server. Either
+way a link keeps only a safe address - see [A link shows as plain text](Troubleshooting#a-link-shows-as-plain-text)
+and [A link in a note or a description reloads the page](Troubleshooting#a-link-in-a-note-or-a-description-reloads-the-page).
+
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
 same-origin connections only.
 
@@ -239,6 +247,7 @@ external scan.
 | 2026-10/11 | MFA: right after the password, the setup page let that password alone replace an account's authenticator; second-factor codes could be tried without limit and reused; the user routes returned every account's MFA secret (and accepted one), and returned the password hash | `IRIS-NG-v2.16.0` |
 | 2026-10/11 | Stored text written into HTML attributes through `sanitizeHTML` / `filterXSS`, which escape neither quote, could close the attribute and add its own - a display name, another case's name and customer, an IOC description, and an event colour or time zone from a crafted case import; some avatar tooltips were not escaped at all | `IRIS-NG-v2.16.1` |
 | 2026-10/11 | The alert Relationships graph, the case Graph tab and the visual timeline put stored text into the page as HTML - descriptions, an event's title and content, asset, note, evidence file and event category names - so markup in it ran in the page of whoever hovered it or opened the view; the Relationships graph also showed the description of cases the viewer could not open | `IRIS-NG-v2.16.2` |
+| 2026-10/11 | The browser's shared Markdown converter returned unfiltered HTML: a note read on the IOC page's Notes tab ran its markup as soon as it was opened, and a Markdown link to a `javascript:` URL in an event's content stayed live in the timeline's compact view | `IRIS-NG-v2.16.3` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

@@ -25,6 +25,11 @@ The editor is a Markdown editor with a toolbar and shortcuts: `CTRL-S` save, `CT
 bullet and numbered list snippets. Pasting an image uploads it to the case datastore in the
 background and inserts the Markdown image link.
 
+Raw HTML in a note does not run: on the case pages a note is drawn with a fixed list of elements
+(headings, lists, tables, code, quotes, links, images, task boxes and the like) and anything else
+shows as text. A link keeps only a safe address - see
+[A link in a note or a description reloads the page](Troubleshooting#a-link-in-a-note-or-a-description-reloads-the-page).
+
 **Autosave** fires about ten seconds after the last keystroke; the cloud icon beside the title
 means it is on, and the save button turns red while a change is unsaved. Every save that
 changes the title or the text records a **revision**: the clock icon lists them with author

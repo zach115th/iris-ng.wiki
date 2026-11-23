@@ -285,6 +285,18 @@ through `vis_text()` (`source/app/iris_engine/utils/vis_text.py`: escaped, line 
 would show the entities. A timeline item's `style` is CSS: write it only from a validated value
 (`_event_style()` in `case_timeline_routes.py` takes a hex colour, nothing else).
 
+### `makeHtml()` returns filtered HTML
+
+`get_showdown_convert().makeHtml()` (`common.js`) wraps `marked.parse()`, and marked passes raw HTML
+through and keeps a link's address as written, `javascript:` included. Since `IRIS-NG-v2.16.3`
+`makeHtml()` filters what it returns with `do_md_filter_xss()` - the Notes page's list of elements and
+attributes - so its output can go into the page as it is, and a caller's own `do_md_filter_xss()`
+afterwards changes nothing. Never put `marked.parse()`'s output into a page directly. Filtering the
+Markdown source as well (`makeHtml(do_md_filter_xss(text))`, as most case pages do) escapes every `>`
+first, so a blockquote shows as text there. The list allows no `align`, so a table's column alignment
+is dropped; an element or attribute added to `do_md_filter_xss()`'s list is allowed on every page that
+draws Markdown.
+
 ### A value read back from the page is DOM text
 
 An attribute, a `data-*` value, an input's value or an element's `textContent` that a script reads back counts as

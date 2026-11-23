@@ -575,6 +575,27 @@ shows its text and nothing else.
 
 There is nothing to configure: copy such an address from the text.
 
+### A link in a note or a description reloads the page
+
+Markdown drawn in the browser on the case pages - notes, the case summary, the descriptions of
+assets, IOCs, evidence, tasks and events, comments, an event's content on the timeline, and a
+linked note read on the IOC page's Notes tab - keeps a link's address only when it is `http`,
+`https`, `mailto`, `tel` or `ftp`, an image `data:` URL, or a path starting with `/`, `./`, `../`
+or `#`. Any other link keeps its text but loses its address: it still looks like a link, and
+clicking it reloads the page. That covers `javascript:`, `file:` and every other scheme, and also a
+relative address such as `page.html` or `?cid=2` - write it as `./page.html` or `/case?cid=2`.
+
+Since `IRIS-NG-v2.16.3` this holds wherever the case pages draw Markdown; before, the IOC page's
+Notes tab and the timeline's compact view kept every address as written.
+
+### A table lost its column alignment
+
+The column alignment Markdown writes under a table's header (`:--`, `:-:`, `--:`) is dropped
+wherever the case pages draw Markdown in the browser: the list of allowed attributes has no
+`align`. The Notes page and the case pages' descriptions have always shown tables this way; since
+`IRIS-NG-v2.16.3` the IOC page's Notes tab and both timeline views do too. The cells and their text
+are unchanged.
+
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
