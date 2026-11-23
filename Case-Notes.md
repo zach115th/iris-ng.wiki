@@ -29,6 +29,8 @@ Raw HTML in a note does not run: on the case pages a note is drawn with a fixed 
 (headings, lists, tables, code, quotes, links, images, task boxes and the like) and anything else
 shows as text. A link keeps only a safe address - see
 [A link in a note or a description reloads the page](Troubleshooting#a-link-in-a-note-or-a-description-reloads-the-page).
+A table keeps the column alignment written under its header (`:--`, `:-:`, `--:`) since
+`IRIS-NG-v2.16.4`.
 
 **Autosave** fires about ten seconds after the last keystroke; the cloud icon beside the title
 means it is on, and the save button turns red while a change is unsaved. Every save that

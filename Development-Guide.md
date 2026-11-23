@@ -250,6 +250,14 @@ document.addEventListener('click', function(e) {
 });
 ```
 
+Escaping the value does not help: the browser decodes `&#39;` and `&quot;` in an attribute before the
+handler's JavaScript runs, so a quote Jinja escaped still ends the string - until `IRIS-NG-v2.16.4` an
+asset name such as `x'); ...; //` ran from the asset editor's Minimize button. Since 2.16.4 `common.js`
+has shared listeners for the patterns the pages use: `data-iris-minimize` + `data-iris-minimize-title`
+(a modal's Minimize button), `data-iris-dim-task` (a DIM task link), `data-iris-module-id` +
+`data-iris-module-param` (a module's parameter link). A control built in JavaScript keeps its values
+in the click handler it attaches (the module hook menu does).
+
 ### String `.replace()` in normalization/sanitization
 
 `str.replace('x', 'y')` only replaces the **first** occurrence. Use `/regex/g`:
@@ -293,9 +301,9 @@ through and keeps a link's address as written, `javascript:` included. Since `IR
 attributes - so its output can go into the page as it is, and a caller's own `do_md_filter_xss()`
 afterwards changes nothing. Never put `marked.parse()`'s output into a page directly. Filtering the
 Markdown source as well (`makeHtml(do_md_filter_xss(text))`, as most case pages do) escapes every `>`
-first, so a blockquote shows as text there. The list allows no `align`, so a table's column alignment
-is dropped; an element or attribute added to `do_md_filter_xss()`'s list is allowed on every page that
-draws Markdown.
+first, so a blockquote shows as text there. Since `IRIS-NG-v2.16.4` a table cell may carry `align`:
+`onTagAttr` writes it as `left`, `center` or `right` and drops any other value. An element or attribute
+added to `do_md_filter_xss()`'s list is allowed on every page that draws Markdown.
 
 ### A value read back from the page is DOM text
 

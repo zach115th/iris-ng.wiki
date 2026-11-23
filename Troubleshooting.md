@@ -590,11 +590,14 @@ Notes tab and the timeline's compact view kept every address as written.
 
 ### A table lost its column alignment
 
-The column alignment Markdown writes under a table's header (`:--`, `:-:`, `--:`) is dropped
-wherever the case pages draw Markdown in the browser: the list of allowed attributes has no
-`align`. The Notes page and the case pages' descriptions have always shown tables this way; since
-`IRIS-NG-v2.16.3` the IOC page's Notes tab and both timeline views do too. The cells and their text
-are unchanged.
+Since `IRIS-NG-v2.16.4` a Markdown table keeps the column alignment written under its header
+(`:--`, `:-:`, `--:`) wherever the case pages draw Markdown: the Notes page, the case summary,
+descriptions, comments, the IOC page's Notes tab and both timeline views. A cell's alignment can
+only be left, center or right; any other value - in raw HTML, for example - is dropped.
+
+`IRIS-NG-v2.16.3` dropped it everywhere, and before that the Notes page and the descriptions never
+showed it. On 2.16.4, a table that still shows every column on the left lacks the colons in the
+line under its header, or its page was open during the update - reload the page.
 
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
