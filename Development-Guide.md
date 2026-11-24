@@ -791,6 +791,19 @@ The rule:
   contexts, and treat *unset* as not cleared — a field with no column default is written
   `NULL` by every API client that omits it.
 
+### Every auto schema derives from `IrisAutoSchema`
+
+Since `IRIS-NG-v2.17.0` the auto schemas in `app/schema/marshables.py` derive from `IrisAutoSchema`
+(`app/schema/schema_base.py`), never from `ma.SQLAlchemyAutoSchema` directly. The base keeps flask-marshmallow's
+placeholder session: from 1.5.0 flask-marshmallow gives auto schemas the database session, and a `load_instance`
+schema given a body that names an existing row's primary key then loads that row, and the load overwrites it - a
+create carrying `ioc_id` would move an IOC of another case into the caller's. With the placeholder such a load
+fails before any row is read; code that updates a row passes it as `instance=`. The base also maps `bool` and
+`datetime` columns to `IrisBoolean` / `IrisDateTime`, which write their values as marshmallow 3 did (marshmallow 4
+passes a non-boolean value through a Boolean field and raises on a date in a DateTime field); a field declared by
+hand names them. marshmallow 4 refuses a keyword argument a field does not know, where marshmallow 3 kept it as
+metadata - extra information goes in `metadata={...}`.
+
 ### Marshmallow Integer fields reject empty strings
 
 `fields.Integer(allow_none=True)` accepts `None` and valid integers but raises

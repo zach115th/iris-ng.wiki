@@ -62,6 +62,14 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.17.0
+
+No migration. marshmallow 4 under every schema; replies and refusals are unchanged except:
+
+| Family | Notes | Page |
+|---|---|---|
+| Date input | A date-time field (an alert's times, an evidence's acquisition, start and end dates, a task's or a note's dates, among 33) takes a date alone (`2026-11-24`, read as midnight), a date and an hour (`2026-11-24T10`), the basic format (`20261124T100000`) and an ISO week date (`2026-W48-2`); a case's `open_date` / `close_date` take `20261124` and `2026-W48-2`. Each was a 400 before. A timeline event's `event_date` / `event_date_wtz` are unchanged | [Troubleshooting](Troubleshooting#a-date-sent-without-a-time-is-now-stored-as-midnight) |
+
 ## Added in IRIS-NG-v2.13.0
 
 Migration `e4b9c2a7f5d1`, additive. No new permission. A browser `POST` carries `csrf_token` in the body, as everywhere.

@@ -13,10 +13,9 @@ being closed, this is the page.
 | **Bootstrap** | 4.6.x | Bootstrap 5 reads only `data-bs-*` attributes and needs Popper 2 and its own stylesheet: a migration of the whole interface, not an update |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
-| **marshmallow** | 3.x | marshmallow 4 is a schema-wide migration |
+| **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
 | **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
-| **marshmallow-sqlalchemy** | 1.5.x | 1.6.0 requires marshmallow 4, so it moves with the marshmallow migration |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet; pymisp 3 waits on it |
 | **celery** | 5.6.x | 5.7 stores task results as JSON, which the status the module hooks return cannot be |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
@@ -94,12 +93,25 @@ container's `FROM` line changes in the same commit as the app image's.
 
 ### marshmallow
 
-`flask-marshmallow` 1.5.0 and later require `marshmallow>=4.0.0`, so **flask-marshmallow is
-held at 1.4.0** — the last release that still accepts marshmallow 3. marshmallow 4 changes
-schema semantics across every serializer in `datamgmt/`, which is a project rather than an
-upgrade. **marshmallow-sqlalchemy** hit the same wall at 1.6.0 (October 2026), which requires
-`marshmallow>=4.0.0`: the update proposed for it could not even resolve, and the image build
-failed. It is held at 1.5.x and moves together with marshmallow 4.
+marshmallow moved to 4.x in `IRIS-NG-v2.17.0` (4.4.0), with flask-marshmallow 1.5.0 and
+marshmallow-sqlalchemy 1.6.0; until then those two were held at 1.4.0 and 1.5.x, the last releases that
+accept marshmallow 3. A major stays held: it changes how every schema loads and writes, so it moves as a
+project of its own. What the move kept as it was:
+
+- **the placeholder session.** flask-marshmallow 1.5.0 hands auto schemas the database session (1.4.0 set
+  it on the wrong class), and with it a create request naming an existing record's id would load that
+  record and overwrite it. IRIS's schemas keep the placeholder, so such a request still fails before any
+  record is read (see the
+  [Development Guide](Development-Guide#every-auto-schema-derives-from-irisautoschema)).
+- **how Boolean and date-time fields write their values.** marshmallow 4 passes a non-boolean value
+  through a Boolean field and fails on a plain date in a date-time field; IRIS's fields keep
+  marshmallow 3's output.
+
+What changed: marshmallow 4 reads dates with Python's own parser, so a date-time field also takes a date
+alone, a date and an hour, the basic format and ISO week dates (see
+[A date sent without a time is now stored as midnight](Troubleshooting#a-date-sent-without-a-time-is-now-stored-as-midnight)).
+The move was proven by a contract probe that dumped real records and fed every field of every schema (53)
+the same inputs on both versions, by the full test suite, and by mutants of each kept behaviour.
 
 ### The report generator
 

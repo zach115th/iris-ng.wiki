@@ -69,6 +69,15 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A date sent without a time is now stored as midnight
+
+Since `IRIS-NG-v2.17.0` (marshmallow 4) a date-time field also accepts a date alone and reads it as midnight
+(`2026-11-24` becomes `2026-11-24T00:00:00`), a date and an hour (`2026-11-24T10`), the basic format
+(`20261124T100000`) and an ISO week date (`2026-W48-2`); a case's open and close dates also take `20261124` and
+`2026-W48-2`. Before, each was refused with *Not a valid datetime.* or *Not a valid date.*. An API client or a
+workflow that relied on that refusal to catch a missing time now stores midnight: send the full date and time. A
+timeline event's date keeps the format it had.
+
 ### Boot fails with `Can't locate revision <hex>`
 
 You are running 1.4.x code against a database that version 2 has already migrated. The
