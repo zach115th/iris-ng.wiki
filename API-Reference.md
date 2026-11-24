@@ -454,6 +454,7 @@ scoped by case access instead. See
 | `GET` | `/logout` | Ends the session |
 | `GET` | `/user/whoami` | The caller's profile (legacy envelope) |
 | `POST` | `/user/update` | Changes the caller's own password: `{"user_password": "..."}` (a browser adds `csrf_token`). Since `IRIS-NG-v2.16.5` a body naming any other field is refused (`400`); an administrator changes a user's name, login or email with `POST /manage/users/update/<id>` |
+| `POST` | `/user/tasks/status/update` | Sets a case task's status - Home's task list uses it: `{"case_id": N, "task_id": N, "task_status_id": N}` with `?cid=` the same case. Since `IRIS-NG-v2.16.8` the caller needs full access to that case, otherwise `400` *Invalid case task ID … for case …* - the answer for an unknown task. The case page's `POST /case/tasks/status/update/<id>` has always needed full access |
 | `GET` | `/context/search-cases?q=` | Cases the caller can open, for the case switcher (100 at most; legacy envelope) |
 | `POST` | `/context/set` | Makes `ctx` (a case id) the session's current case; a case the caller cannot open is a 404 |
 

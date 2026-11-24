@@ -610,6 +610,22 @@ highlighting](Dual-Timeline#ioc-highlighting)). The compact view highlights even
 to the expanded view to see highlights in the content. A page that was open during the update keeps the old
 highlighting until it is reloaded.
 
+### Changing a task's status from Home answers "Invalid case task ID"
+
+Since `IRIS-NG-v2.16.8` the status menu of Home's task list - `POST /user/tasks/status/update` - needs full access to
+the task's case, as the case page's own Tasks tab always did; before, it checked no case access at all. A task in a
+case you can only read, or cannot open, gets that answer and keeps its status. Ask an administrator for full access to
+the case (**Settings → Access Control**), or have someone who has it change the status. An API client that sets
+statuses this way needs the same access for its key's user.
+
+### A custom attribute of type `html` or `raw` keeps its value when a request sends one
+
+Since `IRIS-NG-v2.16.8` fields of these two types are written by modules only - the attribute tabs draw an `html`
+field as HTML. A create or update request's value for one is ignored; the other types (`input_string`,
+`input_textfield`, `input_checkbox`, `input_select`, `input_date`, `input_datetime`) take the request's value as
+before, and the IOC page's intel panel shows a `raw` value as text. To let users type into a field, give it one of
+those types in **Settings → Custom Attributes**.
+
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
 Reaching this error is good news: it means the request got as far as the MISP API call, so

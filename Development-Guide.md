@@ -292,6 +292,22 @@ the shipped DataTables 1.10.16's `render.text()` leaves `&` alone, so a stored `
 Sorting and search keep the raw value. A render that returns a property (`data.user_name`) escapes it
 itself for the `display` type.
 
+### A value inside an inline `<script>` goes through `|tojson`
+
+`{{ value }}` escapes for HTML, not for JavaScript. Inside a `<script>` no entity is decoded, so a name written as
+`label: "{{ name }}"` shows `&#34;` for a quote, and a name ending in a backslash escapes the closing quote and breaks
+the whole script (the access-control modals did until `IRIS-NG-v2.16.8`). Write `label: {{ name|tojson }}`: Flask's
+`tojson` gives a JSON string literal with `<`, `>`, `&` and `'` escaped, safe in a script and in HTML. A
+bootstrap-multiselect label is set as text (its `enableHTML` is off).
+
+### Custom attribute fields of type `html` and `raw` are module-only
+
+The attribute tabs draw an `html` field's value as HTML. Since `IRIS-NG-v2.16.8` `merge_custom_attributes()`
+(`datamgmt/manage/manage_attribute_db.py`) ignores a request's value for a field whose type is in
+`MODULE_ONLY_FIELD_TYPES` (`html`, `raw`), on create and update, and a request naming an object that does not exist
+gets the default fields. A module writes these fields with `add_tab_attribute_field(obj, tab_name, field_name,
+field_type, field_value)`; a page drawing custom attributes draws `html` as HTML and everything else as text.
+
 ### Highlighting values in rendered HTML
 
 Never run a pattern over an HTML string to wrap values in markup: it reaches attribute values, tag names and
