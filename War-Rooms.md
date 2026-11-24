@@ -138,7 +138,11 @@ In the chat:
 
 - **Editing and deleting** *(since `IRIS-NG-v2.10.0`)*: the author edits a message (marked
   *(edited)*) and deletes it; a lead deletes any message. A deleted message leaves the
-  stream and stays in the database.
+  stream and stays in the database. Since `IRIS-NG-v2.16.10` nothing reads it any more: the room's
+  message list, a file only deleted messages carried (no longer served, and it cannot be
+  attached again), the `/decision` messages *From chat* offers, and the AI room summary and
+  SitRep drafts. A pin line for it reads *Pinned a message* without its first words, and a
+  search no longer finds it.
 - **Reactions** *(since `IRIS-NG-v2.10.0`)*: hover a message to react with an emoji; a click
   on a reaction adds or takes back yours, and each shows its count and who reacted (20
   different reactions per message at most). Everyone in the room reacts, observers
@@ -152,7 +156,8 @@ In the chat:
 - **Topics** partition the chat; *# Main* always exists. *+* or `/topic <name>` creates
   one, and *Posting to* above the message box shows and changes where your next message
   goes. Since `IRIS-NG-v2.10.0` a lead or the topic's creator can archive a topic: its messages
-  leave the chat and it turns read-only, listed under *Archived* until it is restored.
+  leave the chat and it turns read-only, listed under *Archived* until it is restored (since
+  `IRIS-NG-v2.16.10` that covers reactions and thread renames too; a message can still be deleted).
 - **Pins** mark what matters (*Pin* on a message, or `/pin <text>`); pinned messages and
   `/decision` entries are copied into the ICS 214 activity log when the
   [ICS forms](ICS-Forms) are created.
@@ -376,7 +381,7 @@ explains it, already filtered:
 
 | Panel | Shows |
 |---|---|
-| Cases | One card per attached case: customer, owner, state, severity, the share of its assets done, compromised assets, case tasks open and in progress, exceptions, open findings, and its assets by flag |
+| Cases | One card per attached case: customer, owner, state, severity, the share of its assets done, compromised assets, case tasks open and in progress, exceptions, open findings, and its assets by flag (a guest's card has no customer, owner or case task counts, since `IRIS-NG-v2.16.10`) |
 | Open decisions | The open decisions with their targets (overdue in red, due within 24 hours in amber), votes still pending, and *awaits your vote* |
 | Needs attention | What nobody has acted on yet — below |
 | Open tasks | Open room tasks, the ones in progress first; can be limited to chosen teams or to the tasks in progress |
@@ -486,7 +491,9 @@ with open / recorded counts per case. `?pane=vulnerabilities` opens this sub-tab
 Assets and IOCs typed into the room before they land in a case (*Add asset* or *Add IOC*
 with *Stage for later*), kept with the cases they are meant for and a note. Edit one,
 *Discard* it, or *Push* it: it is created in each chosen case through the case's own path,
-and the row goes once every target case holds it. A room keeps 500 staged objects at most.
+and the row goes once every target case holds it - since `IRIS-NG-v2.16.10` only when you can open
+every target case: a row with a target you cannot open stays, for someone who can push it there.
+A room keeps 500 staged objects at most.
 Responders and leads of an open room change the list; every member reads it.
 
 ### Adding, exporting and the address

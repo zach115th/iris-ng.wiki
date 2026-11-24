@@ -39,7 +39,8 @@ read the operational summary and the member list. Since `IRIS-NG-v2.12.0` a gues
 [datastore](War-Rooms#datastore) like a responder - uploading, editing and moving files, creating
 folders, deleting what it created - but cannot copy a file to a case. Since `IRIS-NG-v2.10.0` a guest also reads the
 [Decisions](War-Rooms#decisions) and [Board](War-Rooms#the-board) tabs — the Board's figures cover
-every attached case, without links into the cases or per-finding attention lines — and changes
+every attached case, without links into the cases or per-finding attention lines (and, since
+`IRIS-NG-v2.16.10`, without each case's customer, owner or task counts) — and changes
 nothing there: no proposal, no vote, no board layout (hiding, reordering or moving widgets for
 oneself is kept in the browser). A guest gets no [Scope](War-Rooms#scope) tab.
 The room opens on its Board.

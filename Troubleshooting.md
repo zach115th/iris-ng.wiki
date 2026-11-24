@@ -354,6 +354,12 @@ whole case, use the catalogue's Case filter.
 Recording or changing a finding, and setting or removing a flag, need **full access** to
 the case; with read access the tabs are read-only.
 
+### An API client's flag list has no in-use counts
+
+Since `IRIS-NG-v2.16.10` `GET /api/v2/manage/asset-flags?counts=true` adds `in_use_count` for server
+administrators only: the counts span every case, those the caller cannot open included. Settings → Asset Flags,
+which shows them, is an administrator's page.
+
 ### A flag that requires a decision offers no decision
 
 The form lists only **approved** decisions of a war room that the case is attached to and
@@ -433,6 +439,26 @@ You follow a thread when you wrote its first message or replied in it, or chose 
 *Unfollow* stops it. The event is *A reply in a war-room thread you follow* (in-app by
 default, email off, under your notification preferences), and someone who has left the room
 is no longer told.
+
+### A staged object stays in Staging after *Push*
+
+Since `IRIS-NG-v2.16.10` a push removes the row only when every case it targets holds the object and is one you
+can open. A target case you cannot open keeps the row, for a member who can push it there: the push no longer
+tells you whether that case already holds the object. Push it into your own cases and leave the row, or ask
+someone with access to the other case. See [Staging](War-Rooms#staging).
+
+### A file of a deleted Stream message answers 404 or will not attach again
+
+Since `IRIS-NG-v2.16.10` a file that only deleted messages carry goes with them: its address
+(`GET /api/v2/war-rooms/<id>/files/<file_id>`) answers 404, and a message naming it is refused with *An attachment
+is not a file of this room*. The deleted message is kept for the record and read by nobody - the message list, the
+decision register's *From chat*, the AI room summary and SitRep drafts leave it out too. Upload the file again to
+share it. A file another message still carries is unchanged.
+
+### A reaction or a thread rename answers "Topic #... is archived - it is read-only"
+
+Since `IRIS-NG-v2.16.10` an archived topic refuses reactions and thread renames, as it refused new messages and
+edits. A lead or the topic's creator restores it from *Archived*; deleting a message there is still allowed.
 
 ### A room is missing from the War Rooms list
 
@@ -1224,6 +1250,13 @@ hold and its alerts count nowhere, and the Customer filter does not offer it; [M
 has always left it out. If a real case was filed under it, give the case its customer in the case's information
 window (Edit); it counts from the next load.
 
+### A widget says *Needs the alerts-read permission.*
+
+Since `IRIS-NG-v2.16.10` a widget over the alerts source needs the alerts-read permission, as the Alerts page
+does. Without it the widget says so, the dashboard's other widgets still draw, and the editor does not offer
+the alerts source; on a shared dashboard only such viewers see the message. Permissions come from your groups:
+ask an administrator. See [Sharing and access](Custom-Dashboards#sharing-and-access).
+
 ## Help icons, lists and timeline files
 
 ### No (i) icons on any page
@@ -1264,7 +1297,8 @@ the button that does), then click **Fill** again.
 
 It offers only what you created after the tutorial started, with the right you already have to delete
 it, and says why otherwise. A case you opened before starting, someone else's, or one you cannot open
-with full access stays; delete it from the case's own menu if you should. See
+with full access stays, and since `IRIS-NG-v2.16.10` so does a case when you lack the `standard_user` permission
+the case delete routes need; delete it from the case's own menu if you should. See
 [Practice data and clean-up](Tutorials#practice-data-and-clean-up).
 
 ### A built-in tutorial is missing from the list

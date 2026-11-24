@@ -51,7 +51,8 @@ figure.
 The last step offers to delete what the tutorial created: **Delete case #N**, **Delete war room #N**,
 and, for a server administrator, **Delete catalogue vulnerability #N**. The offer stands only for
 something you created after the tutorial started, and only with the right you already have to delete
-it: full access to the case, lead of the war room, server administrator for the catalogue. Otherwise
+it: full access to the case and (since `IRIS-NG-v2.16.10`) the `standard_user` permission the case delete
+routes need, lead of the war room, server administrator for the catalogue. Otherwise
 the step says why (for example "Case #N was not opened by you during this tutorial."). Case #1 is
 never offered. A practice alert stays in the queue, escalated.
 

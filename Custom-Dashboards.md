@@ -41,6 +41,9 @@ copy.
 Sharing shares the layout, never the data. A widget counts only what the viewer can open: cases they
 have access to and what those cases hold, and alerts of their customers (every alert for a server
 administrator). The same dashboard can therefore show different figures to different people.
+Since `IRIS-NG-v2.16.10` an alerts widget also needs the alerts-read permission, as the Alerts page does:
+without it the widget says *Needs the alerts-read permission.*, the dashboard's other widgets still draw,
+and the editor does not offer the alerts source.
 
 Since `IRIS-NG-v2.12.1` the IrisInitialClient customer - the bootstrap customer kept for testing - counts for
 nobody: its cases, what they hold and its alerts are left out of every widget, as on [Metrics](Dashboard-Analytics#metrics),

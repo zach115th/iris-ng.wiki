@@ -29,7 +29,8 @@ has:
 | Requires a decision | Setting the flag must cite an approved [war-room decision](War-Rooms#decisions) — see below |
 
 Rows move up and down to reorder. Deleting a flag removes it from every asset; the
-history keeps its name.
+history keeps its name. Each row says how many assets carry the flag, across every case; since
+`IRIS-NG-v2.16.10` only server administrators receive those counts.
 
 **Load preset** adds a ready-made set. Only the flags whose name is still free are added;
 nothing existing is changed or removed.

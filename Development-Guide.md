@@ -316,7 +316,9 @@ entities (the timeline's IOC highlighting did until `IRIS-NG-v2.16.7`). Parse th
 `setAttribute` - `match_replace_ioc()` in `case.timeline.js`, `IrisMentionPalette.highlightHtml()` in
 `mention_palette.js`. A pattern built from stored values with the `u` flag (for `\p{L}` boundaries) may escape only
 the syntax characters - `u` refuses `\-`, `\,`, `\#` and an escaped space - and must hold no empty alternative:
-a zero-length match leaves `lastIndex` where it was, and an `exec` loop on it never ends.
+a zero-length match leaves `lastIndex` where it was, and an `exec` loop on it never ends. The Stream's *Show in
+activity* links are built the same way since `IRIS-NG-v2.16.10` (`activityLinks()` in `war_room_stream.js`), and
+text already inside a link is left alone.
 
 ### vis.js shows a `title` as HTML
 
@@ -1120,6 +1122,33 @@ also limits the cases to the caller's effective access (`UserCaseEffectiveAccess
 takes only `OWNER_CONDITION_FIELDS` (`id`, `user`, `name`, `email` - what `AlertSchema` dumps of the owner). A list of
 fields to refuse misses every column added later: `hourly_rate` and the MFA counters were not on
 `RESTRICTED_USER_FIELDS`.
+
+### A yes / no in a reply is a read
+
+An answer derived from rows the caller cannot read tells them about those rows. Until `IRIS-NG-v2.16.10` the
+war-room Scope's staging push answered `removed` - true once every target case held the object - over every
+target case, so a responder learned whether a case they cannot open holds an asset or IOC; `push_staged()` now
+asks presence only of `room_visible_case_ids()` and keeps a row with any other target. Counts follow the same
+rule: the asset-flag `in_use_count` spans every case and goes only to administrators, and a guest's Board card
+leaves out what the guest Cases tab leaves out (`_guest_case_rows()`).
+
+### A soft-deleted row is filtered in every reader
+
+Deleting a war-room message sets `deleted_at` and keeps the row. Every reader filters
+`WarRoomMessage.deleted_at.is_(None)` - the Stream, `list_messages()`, `chat_candidates()` and the decision
+promotion, the AI room summary and SitRep payloads - and what the message carried goes with it: a file only
+deleted messages name (`carried_only_by_deleted()`) is neither served nor attached again. A stored line that
+quotes the message (a pin activity line keeps its first words) is redacted when it is read, not rewritten, and
+the search leaves it out. A new reader of the table adds the filter (all since `IRIS-NG-v2.16.10`).
+
+### A same-site path is judged after the browser resolves it
+
+A test on a value's first characters (`/`, then not `/` or `\`) passes `/`, a tab, `/host`: the URL parser
+drops tabs and line breaks, so the browser opens `//host`, another site. Since `IRIS-NG-v2.16.10` the help tips'
+`safeHref()`, the tutorial runner's `goToHref()` and the Case Objects page's `iris_co_same_site_path()` build
+`new URL(value, document.baseURI)`, require `http:` or `https:` and compare its origin with the base's. Use
+`document.baseURI`, not `location.origin`: a served page saved to disk for a headless probe has a `null` origin
+and a `<base href>` naming the server.
 
 ### Only put variables nginx templates in the envsubst allowlist
 
