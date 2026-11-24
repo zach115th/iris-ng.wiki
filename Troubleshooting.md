@@ -967,6 +967,18 @@ re-downloads, so it still runs the cloudflared it was first built with — and r
 [Guest Portal](Guest-Portal#keeping-cloudflared-current)). Restarting the container without
 rebuilding keeps the old binary.
 
+### A quick tunnel never connects
+
+Settings → Guest Portal shows the agent reporting, but the tunnel stays *not connected*. cloudflared reaches
+Cloudflare's edge on port 7844, first over QUIC (UDP) and, when QUIC does not get through, over HTTP/2 (TCP) after
+about two and a half minutes. From `IRIS-NG-v2.16.0` to `IRIS-NG-v2.17.0` the agent's cloudflared (2026.11.0)
+tried QUIC only for a quick tunnel, so a network that drops outbound UDP left the portal unreachable: update to
+`IRIS-NG-v2.17.1` or later with `scripts/update.sh`, which rebuilds the agent with cloudflared 2026.11.1 while the
+portal is enabled, or rebuild the agent alone (see
+[Guest Portal](Guest-Portal#keeping-cloudflared-current)). The tunnel's own log shows each attempt and the switch to
+HTTP/2: `docker exec iriswebapp_tunnel tail -n 40 /tmp/cloudflared.log`. If the HTTP/2 attempts time out as well,
+the network blocks port 7844 over TCP too: allow outbound 7844, UDP and TCP, to Cloudflare's edge.
+
 ### Named tunnel: "not connected" with "Provided Tunnel token is not valid."
 
 The token was pasted incompletely or belongs to a deleted tunnel. Paste it again; the agent

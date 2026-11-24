@@ -48,6 +48,9 @@ Nothing fails at build time. The bundle would build, ship, and break in the brow
 interaction at a time. Migrating means moving to Bootstrap 5 first — which drops jQuery
 entirely — then replacing jQuery UI and sweeping the removed APIs.
 
+jQuery 3.8.0 (`IRIS-NG-v2.17.1`) is the last planned feature release of the 3.x line, which still receives critical
+fixes. It deprecates `push`, `sort`, `splice` and `jQuery.expr[":"]`, none of which IRIS's own code uses.
+
 ### Bootstrap
 
 Held at **4.6.x**. Every page loads the Bootstrap JavaScript an update would replace, while
@@ -281,7 +284,7 @@ cannot propose anything for it. The guest-portal tunnel agent was built that way
 `cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
 2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
 built the agent in September were still running a September cloudflared. It is now pinned
-(2026.10.7 since `IRIS-NG-v2.9.2`), and Dependabot watches that Dockerfile as well (it
+(2026.11.1 since `IRIS-NG-v2.17.1`), and Dependabot watches that Dockerfile as well (it
 promptly proposed the move off Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
 `up --build` download the new image.
 
@@ -423,7 +426,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   note shapes one renders differently: an unindented line after a code block or a heading inside a
   nested list item now starts a paragraph after the list instead of joining the outer item. Notes
   pass through the sanitiser afterwards, and its output over notes and hostile markup is the same
-  under both versions.
+  under both versions. 18.2.1 (`IRIS-NG-v2.17.1`) fixes fifteen parsing cases and a quadratic match over a long run of
+  emphasis delimiters (`**` 10 000 times took 2 s on 18.2.0 and 2 ms on 18.2.1). marked's 15 new fixtures pass on
+  18.2.1 (10 fail on 18.2.0), 18.2.0 against itself still gives zero differences, and of 49 note shapes four render
+  differently, each a named fix: trailing blank lines kept in a fenced code block, backslashes kept in a code span
+  inside link text, a tab kept in a code block under a quote, and an angle-bracket link destination holding an
+  unescaped `<` or `>` no longer a link.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace

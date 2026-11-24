@@ -142,7 +142,7 @@ script keeps the agent rebuilt alongside the rest (see
 ### Keeping cloudflared current
 
 The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
-2026.10.7 since `IRIS-NG-v2.9.2` — and Dependabot proposes newer ones; `scripts/update.sh`
+2026.11.1 since `IRIS-NG-v2.17.1` — and Dependabot proposes newer ones; `scripts/update.sh`
 rebuilds the agent on each update while the portal is enabled. Before 2.8.5 it was
 built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
 image it already has, so an agent kept the cloudflared it was first built with. That matters:
@@ -163,6 +163,10 @@ for a few seconds; a quick tunnel comes back with a new hostname (so existing in
 stop working), a named tunnel with its own. The agent reaches the portal over plain HTTP on the
 Docker network, so Cloudflare's advice to check HTTPS origin certificates before upgrading does
 not apply to it.
+
+A quick tunnel reaches Cloudflare's edge on port 7844 over QUIC (UDP), and falls back to HTTP/2 (TCP) when QUIC
+does not get through, after about two and a half minutes. The cloudflared of 2.16.0 to 2.17.0 (2026.11.0) tried
+QUIC only for a quick tunnel; see [A quick tunnel never connects](Troubleshooting#a-quick-tunnel-never-connects).
 
 The Helm chart does not carry this: it has no nginx pod, so the portal server block and the
 tunnel overlay are Docker Compose features.
