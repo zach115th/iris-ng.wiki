@@ -252,6 +252,7 @@ external scan.
 | 2026-10/11 | Tables wrote stored text into the page as HTML - a customer's users, assets and cases lists, the case templates and attributes lists; and any user could change their own display name, login and email and mark themselves a service account through `POST /user/update` | `IRIS-NG-v2.16.5` |
 | 2026-10/11 | The timeline's IOC highlighting wrote into the rendered HTML of each event - links, images, entities and attribute names (fixed markup; no script) | `IRIS-NG-v2.16.7` |
 | 2026-10/11 | Any signed-in user could set the status of any case's task through Home's status route; custom attribute fields drawn as HTML took their value from requests; an asset's name broke out of the assets table's alerts popover; the Notes *Move item* dialog drew folder names as HTML; smaller - the cluster page's `cid`, the access modals' script strings, Home's links | `IRIS-NG-v2.16.8` |
+| 2026-11 | A review of the alert routes and of the code added since the last review: an alert update moved alerts into customers the caller cannot access; nested objects in alert requests created customers, severities, alert statuses, IOCs and assets; the alert list's custom conditions answered questions about cases and users the caller cannot see; the alert queue's cluster summary listed alerts of other customers | `IRIS-NG-v2.16.9` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

@@ -1101,6 +1101,26 @@ way (and an update loaded them), and `user_password` - an `auto_field` without
 every schema of its model, and test by planting a marker value and reading the reply's keys,
 aliases included.
 
+### A schema that includes relationships creates what a nested object names
+
+`AlertSchema` sets `include_relationships = True`, so every relationship of `Alert` is a field a request can fill,
+and a nested object is loaded as a new instance. Until `IRIS-NG-v2.16.9` an alert update or create carrying
+`customer: {...}` created a customer (and the alert moved into it), `severity` / `status` created lookup rows, and
+`iocs` / `assets` created IOCs and assets. `business/alerts_ingest.py` keeps `ALERT_RELATIONSHIPS` - derived from the
+model's mapper, so a relationship added later is covered - and `nested_alert_fields(data)`; the create and both update
+routes refuse those keys before the load. A body that can change a tenant column (`alert_customer_id`) gets the new
+value checked as well: the customer exists first, then `user_has_client_access()`, which answers True for an id that
+does not exist.
+
+### A filter built from a request reaches only what the reply shows
+
+`custom_conditions` (`datamgmt/alerts/alerts_db.py`) joins the relationship a field path names and filters on its
+columns, so every condition is a yes / no question about the joined row. Since `IRIS-NG-v2.16.9` a join to `cases`
+also limits the cases to the caller's effective access (`UserCaseEffectiveAccess`, deny-all excluded), and `owner.*`
+takes only `OWNER_CONDITION_FIELDS` (`id`, `user`, `name`, `email` - what `AlertSchema` dumps of the owner). A list of
+fields to refuse misses every column added later: `hourly_rate` and the MFA counters were not on
+`RESTRICTED_USER_FIELDS`.
+
 ### Only put variables nginx templates in the envsubst allowlist
 
 `docker/nginx/entrypoint.sh` lists the variables `envsubst` may substitute. Both directions

@@ -724,6 +724,32 @@ update to `IRIS-NG-v2.8.6` or later and run
 
 ---
 
+## Alerts
+
+### An alert update answers "These fields name related records and cannot be set here"
+
+Since `IRIS-NG-v2.16.9` `POST /alerts/add`, `POST /alerts/update/<id>` and `POST /alerts/batch/update` take an
+alert's own fields only. A body naming a related record - `customer`, `owner`, `severity`, `status`,
+`classification`, `resolution_status`, `iocs`, `assets`, `cases` or `comments` - is refused whole: such an object
+created that record (a new customer, a new severity). Send the matching `*_id` field instead (`alert_customer_id`,
+`alert_owner_id`, `alert_severity_id`, `alert_status_id`, `alert_classification_id`, `alert_resolution_status_id`);
+the IOCs and assets of a new alert go in `alert_iocs` and `alert_assets`. The alert pages always sent the `*_id`
+fields.
+
+### Moving an alert to another customer answers 403 or "Customer #N not found"
+
+Since `IRIS-NG-v2.16.9` an update's `alert_customer_id` must name a customer that exists and one you can access - the
+rule that already held for the alert's own customer; before, any customer id was taken, so an alert could be moved
+where its sender could no longer see it. Ask an administrator for access to that customer, or have someone who sees
+both customers move the alert.
+
+### A custom condition on a linked case or the alert's owner no longer filters
+
+Since `IRIS-NG-v2.16.9` a custom condition on `cases.<field>` matches only cases you can open - an alert merged into a
+case you cannot open no longer matches through it - and a condition on `owner.<field>` takes only `id`, `user`, `name`
+and `email`. Any other owner field (the hourly rate, for instance) is skipped and does not narrow the list. Before,
+those conditions answered questions about cases and users you cannot see.
+
 ## Modules and webhooks
 
 ### A webhook (or any module) did not run when a case Summary was edited

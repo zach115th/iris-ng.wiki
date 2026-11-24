@@ -361,6 +361,10 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/v2/alerts/<alert_id>/ai/case-template-suggestion` | Suggest case template for an alert |
+| `POST` | `/alerts/add` | Creates an alert (alerts write; the customer must be one of yours). IOCs and assets come as `alert_iocs` / `alert_assets`. Since `IRIS-NG-v2.16.9` a body naming a related record - `customer`, `owner`, `severity`, `status`, `classification`, `resolution_status`, `iocs`, `assets`, `cases`, `comments` - is refused with `400` (such an object created the record): send the `*_id` fields |
+| `POST` | `/alerts/update/<alert_id>` | Changes an alert's fields (alerts write; the alert's customer one of yours). Since `IRIS-NG-v2.16.9` an `alert_customer_id` must name a customer that exists (`400` *Customer #N not found*) and that you can access (`403`), the related-record keys above answer `400`, and an `alert_id` other than the URL's answers `400` |
+| `POST` | `/alerts/batch/update` | `{"alert_ids": [...], "updates": {...}}` - the same rules for `updates`, checked once before any alert changes; `updates` take no `alert_id` |
+| `GET` | `/alerts/filter`, `/api/v2/alerts`, `/api/v2/alert-queue` | Take `custom_conditions`, a JSON list of `{"field", "operator", "value"}`. Since `IRIS-NG-v2.16.9` a `cases.<field>` condition matches only cases you can read, and an `owner.<field>` condition other than `id`, `user`, `name` or `email` is skipped |
 
 **The Relationships graph** (since `IRIS-NG-v2.16.2`): `GET /alerts/similarities/<alert_id>` lists only
 the cases the caller can open (read-only access is enough), with their edges; before, it listed every

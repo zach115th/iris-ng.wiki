@@ -93,6 +93,10 @@ A date range needs both of its dates.
 The operators are `eq`, `not`, `in`, `not_in` and `like`. Conditions that cannot be applied are
 reported above the list.
 
+A condition on an alert's linked case (`cases.<field>`) matches only cases you can open, and one on the alert's owner
+takes only `owner.id`, `owner.user`, `owner.name` and `owner.email` - what the alert shows; any other owner field is
+skipped (both since `IRIS-NG-v2.16.9`).
+
 ### Saved filters
 
 **Save filter…** stores the panel's fields and the search bar under a name, private by default.
@@ -116,6 +120,9 @@ note, copy a Markdown link, any module actions, and delete.
 The tabs are **Overview**, **Investigation** (when an [investigation flow](Investigation-Flows) is
 attached), **Assets**, **Cluster**, **IOCs**, **Raw event**, **Timeline**, **Notes**, **Comments** and
 **Graph**. Beside them, Triage, Seen before and Activity summarise the alert.
+
+The **Cluster** tab lists and counts the cluster's alerts you can see: an alert moved to another customer stays in its
+cluster and shows there only to those who see that customer.
 
 Changing an alert that nobody owns assigns it to whoever made the change. The one exception is
 dragging a card on the Unassigned board.
@@ -175,5 +182,8 @@ time is in UTC and defaults to now. The alert goes through the same steps as an 
 Every read needs the alerts-read permission and shows only the alerts of your customers; a server
 administrator sees all of them. Changes need alerts-write, and deleting needs alerts-delete. Someone
 without write access sees no New alert, Select, Escalate, status or Assign controls.
+
+An alert moves to another customer only when you can see that customer too, and a request naming a related record - a
+customer, a severity, a status, IOCs, assets - instead of its `*_id` field is refused (since `IRIS-NG-v2.16.9`).
 
 The routes are in the [API Reference](API-Reference#added-in-iris-ng-v2110).
