@@ -250,6 +250,7 @@ external scan.
 | 2026-10/11 | The browser's shared Markdown converter returned unfiltered HTML: a note read on the IOC page's Notes tab ran its markup as soon as it was opened, and a Markdown link to a `javascript:` URL in an event's content stayed live in the timeline's compact view | `IRIS-NG-v2.16.3` |
 | 2026-10/11 | A user's display name ran as markup in the alert owner list, and any user sets their own; values inside inline click handlers - an asset name in the asset editor's Minimize button, a DIM task id, a module's hook and parameter names - broke out of the handler's string at a quote | `IRIS-NG-v2.16.4` |
 | 2026-10/11 | Tables wrote stored text into the page as HTML - a customer's users, assets and cases lists, the case templates and attributes lists; and any user could change their own display name, login and email and mark themselves a service account through `POST /user/update` | `IRIS-NG-v2.16.5` |
+| 2026-10/11 | The timeline's IOC highlighting wrote into the rendered HTML of each event - links, images, entities and attribute names (fixed markup; no script) | `IRIS-NG-v2.16.7` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

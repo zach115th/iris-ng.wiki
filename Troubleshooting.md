@@ -600,6 +600,16 @@ showed it. On 2.16.4, a table that still shows every column on the left lacks th
 line under its header, or its page was open during the update - reload the page.
 
 
+### An IOC is not highlighted on the timeline, or no longer inside a longer value
+
+Since `IRIS-NG-v2.16.7` the timeline highlights an IOC only as a whole token - no letter, digit or underscore
+directly before or after it - and only in an event's text, never inside a link's address or an image's alt text.
+So `10.0.0.1` is no longer highlighted inside `10.0.0.15`, nor `evil.com` inside `notevil.com`; letter case no
+longer matters, and long IOCs (URLs, SHA-512 hashes) are highlighted too ([IOC
+highlighting](Dual-Timeline#ioc-highlighting)). The compact view highlights event titles only, as before - switch
+to the expanded view to see highlights in the content. A page that was open during the update keeps the old
+highlighting until it is reloaded.
+
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
 Reaching this error is good news: it means the request got as far as the MISP API call, so

@@ -292,6 +292,16 @@ the shipped DataTables 1.10.16's `render.text()` leaves `&` alone, so a stored `
 Sorting and search keep the raw value. A render that returns a property (`data.user_name`) escapes it
 itself for the `display` type.
 
+### Highlighting values in rendered HTML
+
+Never run a pattern over an HTML string to wrap values in markup: it reaches attribute values, tag names and
+entities (the timeline's IOC highlighting did until `IRIS-NG-v2.16.7`). Parse the sanitized HTML into a
+`<template>`, walk its text nodes, and build the wrapper with `document.createElement`, `textContent` and
+`setAttribute` - `match_replace_ioc()` in `case.timeline.js`, `IrisMentionPalette.highlightHtml()` in
+`mention_palette.js`. A pattern built from stored values with the `u` flag (for `\p{L}` boundaries) may escape only
+the syntax characters - `u` refuses `\-`, `\,`, `\#` and an escaped space - and must hold no empty alternative:
+a zero-length match leaves `lastIndex` where it was, and an `exec` loop on it never ends.
+
 ### vis.js shows a `title` as HTML
 
 vis.js 4.21 - the case Graph tab, the alert Relationships graph and the visual timeline - puts a

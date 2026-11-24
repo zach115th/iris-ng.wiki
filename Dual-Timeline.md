@@ -306,6 +306,21 @@ IOCs and assets have the same panel and the same *Added by* line, with one impor
 difference in what the underlying field means on an IOC — see
 [Object History](Object-History).
 
+## IOC highlighting
+
+> **Since `IRIS-NG-v2.16.7`.**
+
+The master timeline highlights every IOC of the case where it appears in an event's title and, in the expanded view,
+its content; hovering a highlight shows the IOC's description. The compact view highlights titles only.
+
+- A match is a **whole token**: no letter, digit or underscore directly before or after it. `10.0.0.1` is not
+  highlighted inside `10.0.0.15`, nor `evil.com` inside `notevil.com`; `evil.com` is highlighted in `sub.evil.com`
+  and in `https://evil.com/x`.
+- **Letter case is ignored** (`EVIL.COM` is the IOC `evil.com`); the text keeps the case it was written in.
+- IOCs of **any length** are highlighted, and of two IOCs that overlap, the **longer** one is.
+- Only **text** is highlighted - in code and in links too. A link's address, an image's alt text and everything else
+  inside markup stay as written.
+
 ## Date sort toggle
 
 Both timelines have a **violet sort pill** that toggles between newest-first and
