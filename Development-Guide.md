@@ -330,6 +330,22 @@ through `vis_text()` (`source/app/iris_engine/utils/vis_text.py`: escaped, line 
 would show the entities. A timeline item's `style` is CSS: write it only from a validated value
 (`_event_style()` in `case_timeline_routes.py` takes a hex colour, nothing else).
 
+The case Graph tab and the alert graph load vis's network build (`js/plugin/vis/vis-network.min.js`); the visual
+timeline loads its timeline build (`vis.graph.js`) after `moments.min.js`, because vis 4.21 uses the page's
+`window.moment` when there is one (2.31.0 there) and its own bundled 2.19.1 otherwise. The full bundle `vis.min.js`
+is gone since `IRIS-NG-v2.20.0`.
+
+### A canvas that draws with a web font waits for it
+
+A canvas keeps what it drew: text drawn while its web font is still loading comes out in a fallback font and stays
+that way when the font arrives, where the page's other text redraws by itself. A browser fetches a font the first
+time the page uses it - `fonts.css`, linked in each layout's `<head>`, only declares the fonts, and only Lato is
+preloaded - so the first draw in a font nothing else on the page uses meets it unloaded. The alert Relationships
+graph draws its alert, IOC and case nodes as Font Awesome glyphs (`shape: 'icon'`, built in `alerts_db.py`): since
+`IRIS-NG-v2.20.0` `createNetwork()` in `alerts.js` first waits for `document.fonts.load()` of each font the nodes
+use, with the glyphs they draw, then draws, and a newer call for the same graph wins over an older one still
+waiting. A canvas of your own that draws with a web font does the same.
+
 ### `makeHtml()` returns filtered HTML
 
 `get_showdown_convert().makeHtml()` (`common.js`) wraps `marked.parse()`, and marked passes raw HTML

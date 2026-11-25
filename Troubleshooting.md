@@ -69,6 +69,26 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for a static file, or `WebFont is not defined`, after IRIS-NG-v2.20.0
+
+`IRIS-NG-v2.20.0` removed 46 files under `/static/assets/` that nothing in IRIS loaded, and the script tags of
+libraries no page called. A template or module of your own that still loads one of them gets a 404 in the browser
+console, and code that calls one stops with a `ReferenceError`:
+
+- **`WebFont`** (`js/plugin/webfont/webfont.min.js`, webfontloader): nothing needs it - each layout links
+  `/static/assets/css/fonts.css` in its `<head>`, which declares every font. The `wf-*` classes it set on `<html>`
+  are gone too.
+- **`TL`** (TimelineJS3: `js/timeline.js`, `css/timeline.css`), **`Sortable`** (`js/plugin/sortable/sortable.js`),
+  the bootstrap datepicker's **`$.fn.datepicker`** (`js/core/bootstrap-datetimepicker.min.js`) and DataTables'
+  **`print`** button type (`js/plugin/datatables/buttons.print.min.js`): no longer served.
+- **`CryptoJS`** is loaded only on a case's Evidence page. A page of your own that uses it loads
+  `/static/assets/js/core/crypto.core.js` and `crypto.md5.js` itself; both are still served.
+- **`js/plugin/vis/vis.min.js`**, the full vis bundle, is gone: a network graph loads `vis-network.min.js`, a
+  timeline `vis.graph.js` (both in `js/plugin/vis/`).
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.20.0 entry lists every removed path. If a page of yours needs one of
+these files, add your own copy under `ui/public/assets/` and rebuild the app image.
+
 ### A chart of your own stops drawing, or looks different, after IRIS-NG-v2.19.0
 
 `/static/assets/js/core/charts.js` is Chart.js 4 since `IRIS-NG-v2.19.0` (2.9.4 before). A template or module of your
