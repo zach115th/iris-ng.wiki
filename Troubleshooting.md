@@ -69,6 +69,16 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A chart of your own stops drawing, or looks different, after IRIS-NG-v2.19.0
+
+`/static/assets/js/core/charts.js` is Chart.js 4 since `IRIS-NG-v2.19.0` (2.9.4 before). A template or module of your
+own that draws with it on Chart.js 2's options either fails - `"horizontalBar" is not a registered controller.` in
+the browser console - or draws with Chart.js 4's defaults, because 2.x option names (`xAxes` / `yAxes`, a top-level
+`legend` or `tooltips`, `cutoutPercentage`, `gridLines`, `fontColor`) are ignored without an error. Port the
+options (see the [Development Guide](Development-Guide#charts-are-chartjs-4-drawn-as-chartjs-294-drew-them)) and load
+`/static/assets/js/iris/chart_defaults.js` after `charts.js` for the 2.9.4 look.
+`/static/assets/js/core/Chart.PieceLabel.min.js` is gone: a page that still loads it gets a 404.
+
 ### A task's details in DIM Tasks say it ran before IRIS-NG-v2.18.0
 
 Expected for a task that ran before the update to `IRIS-NG-v2.18.0`. Until then celery stored each task's

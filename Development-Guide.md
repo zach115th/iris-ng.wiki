@@ -376,6 +376,30 @@ Chart.js draws all elements at `(0,0)`.
 In a Bootstrap flip-card back face, defer the `render()` call 50 ms after showing
 the chart slot (CSS transition from `position:absolute` to normal flow takes one frame).
 
+### Charts are Chart.js 4, drawn as Chart.js 2.9.4 drew them
+
+Since `IRIS-NG-v2.19.0` the pages load Chart.js 4 as `/static/assets/js/core/charts.js` (it sets `window.Chart`),
+followed by `/static/assets/js/iris/chart_defaults.js`, which puts back what Chart.js 2.9.4 did by default: the
+axis layout (10 px tick marks, no tick padding, slanted labels measured over every tick), the grid line at 0 in
+`rgba(0,0,0,0.25)`, raw numbers in tooltips and linear axis labels, doughnut and pie tooltips without a title,
+index hover on bar and line charts, and the legend box of a line drawn without fill in its line colour. A page that
+draws a chart loads both, in that order. What a chart still does itself:
+
+- **An axis with a grid colour of its own** sets `border.color` to that colour (2.x drew the axis line in the
+  grid colour) and takes `grid: {color: IrisChartDefaults.grid(color[, zeroColor])}` to keep the line at 0.
+- **An axis whose grid is hidden** sets `border.display: false`: 2.x hid the axis line with the grid, 4.x does
+  not.
+- **A category axis's tick callback** receives the label's index, not the label: read it with
+  `this.getLabelForValue(value)` (the callback must be a `function`, not an arrow function).
+- **A horizontal bar** is `type: 'bar'` with `indexAxis: 'y'`; 2.x's `horizontalBar` listed every bar of the
+  hovered row, which is `interaction: {mode: 'index', axis: 'y', intersect: true}`.
+- **A plugin that reads an element's geometry** uses `element.getProps(['x', 'y', 'innerRadius'], true)` (the
+  final values); 2.x's `_model` is gone.
+
+The options are 4.x's: `scales.x` / `scales.y`, `plugins.legend`, `plugins.tooltip` (a callback takes one item:
+`item.raw`, `item.label`, `item.dataset`), `ticks.color`, `ticks.font`, `grid`, `border`, `cutout: '62%'`,
+`tension`. Chart.js 4 ignores 2.x option names without an error.
+
 ### Alembic `begin_transaction()`
 
 The `begin_transaction()` wrapper in `source/app/alembic/env.py` was commented out

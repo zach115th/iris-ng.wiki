@@ -18,7 +18,7 @@ being closed, this is the page.
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` and celery 5.7.0 pins 2.9.0.post0 — 3.0 cannot install yet; pymisp 3 waits on it |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
-| **Chart.js** | 2.x | Chart.js 3 and later are a rewrite: the copied file is gone and every chart's options changed |
+| **Chart.js** | 4.x | A major is a migration of every chart, not an update (4.x took one, `IRIS-NG-v2.19.0`) |
 | **RabbitMQ** | 4.x | A major can remove broker features Celery relies on: 4.0 refused queues Celery declares until the app opted out (`IRIS-NG-v2.14.0`) |
 | **actions/download-artifact** | 7.x | v8 stops unzipping artifacts by default; it moves with the CI test jobs that download the image tarballs |
 
@@ -168,18 +168,16 @@ way, logging only that the server recommends an older PyMISP. It moves together 
 
 ### Chart.js
 
-The charts on the Dashboards, Inventory and Metrics pages are written for Chart.js 2. Version
-3 was a rewrite, and an automated bump to 4.x breaks twice over:
+The charts on Metrics, Inventory and the custom dashboards use **Chart.js 4** since `IRIS-NG-v2.19.0` (2.9.4 before;
+the 2.x line has had no release since 2020). The build copies `chart.js/dist/chart.umd.min.js` to
+`assets/js/core/charts.js`, the file the pages load. The copy step skips a source a release no longer ships
+without failing the build, so the library would quietly disappear from the bundle: check `dist` after a Chart.js
+update. The charts look as they did on 2.9.4 - `iris/chart_defaults.js`, loaded after `charts.js`, puts back the
+2.x defaults 4.x changed (see the [Development Guide](Development-Guide#charts-are-chartjs-4-drawn-as-chartjs-294-drew-them)).
 
-- **The copied file no longer exists.** The build copies `chart.js/dist/Chart.min.js` into the
-  static assets; 4.x ships `chart.umd.min.js` instead, and the copy step skips a missing
-  source without failing the build, so the library would quietly disappear from the bundle
-  and every chart page would load without it.
-- **The options changed.** The charts use options 3.0 renamed or removed — `xAxes` /
-  `yAxes`, top-level `tooltips` and `legend`, `cutoutPercentage`.
-
-2.9.4 carries no open advisory. The migration is planned as a change of its own: copy
-`chart.umd.min.js` to the same path, port each chart, and check every page in a browser.
+Minor and patch releases of 4.x are taken as they come. A major is a migration of every chart and stays held: the
+move to 4.x ported each chart and compared it with 2.9.4 on the same data before and after - what it draws, its
+legend, axes and plot area, and the tooltip a hover shows.
 
 ### RabbitMQ
 
