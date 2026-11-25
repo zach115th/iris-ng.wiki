@@ -16,8 +16,7 @@ being closed, this is the page.
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
 | **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
-| **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` — 3.0 cannot install yet; pymisp 3 waits on it |
-| **celery** | 5.6.x | 5.7 stores task results as JSON, which the status the module hooks return cannot be |
+| **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` and celery 5.7.0 pins 2.9.0.post0 — 3.0 cannot install yet; pymisp 3 waits on it |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
 | **Chart.js** | 2.x | Chart.js 3 and later are a rewrite: the copied file is gone and every chart's options changed |
 | **RabbitMQ** | 4.x | A major can remove broker features Celery relies on: 4.0 refused queues Celery declares until the app opted out (`IRIS-NG-v2.14.0`) |
@@ -141,21 +140,24 @@ PEP 495 for times inside a daylight-saving gap (the offset from before the trans
 of a bundled copy, and `tz.TZPATHS` removed. That move needs a before/after check of date
 parsing with named zones, offsets and DST gaps.
 
-Two more updates now wait on it. **pymisp 3.0** (the MISP module's client) requires
-`python-dateutil>=3.0.0`, and **celery 5.7.0** pins `python-dateutil==2.9.0.post0` exactly (celery's
-development branch already relaxes that pin again). graphene's only use of dateutil parses `DateTime`
-*inputs*, which IRIS's GraphQL schema has in one place - the date filter of `cases`
+**pymisp 3.0** (the MISP module's client) requires `python-dateutil>=3.0.0` and waits on it. The other way
+round, **celery 5.7.0**, in IRIS since `IRIS-NG-v2.18.0`, pins `python-dateutil==2.9.0.post0` exactly, so the move
+also needs a celery 5.7.x that relaxes that pin (celery's development branch already does). graphene's
+only use of dateutil parses `DateTime` *inputs*, which IRIS's GraphQL schema has in one place - the date
+filter of `cases`
 (`filter: {initialDate: {eq: ...}}`) - so the dateutil move also checks that filter's date parsing.
 
 ### celery
 
-celery is held at **5.6.x**. celery 5.7's database result backend, the one IRIS uses, encodes task
-results with the configured result serializer (JSON here) instead of pickling them. The module hooks,
-the import pipelines and the AI job runner return a status object JSON cannot encode, so under 5.7 each
-of those tasks would be stored as failed: the work itself still runs, but DIM Tasks would report a
-failure and lose the module's own verdict and logs. Results stored by 5.6 still read on 5.7, and 5.7 adds
-its new result-table columns by itself. The hold lifts once that status is stored in a JSON-safe form;
-5.6.x patch releases keep coming. (See also the [Development Guide](Development-Guide#celerys-database-result-backend-stores-results-as-pickles).)
+celery is on **5.7.x** since `IRIS-NG-v2.18.0` (held at 5.6.x before). Its database result backend, the one IRIS
+uses, encodes task results with the configured result serializer (JSON here) instead of pickling them. The status
+object that module hooks, the import pipelines, the AI job runner and the update check return is stored through a
+JSON type of IRIS's own, and IRIS's result backend never falls back to unpickling a stored result (see the
+[Development Guide](Development-Guide#celery-stores-task-results-as-json)). Results that 5.6 stored are not
+opened: DIM Tasks shows a note for them until celery's daily clean-up removes them. celery 5.7.0 also pins
+python-dateutil (see above). A new celery
+minor release is checked by running real tasks on both workers - a module hook, an AI job, the beat - and reading
+each back through DIM Tasks, and against the broker's queue declarations, which a new default could change.
 
 ### pymisp
 
@@ -205,8 +207,8 @@ optional unzipped uploads, which the workflow does not use.
 ## Kept current
 
 Everything else tracks its latest release, including `alembic`, `Flask` and its extensions,
-`cryptography`, `requests`, the nginx base image, and Python's 3.12 patch releases (celery
-within 5.6.x, see above).
+`cryptography`, `requests`, the nginx base image, Python's 3.12 patch releases, and celery (5.7 since
+`IRIS-NG-v2.18.0`, see [celery](#celery)).
 Dependency updates arrive grouped (Python, npm, GitHub Actions, base images, the compose
 files' images), are applied
 in the development tree, validated against a running stack — a rebuilt image, a lockstep

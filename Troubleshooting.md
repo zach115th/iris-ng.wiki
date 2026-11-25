@@ -69,6 +69,31 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A task's details in DIM Tasks say it ran before IRIS-NG-v2.18.0
+
+Expected for a task that ran before the update to `IRIS-NG-v2.18.0`. Until then celery stored each task's
+result as a pickle; since then results are stored as JSON, and IRIS never unpickles a stored result (see the
+[Development Guide](Development-Guide#celery-stores-task-results-as-json)). The DIM Tasks list still shows such a task's state, and its details show
+the task id, when it finished and its state, with the note *This task ran before IRIS-NG-v2.18.0* in place of the
+module's verdict and logs. celery's clean-up removes results more than a day old every day at 04:00 UTC, so these
+tasks leave the list within two days of the update; tasks that run after it show their details as before. The same
+note appears for a stored result that cannot be read at all.
+
+### `Failed to add missing column` at the first start of IRIS-NG-v2.18.0
+
+At its first start celery 5.7 adds two empty columns, `children` and `stamps`, to its own table `celery_taskmeta`
+in the `iris_tasks` database. The app and both workers start together, so a process can find a column another one
+has just added and log a warning such as `Failed to add missing column 'children' to table 'celery_taskmeta'. To
+enable storing task children, execute: ALTER TABLE ... Error: ... already exists`. When the error says *already
+exists* there is nothing to run: the column is there. Any other error means the column was not added - run the
+statement the warning names against the `iris_tasks` database.
+
+### After going back to 2.17.x, a task's details in DIM Tasks fail to open
+
+celery 5.6, which 2.17.x and earlier run, cannot read the results 2.18.0 stored as JSON, so opening the details of
+a task that ran on 2.18.0 fails. The DIM Tasks list still loads and the workers keep working; the daily clean-up
+removes those results within two days, and updating to 2.18.0 again opens them.
+
 ### A date sent without a time is now stored as midnight
 
 Since `IRIS-NG-v2.17.0` (marshmallow 4) a date-time field also accepts a date alone and reads it as midnight
@@ -276,7 +301,8 @@ than the task's status, so it never matched. The list was not reporting a proble
 not report anything else.
 
 **Trust the task modal, not the list icon**, on any version. Click the task: *Task state*
-is celery's view, and *Success* is what the module itself reported.
+is celery's view, and *Success* is what the module itself reported. (A task that ran before
+`IRIS-NG-v2.18.0` shows a note instead: see [that entry](Troubleshooting#a-tasks-details-in-dim-tasks-say-it-ran-before-iris-ng-v2180).)
 
 Those two are genuinely different, which is worth knowing even after the fix. **The list
 icon reflects the task, not the module inside it** — a task can complete normally while the

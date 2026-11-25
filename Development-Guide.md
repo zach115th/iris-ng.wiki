@@ -731,33 +731,33 @@ from app.blueprints.responses import response
 return response(409, data={'message': '...', 'data': {'reason': 'manual_edit_present'}})
 ```
 
-### Celery's database result backend stores results as pickles
+### Celery stores task results as JSON
 
-`CeleryConfig` sets `result_serializer = "json"`, which governs how results are serialised
-for **transport**. It does not apply to the **database** result backend: celery stores that
-column as a `PickleType` regardless. Confirmed against a live backend — rows begin with the
-pickle protocol marker `\x80\x95` and contain `iris_interface.IrisInterfaceStatus`.
+Since `IRIS-NG-v2.18.0` (celery 5.7) the database result backend encodes each task's result with
+`result_serializer`, JSON here, into the `celery_taskmeta` table of the `iris_tasks` database. Before, on
+celery 5.6, it stored a pickle whatever `result_serializer` said.
 
-Two consequences:
-
-- **Never `pickle.loads()` a task result in the web process.** The celery workers write that
-  table, so unpickling it there turns write access to the result backend into code
-  execution in the web process. Read task results through celery's own `AsyncResult`, which
-  is what the task-info modal does.
-- **Do not reason about that column from `result_serializer`.** A previous comment in
-  `dim_tasks_routes.py` concluded results "are never pickles" from that setting, and the
-  code built on that assumption shipped a defect: every row of the DIM Tasks list rendered
-  its raw result blob as its state, so every task displayed the failure icon.
-
-This is celery 5.6's behaviour. celery 5.7 encodes the database backend's results with
-`result_serializer` as well, and the module hooks, the import pipelines and the AI job runner return an
-`IrisInterfaceStatus`, which JSON cannot encode: under 5.7 each of those tasks would be stored as
-failed (`EncodeError`). That is why celery is held at 5.6.x ([Dependency Policy](Dependency-Policy#celery));
-moving to 5.7 needs a JSON-safe form of that status first. Rows 5.6 wrote still read on 5.7, which falls
-back to unpickling a row that starts with the pickle marker.
+- **A task returns something JSON can encode.** Module hooks, the import pipelines, the AI job runner and the
+  update check return an `IIStatus` (`iris_interface.IrisInterfaceStatus`); `make_celery()` registers a kombu
+  JSON type for it (`register_iistatus_json()` in `app/iris_engine/tasker/result_backend.py`) in the web
+  process and both workers. It keeps the code, the message and the logs, and `data` only when it is plain
+  JSON - a module hands back the ORM objects it was given, and nothing reads `data` from a stored result. Any
+  other value JSON cannot encode is stored as a failure (`EncodeError`) although the task ran: return plain
+  values, or register a type the same way.
+- **Never unpickle a task result.** celery 5.7 still unpickles a stored result that starts with the pickle
+  marker (`\x80`), in whatever process reads it - the web process, when DIM Tasks opens a task's details - so
+  write access to the results database would mean code running there. `result_backend` names
+  `IrisDatabaseBackend` (`app.iris_engine.tasker.result_backend:IrisDatabaseBackend+postgresql://...`; celery
+  reads the class from the part before the first `+`), celery's database backend without that fallback: such
+  a row, or bytes that do not decode, reads as `StoredResultNotRead`, and the details say so. Read task
+  results through celery's `AsyncResult`, as the task-info modal does, never with `pickle.loads()`.
+- **Do not reason about that column from `result_serializer` alone.** On celery 5.6 the setting did not
+  apply to the database backend, and a comment in `dim_tasks_routes.py` that concluded from it that results
+  "are never pickles" shipped a defect: every row of the DIM Tasks list rendered its raw result blob as its
+  state, so every task showed the failure icon. The list stays at task level and never decodes a result.
 
 **Checking whether a pickle sink survives needs a parser, not a grep.** `grep -c pickle` on
-the fixed file returns 3, all of them comments explaining why not to reintroduce it, and a
+`dim_tasks_routes.py` counts comments explaining why not to reintroduce one, and a
 pattern like `^\s*.*pickle\.loads\(` matches those comments too — `.*` swallows the `#`.
 Count `ast.Import` and `ast.Call` nodes instead.
 
