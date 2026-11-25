@@ -32,6 +32,9 @@ shown as typed, and a description's line breaks are kept. Before, the graph rend
 as HTML (the Vulnerabilities layer's were escaped from the start). Labels, which the graph draws on
 its canvas, were always plain text.
 
+Since `IRIS-NG-v2.21.0` the graph is drawn by vis-network 10 (vis 4.21 before). Tooltips, labels,
+icons and colours look as they did; where each node settles can differ.
+
 ## The Vulnerabilities layer
 
 *(Since `IRIS-NG-v2.12.0`.)* Every [catalogue entry](Vulnerabilities) - a CVE or any other kind
@@ -136,9 +139,9 @@ Node id prefixes: `a` asset, `b` IOC, `n` note, `e` evidence, `v` vulnerability 
 entry's id). An asset node carrying `"only_with": "vulnerability"` is on no timeline event and is
 drawn only while that layer is on.
 
-Since `IRIS-NG-v2.16.2` every node's and edge's `title` is escaped HTML (`&lt;`, `&amp;`, `&quot;`,
-...) with `<br>` for a line break; a client that shows a `title` as text unescapes it first.
-`label` is unchanged.
+Since `IRIS-NG-v2.21.0` every node's and edge's `title` is the stored text with `\n` for a line
+break: show it as text. From `IRIS-NG-v2.16.2` to 2.20.0 it was escaped HTML (`&lt;`, `&amp;`,
+`&quot;`, ...) with `<br>` for a line break. `label` is unchanged.
 
 ## Implementation
 

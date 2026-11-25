@@ -182,16 +182,18 @@ See [TLS Certificates](TLS-Certificates).
 
 ## Known trade-offs
 
-**The CSP allows `unsafe-inline` and `unsafe-eval`.**
+**The CSP allows `unsafe-inline`.**
 
 ```
-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval';
+default-src 'self'; script-src 'self' 'unsafe-inline';
 style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:;
 ```
 
 `unsafe-inline` is required because the application renders a great deal of inline
-JavaScript from Jinja templates. `unsafe-eval` is required by `vis.js`, which the case
-Graph tab uses for layout — without it that tab is blank.
+JavaScript from Jinja templates. Since `IRIS-NG-v2.21.0` the policy no longer allows
+`unsafe-eval`, so the browser refuses `eval` and `new Function` on every page. It was there
+for vis.js 4.21, whose only use of it - a fallback inside a `try` - did not need it either;
+vis-network 10 and vis-timeline 8, which replaced it, make no such call.
 
 The practical consequence: **the CSP will not save you from an XSS bug**, so output
 escaping has to be right on its own. It still constrains where scripts, images and styles
@@ -255,6 +257,7 @@ external scan.
 | 2026-11 | A review of the alert routes and of the code added since the last review: an alert update moved alerts into customers the caller cannot access; nested objects in alert requests created customers, severities, alert statuses, IOCs and assets; the alert list's custom conditions answered questions about cases and users the caller cannot see; the alert queue's cluster summary listed alerts of other customers | `IRIS-NG-v2.16.9` |
 | 2026-11 | The rest of that review: the war-room Scope's staging push answered whether a case the caller cannot open holds an asset or IOC; a guest's Board showed each attached case's customer, owner and task counts; deleted Stream messages stayed readable through the message list, their files, the decision register's chat candidates and the AI inputs; custom dashboards drew alerts for users without the alerts-read permission; asset-flag in-use counts counted every case for any caller; the tutorial clean-up deleted a case without the permission the case delete routes need | `IRIS-NG-v2.16.10` |
 | 2026-11 | Found while moving to celery 5.7: opening a task's details in DIM Tasks unpickled its stored result in the web process, so write access to the task results database meant code running there; celery 5.7 itself still unpickles a stored result that looks like a pickle | `IRIS-NG-v2.18.0` |
+| 2026-11 | Found while moving to vis-network 10: the Content-Security-Policy allowed `eval` and `new Function` on every page, though nothing IRIS served needed them; removed | `IRIS-NG-v2.21.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are

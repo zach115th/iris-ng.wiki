@@ -62,6 +62,14 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.21.0
+
+No migration. The graphs move to vis-network 10, which shows a tooltip as text:
+
+| Family | Notes | Page |
+|---|---|---|
+| Graph tooltips | In `GET /case/graph/getdata` and `GET /alerts/similarities/<alert_id>`, a node's or an edge's `title` is the stored text with `\n` line breaks (escaped HTML with `<br>` from `IRIS-NG-v2.16.2` to 2.20.0, as before 2.16.2); an alert graph's icon object has no `weight`. The visual timeline's replies are unchanged | [Knowledge Map](Knowledge-Map#api) |
+
 ## Changed in IRIS-NG-v2.17.0
 
 No migration. marshmallow 4 under every schema; replies and refusals are unchanged except:
@@ -199,13 +207,13 @@ longer returned).
 | `POST` | `/api/v2/cases/<cid>/export` | Export case as AES-256-GCM encrypted `.iris-case` (password in body) |
 | `POST` | `/api/v2/cases/import` | Import encrypted `.iris-case` (multipart: `file` + `password`) |
 
-**Graph and visual-timeline replies** (since `IRIS-NG-v2.16.2`): the `title` of every node and edge
-in `GET /case/graph/getdata?cid=`, and the `title`, `content` and `group` of every item in
-`GET /case/timeline/visualize/data/by-asset?cid=` and `/by-category?cid=`, are escaped HTML (`&lt;`,
-`&amp;`, ...) with `<br>` for a line break, where most held the stored text as it was (the case
-graph's Vulnerabilities layer was escaped already). A timeline item
-whose `event_color` is not a hex colour comes without `style`. See
-[Knowledge Map](Knowledge-Map#api).
+**Graph and visual-timeline replies:** the `title` of every node and edge in
+`GET /case/graph/getdata?cid=` is the stored text with `\n` for a line break (since `IRIS-NG-v2.21.0`;
+escaped HTML with `<br>` from `IRIS-NG-v2.16.2` to 2.20.0). The `title`, `content` and `group` of every
+item in `GET /case/timeline/visualize/data/by-asset?cid=` and `/by-category?cid=` are escaped HTML
+(`&lt;`, `&amp;`, ...) with `<br>` for a line break (since `IRIS-NG-v2.16.2`; the visual timeline
+reads them as HTML). A timeline item whose `event_color` is not a hex colour comes without `style`.
+See [Knowledge Map](Knowledge-Map#api).
 
 ### Closing a case — the reviewer requirement is NOT enforced here
 
@@ -377,7 +385,8 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 **The Relationships graph** (since `IRIS-NG-v2.16.2`): `GET /alerts/similarities/<alert_id>` lists only
 the cases the caller can open (read-only access is enough), with their edges; before, it listed every
 case of the alert's customer that shared an asset or an IOC with the alert. Each node's `title` is
-escaped HTML with `<br>` for a line break.
+the stored text with `\n` for a line break (since `IRIS-NG-v2.21.0`; escaped HTML with `<br>` from
+`IRIS-NG-v2.16.2` to 2.20.0), and an icon node carries no `icon.weight`.
 
 ---
 

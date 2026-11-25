@@ -179,6 +179,19 @@ Minor and patch releases of 4.x are taken as they come. A major is a migration o
 move to 4.x ported each chart and compared it with 2.9.4 on the same data before and after - what it draws, its
 legend, axes and plot area, and the tooltip a hover shows.
 
+### vis-network and vis-timeline
+
+The case graph, the alert graph and the visual timeline use **vis-network 10** and **vis-timeline 8** since
+`IRIS-NG-v2.21.0` (vis 4.21 before; its npm package is deprecated). The build copies each library's standalone build
+(`standalone/umd/`), which bundles what the library depends on, to `assets/js/plugin/vis/vis-network.min.js` and
+`vis.graph.js`; npm also records the peer packages the libraries name (vis-data, vis-util, moment, ...), none of
+which is served. As with Chart.js, a release that stops shipping that path would drop the library from the bundle
+without failing the build: check `dist` after an update.
+
+Minor and patch releases are taken as they come. A major is a migration and stays held: the move from 4.21 compared,
+on the same data before and after, the tooltip every node and edge shows on a hover, every label drawn, the
+timeline's items, axis and time window, and every page's Content-Security-Policy violations.
+
 ### RabbitMQ
 
 The broker moved from 3.13 to 4.4 in `IRIS-NG-v2.14.0`: RabbitMQ 3.13's community support

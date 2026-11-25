@@ -69,6 +69,27 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for a vis stylesheet or `moments.min.js`, or `eval` refused, after IRIS-NG-v2.21.0
+
+`IRIS-NG-v2.21.0` replaced vis 4.21 with vis-network 10 (the case Graph tab, the alert graph) and vis-timeline 8
+(the visual timeline), and dropped `'unsafe-eval'` from the Content-Security-Policy. What a page, a module or a
+client of your own may meet:
+
+- **A 404** for `/static/assets/css/vis.min.css`, `css/vis.graph.css`, an image in `css/img/network/` or
+  `js/core/moments.min.js`: the new builds carry their own styles and images - remove the link. `window.moment` is
+  no longer defined on any page; on the visual timeline vis-timeline's own is `vis.moment`, and a page of yours that
+  needs moment adds its own copy under `ui/public/assets/` and rebuilds the app image.
+- **An `EvalError`** - in Chrome *Evaluating a string as JavaScript violates the following Content Security Policy
+  directive because 'unsafe-eval' is not an allowed source of script* - from a script of yours that calls `eval` or
+  `new Function`. Rewrite it. If you cannot, add `'unsafe-eval'` back to `script-src` in `docker/nginx/nginx.conf`
+  (and `nginx-newui.conf`) and rebuild the nginx image - every page then allows it again.
+- **A graph tooltip or `title` that looks wrong:** `GET /case/graph/getdata` and `GET /alerts/similarities/<alert_id>`
+  send each `title` as the stored text with `\n` line breaks, no longer escaped HTML with `<br>`. Show it as text
+  (`textContent`); a client that put it into `innerHTML` must escape it first. A vis-network graph of your own shows
+  a string `title` as text: pass an element to show markup.
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.21.0 entry lists every change.
+
 ### A 404 for a static file, or `WebFont is not defined`, after IRIS-NG-v2.20.0
 
 `IRIS-NG-v2.20.0` removed 46 files under `/static/assets/` that nothing in IRIS loaded, and the script tags of

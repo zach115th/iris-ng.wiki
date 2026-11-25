@@ -320,20 +320,32 @@ a zero-length match leaves `lastIndex` where it was, and an `exec` loop on it ne
 activity* links are built the same way since `IRIS-NG-v2.16.10` (`activityLinks()` in `war_room_stream.js`), and
 text already inside a link is left alone.
 
-### vis.js shows a `title` as HTML
+### A vis-network `title` is text, a vis-timeline string is HTML
 
-vis.js 4.21 - the case Graph tab, the alert Relationships graph and the visual timeline - puts a
-network node's or edge's `title`, a timeline item's `content` and `title` and a timeline group's
-`content` into the page as HTML. Since `IRIS-NG-v2.16.2` the routes that build them pass stored text
-through `vis_text()` (`source/app/iris_engine/utils/vis_text.py`: escaped, line breaks as `<br>`,
-`None` stays `None`). A network `label` is drawn on the canvas as text and stays raw - escaped, it
-would show the entities. A timeline item's `style` is CSS: write it only from a validated value
-(`_event_style()` in `case_timeline_routes.py` takes a hex colour, nothing else).
+Since `IRIS-NG-v2.21.0` the case Graph tab and the alert Relationships graph are drawn by vis-network 10 and the
+visual timeline by vis-timeline 8 (vis 4.21 before, which read every one of the strings below as HTML).
+vis-network shows a node's or an edge's string `title` as text - it sets the tooltip's `innerText` - so the routes
+pass stored text through `vis_plain()` (`source/app/iris_engine/utils/vis_text.py`: the text as typed, line breaks
+as `\n`, `None` stays `None`); escaped, a title would show its entities. To show markup, hand vis an element
+instead of a string. vis-timeline still writes an item's `content` and `title` and a group's `content` as HTML,
+after its own XSS filter, so those go through `vis_text()` (escaped, line breaks as `<br>`). A network `label` is
+drawn on the canvas as text and goes through neither. A timeline item's `style` is CSS: write it only from a
+validated value (`_event_style()` in `case_timeline_routes.py` takes a hex colour, nothing else). vis-network
+honours an icon node's `icon.weight`, which 4.21 ignored: leave it out, or the glyph is drawn bold - and as the
+FontAwesome faces in `fonts.css` are normal weight only, the bold is faked.
 
-The case Graph tab and the alert graph load vis's network build (`js/plugin/vis/vis-network.min.js`); the visual
-timeline loads its timeline build (`vis.graph.js`) after `moments.min.js`, because vis 4.21 uses the page's
-`window.moment` when there is one (2.31.0 there) and its own bundled 2.19.1 otherwise. The full bundle `vis.min.js`
-is gone since `IRIS-NG-v2.20.0`.
+The pages load the two libraries' standalone builds, which the UI build copies from `standalone/umd/`:
+`js/plugin/vis/vis-network.min.js` and `js/plugin/vis/vis.graph.js` (vis-timeline-graph2d). Each carries its own
+styles - there is no stylesheet to link - and the timeline build its own moment (2.30.1, as `vis.moment`); it does
+not read the page's `window.moment`.
+
+### Nothing may run a string as code
+
+Since `IRIS-NG-v2.21.0` the Content-Security-Policy's `script-src` has no `'unsafe-eval'` (`docker/nginx/nginx.conf`
+and `nginx-newui.conf`): on every page `eval` and `new Function` throw an `EvalError` (in Chrome: *Evaluating a
+string as JavaScript violates the following Content Security Policy directive ...*). A library added to the UI must
+not need them; check a candidate on the pages that load it before adding it - a library that catches the error
+fails quietly, so look for a `securitypolicyviolation` event rather than only for errors in the console.
 
 ### A canvas that draws with a web font waits for it
 
