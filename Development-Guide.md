@@ -484,6 +484,16 @@ value first and match a bounded pattern: `text = value.strip()`, then `re.fullma
 Python's `\s` and `str.strip()` count U+001C-U+001F as whitespace and `int()` does not, so a value
 that `\s*\d+\s*` accepted could still make `int()` raise.
 
+### Removing tags with a pattern is not a filter
+
+`s.replace(/<.*?>/g, '')` and patterns like it remove each match once and leave whatever they do not match: here, a
+tag with a line break inside (`<img`, a line break, `src=x onerror=...>`) comes through whole, as `.` does not match a
+line break. Code scanning flags them (`js/incomplete-multi-character-sanitization`, "Incomplete multi-character
+sanitization"). To make text safe in markup, escape it (`iris_escape()`) or run it through the HTML filter
+(`do_md_filter_xss()`); never strip tags. Where only a length or a comparison is needed, compute that without building
+the stripped text: `displayLength()` in `js/iris/datatables_compat.js` (since `IRIS-NG-v2.24.1`, alert #56) counts,
+character by character, what DataTables 1.10.16's tag-stripping counted.
+
 ### Chart.js in a hidden Bootstrap tab
 
 Defer chart rendering to `shown.bs.tab` — hidden tab panes have `offsetWidth = 0` and
