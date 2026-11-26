@@ -69,6 +69,28 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `sweetalert.min.js`, or a dialog of your own changed, after IRIS-NG-v2.22.0
+
+`IRIS-NG-v2.22.0` replaced sweetalert 2.1.2 with sweetalert2 11 for every dialog, behind `js/iris/swal_compat.js`,
+which keeps `swal()` working as it did. What a page or a module of your own may meet:
+
+- **A 404** for `/static/assets/js/plugin/sweetalert/sweetalert.min.js`: remove the `<script>` - every page already
+  has `swal` (and sweetalert2's `Swal`).
+- **A dialog of yours that changed:** a call that passes `confirmButtonText`, `cancelButtonText` or
+  `allowOutsideClick` now gets them (2.1.2 ignored them) - its button reads your label, and with
+  `allowOutsideClick: false` a click outside no longer closes it. Remove the option to get the old behaviour. A
+  dialog with more than three buttons shows the first and the last two (sweetalert2 has three places), with a
+  warning in the console.
+- **A style of yours that no longer applies:** the dialog keeps 2.1.2's class names for its parts (`.swal-modal`,
+  `.swal-title`, `.swal-text`, `.swal-footer`, `.swal-button`, `.swal-button--confirm` / `--cancel` / `--danger`,
+  `.swal-content__input`), but the backdrop is sweetalert2's `.swal2-container` (not `.swal-overlay`) and the icons
+  are sweetalert2's (`.swal2-icon`).
+- **An automated test that clicks a dialog's button and now and then cancels it instead:** wait for the dialog to be
+  shown (`.swal2-popup.swal2-show`) before clicking. sweetalert2 lays a new dialog out invisibly for 10 ms before it
+  animates in, and a click aimed in that moment can land on the backdrop, which dismisses the dialog.
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.22.0 entry lists every change.
+
 ### A 404 for a vis stylesheet or `moments.min.js`, or `eval` refused, after IRIS-NG-v2.21.0
 
 `IRIS-NG-v2.21.0` replaced vis 4.21 with vis-network 10 (the case Graph tab, the alert graph) and vis-timeline 8

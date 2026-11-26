@@ -19,6 +19,8 @@ being closed, this is the page.
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` and celery 5.7.0 pins 2.9.0.post0 — 3.0 cannot install yet; pymisp 3 waits on it |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
 | **Chart.js** | 4.x | A major is a migration of every chart, not an update (4.x took one, `IRIS-NG-v2.19.0`) |
+| **vis-network / vis-timeline** | 10.x / 8.x | A major is a migration of the case graph, the alert graph and the visual timeline (`IRIS-NG-v2.21.0` took one) |
+| **sweetalert2** | 11.x | A major is a migration of every dialog: `iris/swal_compat.js` maps sweetalert 2.1.2's `swal()` onto its options, results and class names |
 | **RabbitMQ** | 4.x | A major can remove broker features Celery relies on: 4.0 refused queues Celery declares until the app opted out (`IRIS-NG-v2.14.0`) |
 | **actions/download-artifact** | 7.x | v8 stops unzipping artifacts by default; it moves with the CI test jobs that download the image tarballs |
 
@@ -191,6 +193,21 @@ without failing the build: check `dist` after an update.
 Minor and patch releases are taken as they come. A major is a migration and stays held: the move from 4.21 compared,
 on the same data before and after, the tooltip every node and edge shows on a hover, every label drawn, the
 timeline's items, axis and time window, and every page's Content-Security-Policy violations.
+
+### sweetalert2
+
+Every dialog uses **sweetalert2 11** since `IRIS-NG-v2.22.0` (sweetalert 2.1.2 before, with no release since 2018).
+The build copies `sweetalert2/dist/sweetalert2.min.js` to `assets/js/plugin/sweetalert2/` and `sweetalert2.min.css`
+to `assets/css/`; as with Chart.js, a release that stops shipping either path would drop it from the bundle without
+failing the build: check `dist` after an update. Earlier 11.x releases (11.10.0 to 11.22.3 among them) carried code
+that froze the page for some visitors, by browser language and domain; it is gone since 11.22.4. Read a new
+release's diff for code that depends on the visitor's language, location or domain, or that reaches the network.
+
+Minor and patch releases are taken as they come. A major is a migration and stays held: `iris/swal_compat.js` maps
+2.1.2's `swal()` onto sweetalert2's options, its result object, its three button places and its class names, and
+`css/swal_compat.css` restyles its parts. The move from 2.1.2 compared every dialog IRIS opens - what each button,
+Escape, a click outside, the timer and `swal.close()` resolve with, what it shows to the pixel, its motion frame by
+frame - and every confirm path in the pages: Cancel sends nothing, the confirm sends the request.
 
 ### RabbitMQ
 

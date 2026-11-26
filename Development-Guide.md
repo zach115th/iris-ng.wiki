@@ -347,6 +347,37 @@ string as JavaScript violates the following Content Security Policy directive ..
 not need them; check a candidate on the pages that load it before adding it - a library that catches the error
 fails quietly, so look for a `securitypolicyviolation` event rather than only for errors in the console.
 
+### Dialogs: `swal()` is sweetalert 2.1.2's API, drawn by sweetalert2
+
+Since `IRIS-NG-v2.22.0` every page loads sweetalert2 11 (`js/plugin/sweetalert2/sweetalert2.min.js`,
+`css/sweetalert2.min.css`) and then `js/iris/swal_compat.js`, which replaces the `swal` sweetalert2 defines with one
+taking sweetalert 2.1.2's arguments: `swal(text)`, `swal(title, text[, icon][, options])`, `swal(options)`; `button`
+or `buttons` (`true`, `false`, `[cancel, confirm]` or `{key: true | text | {text, value, visible, className,
+closeModal}}`, shown in that order); `content: 'input'`; `dangerMode`, `closeOnEsc`, `closeOnClickOutside`, `timer`,
+`className`. The promise resolves with the clicked button's value (confirm `true`, cancel `null`, another key its own
+name unless it sets `value`); Escape, a click outside, the timer and `swal.close()` resolve with the cancel key's
+value, shown or not; an input resolves with the typed text (`''` when nothing was typed). A dialog opened over
+another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 refused still throw - a string, as
+2.1.2 threw it - so `swal("Oh no !", data.message, "error")` with no `message` opens nothing.
+
+- **Text stays text with `swal()`:** the title, the text and every button label are written as text. sweetalert2's
+  own `Swal.fire()` writes `title`, `html` and the button texts as HTML: with it, pass `titleText` and `text`, and
+  escape a label built from stored text with `iris_escape()`.
+- **Options of sweetalert2's that `swal()` honours:** `confirmButtonText` and `cancelButtonText` (the label of a
+  confirm or cancel the call did not label itself) and `allowOutsideClick`. The button colours are ignored
+  (`dangerMode` makes the confirm red). sweetalert2 has three button places: a dialog with more shows the first and
+  the last two.
+- **The look and the motion** come from `css/swal_compat.css`, linked first in every layout's head - where 2.1.2 put
+  its own stylesheet - so the theme's `.swal-*` rules in `atlantis.css` and `dark-theme.css` override it as before:
+  the compatibility layer gives sweetalert2's popup, title, text, button row, buttons and input 2.1.2's class names.
+  sweetalert2's rules sit inside `:where()` (no specificity), except a few such as `div:where(.swal2-container)
+  .swal2-input` (0,1,1).
+- **A closing dialog lets clicks through** at once, as 2.1.2's did: sweetalert2 keeps its container over the page for
+  its close animation, and `css/swal_compat.css` turns its pointer events off meanwhile.
+- **A test that clicks a dialog's button** waits for the dialog to be shown (`.swal2-popup.swal2-show`), not for the
+  button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
+  that window can land on the backdrop and dismiss the dialog.
+
 ### A canvas that draws with a web font waits for it
 
 A canvas keeps what it drew: text drawn while its web font is still loading comes out in a fallback font and stays
