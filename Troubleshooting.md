@@ -69,6 +69,33 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `jquery.3.2.1.min.js`, or `sortable is not a function`, after IRIS-NG-v2.25.0
+
+`IRIS-NG-v2.25.0` installs the select widgets, jQuery UI and the PNG export's library from npm (select2 4.1.0,
+bootstrap-select 1.13.18, ajax-bootstrap-select 1.4.5, jQuery UI 1.14.2, html2canvas-pro 2.6.4). What a page or a
+module of your own may meet:
+
+- **A 404** for `/static/assets/js/core/jquery.3.2.1.min.js`: every page layout loads jQuery as
+  `js/core/jquery.min.js` (the same jQuery 3.8.0 - the old name held whichever 3.x was installed) - remove the
+  `<script>`, or load the new name on a page that uses no layout. The same for
+  `js/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js` (now `js/plugin/jquery-ui/jquery-ui.js`, in every layout) and
+  `js/plugin/html2canvas/html2canvas.min.js` (now `js/plugin/html2canvas-pro/html2canvas-pro.min.js`, which defines
+  the same `html2canvas()`).
+- **`$(...).sortable is not a function`** (or `droppable`, `selectable`, `slider`): the jQuery UI that IRIS builds
+  holds draggable and resizable and the modules they need. Add the widget to `entries` of `jqueryUiJoinPlugin` in
+  `ui/vite.config.js` (for example `'widgets/sortable'`) and rebuild the app image; the build adds the modules it
+  needs ([Development Guide](Development-Guide#jquery-ui-is-iriss-build-of-the-widgets-it-calls)).
+- **A select2 of yours that changed:** from 4.1.0-beta.1 to 4.1.0, select2 searches a multiple select in a text area,
+  picks the highlighted option on Tab instead of only closing the list, and highlights a typed tag first in the
+  results (its 4.1.0-rc.0 release notes). The options 4.1 removed or renamed (`containerCss`, `dropdownCss`,
+  `initSelection`, `query`, `containerCssClass`) went in 4.1.0-beta.0, before the copy IRIS had.
+- **`Cannot set properties of undefined (setting 'selected')`** in the console while an ajax picker of yours searches:
+  its `preprocessData` changes the `<select>` (rebuilds it, or calls `selectpicker('refresh')` / `('val')`), which
+  bootstrap-select 1.13.18 rejects in the middle of the picker's own update. Return the options instead
+  ([Development Guide](Development-Guide#an-ajax-pickers-preprocessdata-returns-the-options-it-never-touches-the-select)).
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.25.0 entry lists every change.
+
 ### A 404 for `datatables.min.js`, or a table of your own changed, after IRIS-NG-v2.24.0
 
 `IRIS-NG-v2.24.0` moved every table from DataTables 1.10.16 to DataTables 3.1.6 (with Buttons 4, Responsive 4, Select

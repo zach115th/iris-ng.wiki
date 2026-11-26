@@ -51,7 +51,9 @@ interaction at a time. Migrating means moving to Bootstrap 5 first — which dro
 entirely — then replacing jQuery UI and sweeping the removed APIs.
 
 jQuery 3.8.0 (`IRIS-NG-v2.17.1`) is the last planned feature release of the 3.x line, which still receives critical
-fixes. It deprecates `push`, `sort`, `splice` and `jQuery.expr[":"]`, none of which IRIS's own code uses.
+fixes. It deprecates `push`, `sort`, `splice` and `jQuery.expr[":"]`, none of which IRIS's own code uses. Since
+`IRIS-NG-v2.25.0` it is served as `js/core/jquery.min.js`; the old name, `jquery.3.2.1.min.js`, held whichever 3.x
+the lockfile had.
 
 ### Bootstrap
 
@@ -228,6 +230,24 @@ through its settings object and patches Responsive's resize, RowGroup's group ro
 1.10.16 compared every table IRIS shows, page by page, before and after: its rows, ordering, search, paging,
 exports, column visibility, selection and right-click menu, Responsive's hidden columns and child rows, the task
 status editor, and each table's look by computed style and screenshot.
+
+### select2, bootstrap-select and jQuery UI
+
+The select widgets and jQuery UI come from npm since `IRIS-NG-v2.25.0` (copies made by hand before): select2 4.1
+(`dist/js/select2.full.min.js` to `js/plugin/select/select2.js`, its stylesheet to `css/select2.css`),
+bootstrap-select 1.13 (`js/plugin/select/bootstrap-select.min.js`, `css/bootstrap-select.min.css`) with
+ajax-bootstrap-select 1.4.5 (`js/plugin/select/ajax-bootstrap-picker.js`), and jQuery UI 1.14, of which the build joins
+only the modules IRIS calls into `js/plugin/jquery-ui/jquery-ui.js`
+([Development Guide](Development-Guide#jquery-ui-is-iriss-build-of-the-widgets-it-calls)). The PNG export (*Export page as PNG*) uses
+html2canvas-pro 2 (`js/plugin/html2canvas-pro/html2canvas-pro.min.js`, loaded on its first click), a fork of
+html2canvas 1.4.1 that defines the same `html2canvas()`. As with Chart.js, a release that stops shipping a copied path
+would drop it from the bundle without failing the build: check `dist` after an update. A jQuery UI release that
+moves or removes one of the joined modules stops the build instead.
+
+bootstrap-select 1.13.18 is that project's last stable release: 1.14 has only beta releases, which Dependabot does not
+propose. An update is checked on the pages that use it: select2's openers on the case pages, every picker (the case
+switcher's and the alerts merge dialog's searches among them), a dialog dragged by its header, the comments panel
+and the notes pane resized, and the PNG export's image.
 
 ### RabbitMQ
 
@@ -441,9 +461,11 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
 `vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
-`ace-builds`, `xss`, `sweetalert2`, `spark-md5` and the DataTables packages are the current examples. For those the control inverts: **only the copied files
-may differ, each byte-equal to its package source**, and you check behaviour rather than the
-hash.
+`ace-builds`, `xss`, `sweetalert2`, `spark-md5`, the DataTables packages, `select2`, `bootstrap-select`,
+`ajax-bootstrap-select`, `html2canvas-pro` and `socket.io-client` are the current examples, and `jquery-ui`, whose
+modules the build joins into one file. For those the control inverts: **only the copied files
+may differ, each byte-equal to its package source** (the joined file equal to the join of the package's modules), and you check
+behaviour rather than the hash.
 
 spark-md5 (the Evidence dialogs' in-browser MD5 since `IRIS-NG-v2.23.0`, replacing CryptoJS 3.1.2) is checked by
 what it computes: files on MD5's padding edges and on the 4 MiB read boundary, every byte value, and files past
@@ -451,12 +473,14 @@ what it computes: files on MD5's padding edges and on the 4 MiB read boundary, e
 
 The distinction is not obvious from the advisory, and it cuts both ways:
 
-- `socket.io-parser` is a transitive dependency of `socket.io`, whose browser file ships
+- `socket.io-parser` is a transitive dependency of `socket.io-client`, whose browser file ships
   **prebuilt inside the tarball** with the parser already compiled in. Bumping the parser
-  clears the advisory in the lockfile and changes nothing in the browser.
+  clears the advisory in the lockfile and changes nothing in the browser. Until `IRIS-NG-v2.25.0` the same file
+  was copied out of the server package `socket.io`, which is no longer installed.
 - `engine.io` (the `IRIS-NG-v2.4.5` bump) is the **server** half of `socket.io`. IRIS never
   runs a Node socket server — the browser client is the prebuilt file above — so a server
-  advisory is closed in the lockfile and reaches no running code. The bump was still
+  advisory was closed in the lockfile and reached no running code (since `IRIS-NG-v2.25.0` neither package is
+  installed). The bump was still
   verified against a real server per version (the patched one refuses the mismatched
   upgrade the old one accepted), because "never runs here" is a claim worth a probe.
 - `marked` **is** the source of the copied file. Bumping it changes what users load. 18.1.0

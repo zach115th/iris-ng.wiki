@@ -420,6 +420,32 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
   that window can land on the backdrop and dismiss the dialog.
 
+### jQuery UI is IRIS's build of the widgets it calls
+
+Since `IRIS-NG-v2.25.0` every layout loads `js/plugin/jquery-ui/jquery-ui.js`, which `ui/build/jquery-ui-join.mjs`
+joins when the image is built from the `ui/` modules of the npm package `jquery-ui`: draggable and resizable (a
+dialog dragged by its header, the comments panel, the notes pane, the theme's `.scroll-bar`) and every module they
+name in their own `define([...])` lists, dependencies first - version, widget, widgets/mouse, data, plugin,
+scroll-parent, widgets/draggable, disable-selection, widgets/resizable. Each module runs against the global jQuery
+the layout loads before it, and touch-punch patches the `$.ui.mouse` it holds.
+
+- **A widget of jQuery UI's that IRIS does not call is not on the page.** To use one, add it to `entries` of
+  `jqueryUiJoinPlugin` in `ui/vite.config.js` (`'widgets/sortable'`) and rebuild. A module that cannot be found, a
+  dependency list that cannot be read, or a cycle stops the build.
+- **Do not load npm's full `dist/jquery-ui.min.js` instead.** Its `tooltip` and `button` widgets replace Bootstrap's
+  `$.fn.tooltip` and `$.fn.button` (it loads after `bootstrap.min.js`), and its effects wrap `.show()`, `.hide()`,
+  `.addClass()` and `.animate()` on every page.
+
+### An ajax picker's `preprocessData` returns the options; it never touches the select
+
+ajax-bootstrap-select calls `preprocessData(data)` in the middle of its own update of a bootstrap-select picker and
+replaces the select's options with the list it returns. Return that list - `context_options(data)` in `common.js`
+builds the `{value, text}` entries of the case searches (the case switcher and the alerts page's merge dialog). Do not
+rebuild the `<select>` or call `selectpicker('refresh')` / `('val')` there: bootstrap-select 1.13.18 throws `Cannot
+set properties of undefined (setting 'selected')`, and whatever the rebuilding function does besides runs in the
+middle of a search - `context_data_parser()`, which the searches called before `IRIS-NG-v2.25.0`, opened the *Switch
+case* dialog over the merge dialog.
+
 ### A picked file is read at pick time, and a hash belongs to the file it read
 
 The Add Evidence and Edit evidence dialogs hash the selected file in the browser: `getMD5(blob[, progress[,
