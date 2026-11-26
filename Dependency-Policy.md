@@ -421,9 +421,13 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
 `vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
-`ace-builds` and `xss` are the current examples. For those the control inverts: **only the copied files
+`ace-builds`, `xss`, `sweetalert2` and `spark-md5` are the current examples. For those the control inverts: **only the copied files
 may differ, each byte-equal to its package source**, and you check behaviour rather than the
 hash.
+
+spark-md5 (the Evidence dialogs' in-browser MD5 since `IRIS-NG-v2.23.0`, replacing CryptoJS 3.1.2) is checked by
+what it computes: files on MD5's padding edges and on the 4 MiB read boundary, every byte value, and files past
+512 MiB and past 4 GiB (where the bit length, then the byte length, needs more than 32 bits), each against `md5sum`.
 
 The distinction is not obvious from the advisory, and it cuts both ways:
 

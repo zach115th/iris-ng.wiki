@@ -378,6 +378,23 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
   that window can land on the backdrop and dismiss the dialog.
 
+### A picked file is read at pick time, and a hash belongs to the file it read
+
+The Add Evidence and Edit evidence dialogs hash the selected file in the browser: `getMD5(blob[, progress[,
+shouldStop]])` in `js/iris/case.rfiles.js` reads it in 4 MiB pieces as ArrayBuffers into spark-md5
+(`SparkMD5.ArrayBuffer`, loaded by the Evidence page only since `IRIS-NG-v2.23.0`) and resolves with lower-case hex.
+
+- **Read a picked file's `size` in the input's `change` handler.** Chrome reports a selected file that was deleted
+  afterwards as 0 bytes and reads it as empty, without an error - unless its size was read while the file was there:
+  then a read fails, with `NotFoundError` for a removed file and `NotReadableError` for a changed one. Read a 0-byte
+  file whole, not as a slice: a slice of a 0-byte file never reaches the disk.
+- **An asynchronous result checks that it is still current before it writes:** the same run (a counter bumped on each
+  press), the same input element, and the same `File` in it. A large file takes seconds to hash; meanwhile the user
+  selects another file, presses again or closes the dialog, whose form reset empties the input without a `change`
+  event. A stale run stops reading and writes nothing.
+- **A read that returns no bytes before the file's size** ends with an error: looping on it reads the same empty piece
+  forever.
+
 ### A canvas that draws with a web font waits for it
 
 A canvas keeps what it drew: text drawn while its web font is still loading comes out in a fallback font and stays

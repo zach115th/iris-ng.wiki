@@ -69,6 +69,25 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `crypto.core.js`, or "Could not read the file" on the Process button, after IRIS-NG-v2.23.0
+
+`IRIS-NG-v2.23.0` moved the in-browser MD5 of the Add Evidence and Edit evidence dialogs (their **Process** button)
+from CryptoJS 3.1.2 to spark-md5 3.0.2. What you may meet:
+
+- **A 404** for `/static/assets/js/core/crypto.core.js` or `crypto.md5.js`: both are gone, and `CryptoJS` is no
+  longer defined on the Evidence page. On that page, `getMD5(blob[, progress])` works as before; elsewhere, load
+  `/static/assets/js/plugin/spark-md5/spark-md5.min.js` (`SparkMD5`). A page that needs CryptoJS itself adds its own
+  copy under `ui/public/assets/` and rebuilds the app image.
+- **The button says "Could not read the file":** the file was removed, moved or changed after it was selected - a file
+  on a removable drive or a network share that went away, or one still being written. Nothing is filled in; select the
+  file again. Before 2.23.0 a removed file was recorded as an empty file, with size 0 and the MD5
+  `d41d8cd98f00b204e9800998ecf8427e`, and no error: an evidence record holding that size and hash may be one - hash
+  the file again.
+- **The button went back to Process** while a file was hashing: another file was selected, Process was pressed again,
+  or the dialog was closed. The earlier hash stopped and filled in nothing.
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.23.0 entry lists every change.
+
 ### A 404 for `sweetalert.min.js`, or a dialog of your own changed, after IRIS-NG-v2.22.0
 
 `IRIS-NG-v2.22.0` replaced sweetalert 2.1.2 with sweetalert2 11 for every dialog, behind `js/iris/swal_compat.js`,
@@ -124,8 +143,9 @@ console, and code that calls one stops with a `ReferenceError`:
 - **`TL`** (TimelineJS3: `js/timeline.js`, `css/timeline.css`), **`Sortable`** (`js/plugin/sortable/sortable.js`),
   the bootstrap datepicker's **`$.fn.datepicker`** (`js/core/bootstrap-datetimepicker.min.js`) and DataTables'
   **`print`** button type (`js/plugin/datatables/buttons.print.min.js`): no longer served.
-- **`CryptoJS`** is loaded only on a case's Evidence page. A page of your own that uses it loads
-  `/static/assets/js/core/crypto.core.js` and `crypto.md5.js` itself; both are still served.
+- **`CryptoJS`** was then loaded only on a case's Evidence page, and `/static/assets/js/core/crypto.core.js` and
+  `crypto.md5.js` were still served for a page of your own; `IRIS-NG-v2.23.0` removed both
+  ([above](#a-404-for-cryptocorejs-or-could-not-read-the-file-on-the-process-button-after-iris-ng-v2230)).
 - **`js/plugin/vis/vis.min.js`**, the full vis bundle, is gone: a network graph loads `vis-network.min.js`, a
   timeline `vis.graph.js` (both in `js/plugin/vis/`).
 
