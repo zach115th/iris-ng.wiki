@@ -142,7 +142,7 @@ script keeps the agent rebuilt alongside the rest (see
 ### Keeping cloudflared current
 
 The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
-2026.11.1 since `IRIS-NG-v2.17.1` — and Dependabot proposes newer ones; `scripts/update.sh`
+2026.11.2 since `IRIS-NG-v2.24.0` — and Dependabot proposes newer ones; `scripts/update.sh`
 rebuilds the agent on each update while the portal is enabled. Before 2.8.5 it was
 built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
 image it already has, so an agent kept the cloudflared it was first built with. That matters:

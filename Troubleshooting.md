@@ -69,6 +69,32 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `datatables.min.js`, or a table of your own changed, after IRIS-NG-v2.24.0
+
+`IRIS-NG-v2.24.0` moved every table from DataTables 1.10.16 to DataTables 3.1.6 (with Buttons 4, Responsive 4, Select
+4 and RowGroup 2), behind `js/iris/datatables_compat.js`, which keeps 1.10.16's look and behaviour. What a page or a
+module of your own may meet:
+
+- **A 404** for `/static/assets/js/plugin/datatables/datatables.min.js`: every page layout but the guest portal's
+  already loads DataTables 3 (`dataTables.min.js`, `dataTables.bootstrap4.min.js` and the compatibility layer) -
+  remove the `<script>`. The same for `buttons.html5.min.js` and `buttons.colVis.min.js` (the copy, CSV and
+  column-visibility buttons are part of `dataTables.buttons.min.js` now), `dataTables.group.min.js` (RowGroup is
+  `dataTables.rowGroup.min.js`) and `dataTables.cellEdit.js`, and for the stylesheets `css/dataTables.buttons.min.css`
+  (now `css/buttons.bootstrap4.min.css`), `css/dataTables.select.min.css`, `css/dataTables.responsive.css` and
+  `css/dataTables.group.min.css` (now `css/datatables_compat.select.css`, `.responsive.css` and `.rowgroup.css`).
+- **`MakeCellsEditable is not a function`:** CellEdit is gone. A select with Confirm / Cancel in a cell is
+  `IrisCellEdit.attach(table, {...})` from `js/iris/dt_cell_edit.js`
+  ([Development Guide](Development-Guide#tables-are-datatables-3-drawn-as-datatables-11016-drew-them)).
+- **A handler on `error.dt` that never runs:** DataTables 3 names the event `dt-error` - listen on `dt-error.dt`.
+- **An export that starts some values with `'`:** a CSV button that sets no `exportOptions` of its own puts a `'`
+  before a value that is not a number and starts with `=`, `+`, `-`, `@`, a tab or a carriage return, so a
+  spreadsheet shows it as text instead of running it as a formula (Buttons 4's default). Set `exportOptions:
+  {escapeExcelFormula: false}` on the button to export such values as they are.
+- **A table of yours that looks or orders differently:** the compatibility layer gives every table 1.10.16's
+  defaults, and an option the table sets itself wins over them.
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.24.0 entry lists every change.
+
 ### A 404 for `crypto.core.js`, or "Could not read the file" on the Process button, after IRIS-NG-v2.23.0
 
 `IRIS-NG-v2.23.0` moved the in-browser MD5 of the Add Evidence and Edit evidence dialogs (their **Process** button)
@@ -376,7 +402,9 @@ docker logs --tail 30 iriswebapp_app
 ### `DataTables warning: table id=... - Ajax error`
 
 Same class of problem — the endpoint behind the table returned 500. The warning names the
-table, which is never where the fault is. Check the log.
+table, which is never where the fault is. Check the log. Since `IRIS-NG-v2.24.0` (DataTables 3)
+the same failure reads `... - Invalid JSON response` when the error reply is not JSON - an HTML
+error page, for instance.
 
 On `/manage/modules` specifically, this has one recurring cause: a module configuration
 entry missing required keys, which raises `KeyError` while listing modules. Hand-editing
@@ -1092,7 +1120,8 @@ Settings → Guest Portal shows the agent reporting, but the tunnel stays *not c
 Cloudflare's edge on port 7844, first over QUIC (UDP) and, when QUIC does not get through, over HTTP/2 (TCP) after
 about two and a half minutes. From `IRIS-NG-v2.16.0` to `IRIS-NG-v2.17.0` the agent's cloudflared (2026.11.0)
 tried QUIC only for a quick tunnel, so a network that drops outbound UDP left the portal unreachable: update to
-`IRIS-NG-v2.17.1` or later with `scripts/update.sh`, which rebuilds the agent with cloudflared 2026.11.1 while the
+`IRIS-NG-v2.17.1` or later with `scripts/update.sh`, which rebuilds the agent with cloudflared 2026.11.1 or later
+(2026.11.2 since `IRIS-NG-v2.24.0`) while the
 portal is enabled, or rebuild the agent alone (see
 [Guest Portal](Guest-Portal#keeping-cloudflared-current)). The tunnel's own log shows each attempt and the switch to
 HTTP/2: `docker exec iriswebapp_tunnel tail -n 40 /tmp/cloudflared.log`. If the HTTP/2 attempts time out as well,

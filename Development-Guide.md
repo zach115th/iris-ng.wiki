@@ -288,9 +288,51 @@ replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g,
 A DataTables column without a `render` - or with one that returns the value as it is - puts the value
 into the page as HTML. Give every text column `"render": iris_dt_text()` (since `IRIS-NG-v2.16.5`, in
 `iris_escape.js`): it has the shape of `$.fn.dataTable.render.text()` but escapes through `iris_escape()` -
-the shipped DataTables 1.10.16's `render.text()` leaves `&` alone, so a stored `&amp;` would show as `&`.
+DataTables 1.10.16's `render.text()`, shipped until `IRIS-NG-v2.24.0`, left `&` alone, so a stored `&amp;`
+showed as `&`; DataTables 3's escapes it too, and the columns keep `iris_dt_text()`.
 Sorting and search keep the raw value. A render that returns a property (`data.user_name`) escapes it
 itself for the `display` type.
+
+### Tables are DataTables 3, drawn as DataTables 1.10.16 drew them
+
+Since `IRIS-NG-v2.24.0` every page layout but the guest portal's loads DataTables 3
+(`js/plugin/datatables/dataTables.min.js`), its Bootstrap 4 integration (`dataTables.bootstrap4.min.js`) and then
+`js/iris/datatables_compat.js`, before any page script; a page that uses an extension loads
+`dataTables.buttons.min.js` (copy, CSV, column visibility and print included), `dataTables.responsive.min.js`,
+`dataTables.select.min.js` or `dataTables.rowGroup.min.js`. DataTables 3 needs no jQuery, but with jQuery loaded it
+registers `$.fn.dataTable` / `$.fn.DataTable` and sends its events through jQuery, so `$('#t').DataTable({...})`,
+`.on('draw.dt', ...)` and the old option names (`aaData`, `aoColumns`, `bSort`) work as before. The compatibility
+layer gives every table 1.10.16's defaults; an option a table sets itself wins:
+
+- **Class names:** each generated element keeps DataTables 3's class and gets 1.10.16's beside it
+  (`dataTables_wrapper`, `dataTables_length`, `dataTables_filter`, `dataTables_info`, `dataTables_paginate`;
+  `sorting`, `sorting_asc` and `sorting_desc` on the header cells; `odd` / `even` on the rows), which `atlantis.css`
+  and the dark theme style. Write rules against the 1.10.16 names.
+- **The layout and texts:** 1.10.16's Bootstrap 4 `dom`, "Show _MENU_ entries", "Showing _START_ to _END_ of
+  _TOTAL_ entries", Previous / Next, and `simple_numbers` paging with unformatted page numbers.
+- **Ordering:** a header click toggles ascending and descending (DataTables 3 adds an unordered third step); text
+  holding non-ASCII characters orders as plain strings (DataTables 3's `-utf8` types, which ignore spaces and
+  punctuation, are never detected); a descending sort keeps equal values in their loaded order; every row is drawn
+  when the data is added (`deferRender` off).
+- **Column widths:** 1.10.16's measure - the header cells, or a hidden copy of the table holding each column's
+  longest value - at the moments 1.10.16 measured.
+- **The extensions:** Responsive's `tableAll()` renderer lists every column (title, colon, value); RowGroup's group
+  row is a `td` with the group name as text; a copy or CSV export has no footer row, no trailing line break and one
+  header row where a table has a per-column filter row; the column-visibility button has no drop-down arrow. Select,
+  Responsive and RowGroup are styled by `css/datatables_compat.select.css`, `.responsive.css` and `.rowgroup.css`
+  (their stylesheets of 1.10.16's time), Buttons by `css/buttons.bootstrap4.min.css`.
+- **Requests and events:** DataTables 3 makes an Ajax table's requests with its own `XMLHttpRequest`, not jQuery's, so
+  a global jQuery hook (`ajaxSetup`, `ajaxError`) never sees them; IRIS sets none. Its error event is `dt-error`
+  (`error.dt` never fires). A reply that is not JSON - an HTML error page included, whatever its status - shows the
+  warning *Invalid JSON response*; *Ajax error* is left for an error reply that is JSON.
+- **A cell edited through a select:** `IrisCellEdit.attach(table, {columns: [i], options: [{value, display}],
+  onUpdate: function (cell, row, oldValue) {...}, allowNull, inputCss, confirmCss, cancelCss, errorClass})` from
+  `js/iris/dt_cell_edit.js` (the Tasks page's status column) replaces CellEdit: a click on a cell of `columns` puts a
+  select, with the cell's value selected, and Confirm / Cancel into it; Confirm writes the value, calls `onUpdate` and
+  redraws the page the table is on; changing the select alone does nothing. `IrisCellEdit.detach(table)` removes it.
+
+The compatibility layer reaches into DataTables 3's settings object and Responsive's internals: a DataTables update
+is checked table by table against the version before.
 
 ### A value inside an inline `<script>` goes through `|tojson`
 

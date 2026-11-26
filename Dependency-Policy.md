@@ -21,6 +21,7 @@ being closed, this is the page.
 | **Chart.js** | 4.x | A major is a migration of every chart, not an update (4.x took one, `IRIS-NG-v2.19.0`) |
 | **vis-network / vis-timeline** | 10.x / 8.x | A major is a migration of the case graph, the alert graph and the visual timeline (`IRIS-NG-v2.21.0` took one) |
 | **sweetalert2** | 11.x | A major is a migration of every dialog: `iris/swal_compat.js` maps sweetalert 2.1.2's `swal()` onto its options, results and class names |
+| **DataTables** | 3.x | A major (of DataTables or one of its extensions) is a migration of every table: `iris/datatables_compat.js` reaches DataTables 3's settings object and patches its extensions |
 | **RabbitMQ** | 4.x | A major can remove broker features Celery relies on: 4.0 refused queues Celery declares until the app opted out (`IRIS-NG-v2.14.0`) |
 | **actions/download-artifact** | 7.x | v8 stops unzipping artifacts by default; it moves with the CI test jobs that download the image tarballs |
 
@@ -209,6 +210,25 @@ Minor and patch releases are taken as they come. A major is a migration and stay
 Escape, a click outside, the timer and `swal.close()` resolve with, what it shows to the pixel, its motion frame by
 frame - and every confirm path in the pages: Cancel sends nothing, the confirm sends the request.
 
+### DataTables
+
+Every table uses **DataTables 3** since `IRIS-NG-v2.24.0` (1.10.16 before, a download-builder bundle from 2017 copied
+in by hand), with Buttons 4, Responsive 4, Select 4 and RowGroup 2 and the Bootstrap 4 integrations of DataTables and
+Buttons, all from npm (`datatables.net`, `datatables.net-bs4`, `datatables.net-buttons`, `datatables.net-buttons-bs4`,
+`datatables.net-responsive`, `datatables.net-select`, `datatables.net-rowgroup`). The build copies each package's
+minified script to `assets/js/plugin/datatables/` and Buttons' Bootstrap 4 stylesheet to `assets/css/`; as with
+Chart.js, a release that stops shipping one of those paths would drop it from the bundle without failing the build:
+check `dist` after an update. The case pages' right-click menu, `dataTables.contextualActions.min.js`, is a copy
+vendored in the tree and did not change.
+
+Minor and patch releases are taken as they come. A major of any of them is a migration and stays held:
+`iris/datatables_compat.js` gives DataTables 3 1.10.16's class names, layout, texts, ordering and column widths
+through its settings object and patches Responsive's resize, RowGroup's group row and Buttons' exports, and
+`css/datatables_compat.*.css` carry Select's, Responsive's and RowGroup's stylesheets of 1.10.16's time. The move from
+1.10.16 compared every table IRIS shows, page by page, before and after: its rows, ordering, search, paging,
+exports, column visibility, selection and right-click menu, Responsive's hidden columns and child rows, the task
+status editor, and each table's look by computed style and screenshot.
+
 ### RabbitMQ
 
 The broker moved from 3.13 to 4.4 in `IRIS-NG-v2.14.0`: RabbitMQ 3.13's community support
@@ -314,7 +334,7 @@ cannot propose anything for it. The guest-portal tunnel agent was built that way
 `cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
 2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
 built the agent in September were still running a September cloudflared. It is now pinned
-(2026.11.1 since `IRIS-NG-v2.17.1`), and Dependabot watches that Dockerfile as well (it
+(2026.11.2 since `IRIS-NG-v2.24.0`), and Dependabot watches that Dockerfile as well (it
 promptly proposed the move off Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
 `up --build` download the new image.
 
@@ -421,7 +441,7 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
 `vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
-`ace-builds`, `xss`, `sweetalert2` and `spark-md5` are the current examples. For those the control inverts: **only the copied files
+`ace-builds`, `xss`, `sweetalert2`, `spark-md5` and the DataTables packages are the current examples. For those the control inverts: **only the copied files
 may differ, each byte-equal to its package source**, and you check behaviour rather than the
 hash.
 
