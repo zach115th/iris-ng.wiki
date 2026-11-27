@@ -322,6 +322,13 @@ new version cannot loosen that check silently; a bump is compared against a test
 provider on a throwaway stack, case by case - every check of an ID token, PKCE, state, the
 discovery document, logout.
 
+`pyzipper` (the datastore's password archives, since `IRIS-NG-v2.28.0`; pyminizip 0.2.6,
+unmaintained since 2021 and compiled into every image from source, before it) and `pycryptodomex`,
+its AES library, are pinned exactly and kept current. pyzipper writes AES only and reads ZipCrypto,
+so archives stored before keep opening. A bump uploads through the datastore routes and opens each
+download outside IRIS - 7-Zip and pyzipper - comparing the entry, the cipher and the bytes with the
+previous version's.
+
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
 crafted-PDF denial-of-service class (unbounded loops or memory on malformed input).

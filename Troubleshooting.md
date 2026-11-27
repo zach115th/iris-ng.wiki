@@ -69,6 +69,16 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A file downloaded from the datastore will not open after IRIS-NG-v2.28.0
+
+A datastore file marked as an IOC (password `infected` when none was given) or given a password downloads as
+`<name>.zip`. Since `IRIS-NG-v2.28.0` a file stored from then on is encrypted with AES-256 (WinZip AES) instead of
+ZipCrypto: open it with 7-Zip, or another tool that reads WinZip AES (by their documentation WinRAR and PeaZip do).
+Info-ZIP `unzip` stops with `unsupported compression method 99` and Python's `zipfile` with `That compression method
+is not supported`; by their documentation Windows Explorer's built-in zip folders and macOS Archive Utility cannot
+open it either. The archive holds one file named by its SHA-256 - rename it after extracting. Files stored before the
+update keep ZipCrypto and open as before.
+
 ### A field marked invalid shows a red circle, or its text stops short, on IRIS-NG-v2.26.0
 
 On `IRIS-NG-v2.26.0` a field marked invalid - the fields a rejected save names, My settings → Change password's password
