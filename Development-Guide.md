@@ -435,6 +435,15 @@ what IRIS's pages show, measured element by element on every page against the 4.
 - **A cursor on a `<button>` needs the weight of two.** Bootstrap 4.6 gives every enabled button `cursor: pointer`
   through `button:not(:disabled)` and `[type="button"]:not(:disabled)`, both more specific than one class; IRIS's own
   (the help icon's `help`, the alert chips' `text`) are written `button.x, [type="button"].x` and load after Bootstrap.
+- **A field's validation state is 4.1.3's** (since `IRIS-NG-v2.26.1`): a field marked `.is-invalid` or `.is-valid`,
+  or inside a `.was-validated` form, only changes its border colour. Bootstrap 4.6 also widens such a field's right
+  padding with `!important` and draws an icon in it, so `bootstrap_compat.css` restates each kind of field's padding
+  with `!important` at the same or a higher weight - `.form-control` 1rem (`atlantis.css`'s), `-sm` .5rem,
+  `.custom-select` 1.75rem, the sign-in form 12px, 0 on a select bootstrap-select hides - and gives a textarea its
+  own background back (`dark-theme.css` already clears every input's and select's). A new rule that gives a
+  `.form-control` a right padding of its own needs a line beside them, such as
+  `.my-field.form-control.is-invalid, .my-field.form-control.is-valid { padding-right: 2rem !important; }`, or the
+  field takes its kind's padding while it is marked.
 - **What 4.1.3 did not draw, 4.6.2 does:** `spinner-border`, `custom-switch`, `modal-dialog-scrollable`, `text-wrap`,
   `text-decoration-none` and the rest of 4.6's additions work as Bootstrap documents them.
 

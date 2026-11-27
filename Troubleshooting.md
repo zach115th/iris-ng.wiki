@@ -69,6 +69,18 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A field marked invalid shows a red circle, or its text stops short, on IRIS-NG-v2.26.0
+
+On `IRIS-NG-v2.26.0` a field marked invalid - the fields a rejected save names, My settings → Change password's password
+field when the two passwords differ - or valid took Bootstrap 4.6.2's validation style: a red circle in a text area's
+corner, and a wider right padding, so the text ended 17 to 40 px sooner. `IRIS-NG-v2.26.1` draws it as before: only the
+border turns red or green. Update with `scripts/update.sh --ref IRIS-NG-v2.26.1`; a browser picks up the stylesheet on
+its next page load.
+
+A field of your own whose right padding comes from a stylesheet of yours takes the padding `bootstrap_compat.css`
+gives its kind while it is marked (Bootstrap 4.6 sets it with `!important`): restate yours as the
+[Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it) describes.
+
 ### A page or style of your own looks different, or a button's cursor changed, after IRIS-NG-v2.26.0
 
 `IRIS-NG-v2.26.0` moved Bootstrap's stylesheet from 4.1.3 to 4.6.2 (`css/bootstrap.min.css`, the same name), with
