@@ -57,14 +57,21 @@ ignored — it falls through to the default rather than raising:
 
 ## Keep a way back in
 
-`IRIS_AUTHENTICATION_LOCAL_FALLBACK` (default `True`) keeps the local username/password
-form available when the external provider fails or does not recognise the account.
+`IRIS_AUTHENTICATION_LOCAL_FALLBACK` (default `True`) means two different things:
 
-**Leave it enabled until SSO is proven working.** With it set to `False` and
-`oidc`, `/login` redirects straight to the IdP, so a broken IdP configuration means
-nobody can log in — including the administrator who would fix it. Because the setting
-lives in `.env` rather than the database, recovery is always possible without being
-logged in: edit the file and recreate the container.
+- **LDAP:** a password the directory refuses is checked against the local IRIS account, so a
+  local password (the administrator's) keeps working.
+- **OIDC:** the sign-in page never shows a password form in `oidc` mode — only the *OIDC Sign
+  In* button. With the setting `True`, `/login` shows that page, and a sign-in IRIS refuses
+  comes back to it with a message. With `False`, `/login` sends the browser straight to the
+  identity provider, and on `IRIS-NG-v2.27.0` a refused sign-in then redirects in a loop (see
+  [Troubleshooting](#troubleshooting)). Leave it `True` with OIDC.
+
+The way back in when the identity provider is broken is the file. Because SSO lives in
+`.env` rather than the database, recovery is always possible without being logged in: set
+`IRIS_AUTHENTICATION_TYPE=local`, recreate the containers, sign in with a local account whose
+password you know (the administrator created at install), fix the configuration and switch
+back. Accounts created by OIDC sign-ins have a random password nobody knows.
 
 ---
 
@@ -74,7 +81,7 @@ logged in: edit the file and recreate the container.
 
 Create a **confidential** client (web application) with the authorization-code flow.
 
-The redirect URI is built from the request host, so it is your instance's external URL
+The redirect URI is built from the request's `Host`, so it is your instance's external URL
 plus `/oidc-authorize`:
 
 ```
@@ -82,6 +89,12 @@ https://iris.example.com/oidc-authorize
 ```
 
 Register that exact value. The login entry point is `/oidc-login`.
+
+On a Compose install from `IRIS-NG-v2.4.0` to `v2.26.1` the bundled nginx passed the app its
+own address as the `Host`, so the redirect URI came out as `https://app:8000/oidc-authorize`
+and the provider refused it; the nginx of `IRIS-NG-v2.27.0` passes the browser's. A proxy in
+front of IRIS's nginx must pass the browser's `Host` too. The Helm chart runs without this
+nginx.
 
 ### 2. Configure iris-ng
 
@@ -92,9 +105,7 @@ OIDC_ISSUER_URL=https://idp.example.com/realms/dfir
 OIDC_CLIENT_ID=iris-ng
 OIDC_CLIENT_SECRET=<client secret>
 
-# Optional — override only if your IdP does not publish them at the issuer
-OIDC_AUTH_ENDPOINT=
-OIDC_TOKEN_ENDPOINT=
+# Optional — the provider's logout, when its discovery document names no end_session_endpoint
 OIDC_END_SESSION_ENDPOINT=
 
 # Optional — defaults shown
@@ -108,6 +119,12 @@ IRIS_AUTHENTICATION_LOCAL_FALLBACK=True
 # Create IRIS accounts for IdP users on first login
 IRIS_AUTHENTICATION_CREATE_USER_IF_NOT_EXIST=True
 ```
+
+The provider must publish its discovery document at `OIDC_ISSUER_URL` +
+`/.well-known/openid-configuration`, and that document's `issuer` must be `OIDC_ISSUER_URL` (a
+trailing `/` aside) — see [What IRIS checks at sign-in](#what-iris-checks-at-sign-in).
+`OIDC_AUTH_ENDPOINT` and `OIDC_TOKEN_ENDPOINT` are no longer read since `IRIS-NG-v2.27.0`; when
+they are set, a warning in the app's log names them.
 
 Apply with a recreate, not a restart — `docker restart` does not re-read `env_file`:
 
@@ -123,10 +140,13 @@ docker logs iriswebapp_app 2>&1 | grep -i "Authentication mechanism\|local fallb
 
 ### 3. Claim mapping
 
-Two claims are read from the ID token, each falling back to the other if absent:
+Two claims are read from the ID token, each falling back to the other if absent; a sign-in
+whose token carries neither is refused:
 
 - **login** — `OIDC_MAPPING_USERNAME`, else the email claim
 - **display name** — `OIDC_MAPPING_EMAIL`, else the username claim
+- **email address** of an account created at sign-in — the `OIDC_MAPPING_EMAIL` claim, else the
+  login (before `IRIS-NG-v2.27.0` it was always the login)
 
 The resulting login is matched against the existing IRIS `user` column. An account
 created locally with the same login is adopted rather than duplicated, which is how you
@@ -153,6 +173,35 @@ If you would rather not have surprise accounts appear, set
 `IRIS_AUTHENTICATION_CREATE_USER_IF_NOT_EXIST=False`. Unknown users are then rejected
 with *User not found in IRIS*, and you create accounts ahead of time with logins that
 match the IdP claim.
+
+### What IRIS checks at sign-in
+
+Since `IRIS-NG-v2.27.0` (Authlib; oic before it):
+
+- **The discovery document is required.** IRIS reads
+  `<OIDC_ISSUER_URL>/.well-known/openid-configuration` at the first sign-in, and again at each
+  sign-in until it has read it, so a provider that is down while IRIS starts no longer needs a
+  restart once it is back. While the document cannot be read, or its `issuer` is not
+  `OIDC_ISSUER_URL`, nobody signs in and the page says *The identity provider is not available.
+  Try again later.* Microsoft Entra ID's multi-tenant `common` and `organizations` addresses
+  publish a template issuer (`{tenantid}`) and are refused: use the tenant's own issuer,
+  `https://login.microsoftonline.com/<tenant id>/v2.0`.
+- **PKCE.** The authorization request carries a `code_challenge` (`S256`), and the code is
+  redeemed only with the verifier kept in the browser's session; the state and the nonce are
+  kept there too.
+- **The ID token is checked in full:** its signature against the keys the provider publishes,
+  its issuer, its audience (it must include `OIDC_CLIENT_ID`), its expiry (two minutes of clock
+  skew allowed) and the nonce of the sign-in it answers. Before `IRIS-NG-v2.27.0` a token without
+  a signature (`alg: none`) was accepted and its nonce was not compared.
+- **A refused sign-in** comes back to the sign-in page with a message (see
+  [Troubleshooting](#troubleshooting)), and the reason is in the app's log:
+  `docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"`.
+- **Logout** sends the browser to the provider's end-session endpoint (the discovery document's
+  `end_session_endpoint`, else `OIDC_END_SESSION_ENDPOINT`) with the session's ID token as
+  `id_token_hint`, also after IRIS has restarted. Without an end-session endpoint, or for a
+  session signed in before the update, logout signs out of IRIS only.
+
+The client authenticates at the token endpoint with `client_secret_basic`, as before.
 
 ## OIDC behind an authenticating proxy
 
@@ -279,6 +328,12 @@ and a file-based setting can always be fixed without logging in.
 | `Unable to read LDAP certificate file` | The value must be a bare filename resolved under `certificates/ldap/`, not an absolute path. |
 | `Unsupported LDAP TLS version` | Only `1.0`, `1.1`, `1.2` are accepted. |
 | MFA prompt never appears for SSO users | Expected — OIDC logins skip MFA. Enforce it at the IdP. |
+| *The identity provider is not available. Try again later.* | IRIS cannot read the provider's discovery document, or it names another issuer. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-the-identity-provider-is-not-available-try-again-later). |
+| *Sign-in with the identity provider failed.* | The ID token failed a check, or the callback was not this browser's sign-in. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-sign-in-with-the-identity-provider-failed). |
+| *The identity provider did not sign you in.* | The provider answered with an error instead of a sign-in. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-the-identity-provider-did-not-sign-you-in). |
+| The browser stops with too many redirects | `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False` on `IRIS-NG-v2.27.0`: leave it `True`. See [Troubleshooting](Troubleshooting#the-browser-stops-with-too-many-redirects-after-an-oidc-sign-in-fails). |
+| The provider refuses the redirect URI `https://app:8000/oidc-authorize` | The nginx of `IRIS-NG-v2.4.0` to `v2.26.1`; update to `IRIS-NG-v2.27.0`. |
+| `OIDC: OIDC_AUTH_ENDPOINT, OIDC_TOKEN_ENDPOINT are no longer used` in the log | Since `IRIS-NG-v2.27.0` the discovery document is required; remove them from `.env`. |
 
 Check what the application actually parsed at startup:
 

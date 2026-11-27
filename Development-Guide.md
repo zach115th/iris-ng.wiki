@@ -1259,6 +1259,8 @@ what to change before exposing an instance, and the review history.
 | A route that takes files or a whole import is listed in `UPLOAD_RULES` | `request_limits.py` |
 | An auto-generated schema excludes every secret column, for dumps and loads | `marshables.py` |
 | pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
+| OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
+| A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
 
 ### `add_header` without `always` is invisible on error responses
 
@@ -1273,6 +1275,29 @@ add_header X-Frame-Options DENY always;
 
 **There are two nginx conf files and both are live** — `nginx.conf` and `nginx-newui.conf`.
 Editing one is half a fix.
+
+### OIDC: IRIS names the ID token's issuer and audience
+
+Sign-in goes through Authlib's Flask client (`iris_engine/access_control/oidc_handler.py`, since
+`IRIS-NG-v2.27.0`), registered as `iris_oidc` - Authlib reads `<NAME>_*` keys from the Flask
+config, and IRIS's own `OIDC_*` settings must not be picked up that way. `authorize_access_token()`
+checks the ID token's signature, expiry and nonce, but by default names only the issuer: the
+audience is then checked through `azp` alone, and a token issued to another client whose `azp`
+names ours passes. `oidc_id_token_checks()` passes `iss` and `aud` explicitly; keep it on every
+call. The token is checked only when the stored state carries a nonce, so code reads the claims
+from `token['userinfo']` and refuses a reply without it, never from a second userinfo request.
+Discovery is read through `oidc_metadata()`, which raises until the document answers and names
+`OIDC_ISSUER_URL`; Authlib caches it only once it has been read.
+
+### A `proxy_set_header` in a `location` drops the inherited ones
+
+nginx inherits `proxy_set_header` from the enclosing level only into a block that sets none
+itself. `location /` gained the guest-portal marker and two forwarding headers in
+`IRIS-NG-v2.4.0`, and from then until `v2.26.1` every request reached the app with
+`Host: app:8000` and nginx's address as the client's - OIDC's redirect URI included. A block
+that sets one header restates `Host`, `X-Real-IP` and `X-Forwarded-For`; a nested `location`
+that sets none inherits its parent's. `nginx-newui.conf`'s `/api/v2/` block has not been
+changed yet.
 
 ### Never hand-roll `is_submitted()` + `validate()`
 

@@ -315,6 +315,13 @@ redirect to another host; 1.16.2 (`IRIS-NG-v2.9.3`) closed a third, in which a
 poll sends no credentials and sets no such list, but each was still reproduced on the old
 version against two local servers and shown gone on the new one.
 
+`Authlib` (OpenID Connect sign-in, since `IRIS-NG-v2.27.0`; oic 1.7.0, unmaintained, before it)
+and `joserfc`, its JOSE library, are pinned exactly and kept current. IRIS names the ID token's
+issuer and audience itself (Authlib 1.9's default checks the audience only through `azp`), so a
+new version cannot loosen that check silently; a bump is compared against a test identity
+provider on a throwaway stack, case by case - every check of an ID token, PKCE, state, the
+discovery document, logout.
+
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
 crafted-PDF denial-of-service class (unbounded loops or memory on malformed input).

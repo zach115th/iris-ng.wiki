@@ -1026,6 +1026,58 @@ consumer does not need a second call. Two things to know when it still seems sil
 
 ## Authentication
 
+### OIDC sign-in says "The identity provider is not available. Try again later."
+
+Since `IRIS-NG-v2.27.0` IRIS reads the provider's discovery document
+(`<OIDC_ISSUER_URL>/.well-known/openid-configuration`) at the first sign-in, and again at each
+sign-in until it has read it. The message means the app could not read it, or that it names an
+issuer other than `OIDC_ISSUER_URL`. The app's log says which, as `OIDC sign-in refused:
+discovery failed: <error>` or `OIDC sign-in refused: discovery names the issuer '...', not '...'`:
+
+```bash
+docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"
+```
+
+The request comes from the app container, not the browser, so check that the app container
+can reach the issuer and trusts its certificate (a provider on a private CA needs that CA in
+the bundle `requests` uses, named by `REQUESTS_CA_BUNDLE`). `OIDC_ISSUER_URL` must be the issuer
+exactly as the document writes it, a trailing `/` aside; Microsoft Entra ID's `common` and
+`organizations` addresses name a template issuer and are refused — use the tenant's issuer
+(see [Single Sign-On](Single-Sign-On#what-iris-checks-at-sign-in)).
+
+### OIDC sign-in says "Sign-in with the identity provider failed."
+
+The provider signed you in, but IRIS refused what came back: an ID token that fails a check
+(its signature, its issuer, an audience without `OIDC_CLIENT_ID`, an expiry more than two
+minutes past - compare the clocks of the IRIS host and the provider - or a nonce that is not
+the sign-in's), a token without the username or the email claim, no ID token at all, or a
+callback that is not this browser's sign-in: the Back button after a sign-in, an old callback
+link, a sign-in started in another tab. Click *OIDC Sign In* to start again. The log line after
+`OIDC sign-in refused:` names the check.
+
+### OIDC sign-in says "The identity provider did not sign you in."
+
+The provider sent the browser back with an error instead of a sign-in - `access_denied`
+when the user is not assigned to the application or refused consent, or an error about the
+client's configuration. The log line quotes the provider's error code; the fix is at the
+provider.
+
+### The browser stops with too many redirects after an OIDC sign-in fails
+
+On `IRIS-NG-v2.27.0` with `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False`: `/login` sends the
+browser straight to the provider, and a sign-in IRIS refuses returns to `/login`, so the
+browser goes round (through the provider again, for a refused callback) until it gives up, and
+the message never shows. Leave the setting unset or `True` (the default): the sign-in page then shows the *OIDC
+Sign In* button and why the last sign-in was refused. A good sign-in works either way.
+
+### Logging out of IRIS does not sign out of the identity provider
+
+Since `IRIS-NG-v2.27.0` logout sends the browser to the provider's end-session endpoint with
+the session's ID token, when the discovery document names an `end_session_endpoint` (or
+`OIDC_END_SESSION_ENDPOINT` is set). A session that signed in before the update holds no ID
+token and logs out of IRIS only; sign in again once. Before `IRIS-NG-v2.27.0` a logout after
+the app had restarted was local only.
+
 ### A user sees "ACCESS DENIED … case #1" right after logging in, and the switcher fails with a CSRF error
 
 Fixed in `IRIS-NG-v2.1.0`; on earlier versions the workaround was to grant every
@@ -1120,7 +1172,7 @@ sign-in. See [Multi-Factor Authentication](Multi-Factor-Authentication#a-stored-
 Since `IRIS-NG-v2.16.0` an account that already has MFA set up can open `/auth/mfa-setup` only
 from a session that has passed the second factor: right after the password, the page returns
 to the code prompt, so a password alone cannot enrol a new authenticator. To move to a new
-phone, sign in with a code from the old one and use *Reset MFA* on the profile page. Without
+phone, sign in with a code from the old one and use *Reset MFA* on My settings. Without
 the old phone, an administrator's *Reset MFA* is the way back.
 
 ### Changing `IRIS_MFA_ENABLED` in `.env` does nothing
@@ -1133,9 +1185,9 @@ environment variable, **not** the current database value.
 ### SSO users are never asked for MFA
 
 Expected — OIDC logins are exempt by design. Enforce a second factor at your identity
-provider instead. Enforcement still applies to local and LDAP logins, so an instance using
-OIDC with local fallback gets MFA on the fallback path only. See
-[Single Sign-On](Single-Sign-On).
+provider instead. Enforcement still applies to local and LDAP logins; in `oidc` mode the
+sign-in page offers no password form, so every browser sign-in goes through the provider. See
+[Single Sign-On](Single-Sign-On#keep-a-way-back-in).
 
 ---
 

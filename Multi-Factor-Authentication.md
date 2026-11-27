@@ -144,9 +144,10 @@ does nothing at all — the GUI owns the value from first boot onward.
 An OIDC login is exempt from the MFA check by design.
 
 **If you use SSO, enforce MFA at your identity provider.** Ticking the IRIS checkbox
-will not add a second factor for OIDC users. It still applies to local and LDAP logins,
-so a deployment using OIDC with local fallback enabled gets MFA on the fallback path
-only.
+will not add a second factor for OIDC users. It still applies to local and LDAP logins.
+In `oidc` mode the sign-in page offers no password form, whatever
+`IRIS_AUTHENTICATION_LOCAL_FALLBACK` says, so every browser sign-in goes through the provider
+(see [Single Sign-On](Single-Sign-On#keep-a-way-back-in)).
 
 ---
 
