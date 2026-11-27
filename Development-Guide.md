@@ -1287,7 +1287,12 @@ names ours passes. `oidc_id_token_checks()` passes `iss` and `aud` explicitly; k
 call. The token is checked only when the stored state carries a nonce, so code reads the claims
 from `token['userinfo']` and refuses a reply without it, never from a second userinfo request.
 Discovery is read through `oidc_metadata()`, which raises until the document answers and names
-`OIDC_ISSUER_URL`; Authlib caches it only once it has been read.
+`OIDC_ISSUER_URL`; Authlib caches it only once it has been read. A refusal flashes its message and
+redirects to `/login`, and with the local fallback off `/login` redirects to the provider - a
+redirect into a page that can redirect again loops (`IRIS-NG-v2.27.0`). So a refusal and a local
+logout mark the session (`show_sign_in_once()`), and `/login` takes the marker
+(`take_show_sign_in_once()`) and shows the page this once (since `IRIS-NG-v2.27.1`); a new
+refusal path goes through `_oidc_refused()`.
 
 ### A `proxy_set_header` in a `location` drops the inherited ones
 
@@ -1296,8 +1301,8 @@ itself. `location /` gained the guest-portal marker and two forwarding headers i
 `IRIS-NG-v2.4.0`, and from then until `v2.26.1` every request reached the app with
 `Host: app:8000` and nginx's address as the client's - OIDC's redirect URI included. A block
 that sets one header restates `Host`, `X-Real-IP` and `X-Forwarded-For`; a nested `location`
-that sets none inherits its parent's. `nginx-newui.conf`'s `/api/v2/` block has not been
-changed yet.
+that sets none inherits its parent's. `nginx-newui.conf`'s `/api/v2/` block restates them too
+since `IRIS-NG-v2.27.1`, and its nested blocks set none.
 
 ### Never hand-roll `is_submitted()` + `validate()`
 

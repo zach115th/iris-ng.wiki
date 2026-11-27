@@ -1067,8 +1067,20 @@ provider.
 On `IRIS-NG-v2.27.0` with `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False`: `/login` sends the
 browser straight to the provider, and a sign-in IRIS refuses returns to `/login`, so the
 browser goes round (through the provider again, for a refused callback) until it gives up, and
-the message never shows. Leave the setting unset or `True` (the default): the sign-in page then shows the *OIDC
-Sign In* button and why the last sign-in was refused. A good sign-in works either way.
+the message never shows. `IRIS-NG-v2.27.1` shows the sign-in page once after a refused
+sign-in - the *OIDC Sign In* button and why the sign-in was refused - and the next visit to
+`/login` goes to the provider as before. On `IRIS-NG-v2.27.0`, leave the setting unset or `True`
+(the default). A good sign-in works either way.
+
+### Logging out of IRIS signs straight back in
+
+With `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False` before `IRIS-NG-v2.27.1`: a logout that did not
+go through the provider's end-session endpoint - a provider whose discovery document names
+none and no `OIDC_END_SESSION_ENDPOINT`, or a session from before `IRIS-NG-v2.27.0` - landed on
+`/login`, which sent the browser to the provider, and a provider that still had a session
+signed the user in again at once. Since `IRIS-NG-v2.27.1` the sign-in page is shown once after
+such a logout. To end the provider's session as well, the provider needs an end-session
+endpoint (next entry).
 
 ### Logging out of IRIS does not sign out of the identity provider
 

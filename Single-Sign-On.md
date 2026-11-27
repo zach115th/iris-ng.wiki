@@ -64,8 +64,9 @@ ignored — it falls through to the default rather than raising:
 - **OIDC:** the sign-in page never shows a password form in `oidc` mode — only the *OIDC Sign
   In* button. With the setting `True`, `/login` shows that page, and a sign-in IRIS refuses
   comes back to it with a message. With `False`, `/login` sends the browser straight to the
-  identity provider, and on `IRIS-NG-v2.27.0` a refused sign-in then redirects in a loop (see
-  [Troubleshooting](#troubleshooting)). Leave it `True` with OIDC.
+  identity provider, except right after a refused sign-in or a logout that did not go through
+  the provider: then it shows the page once (since `IRIS-NG-v2.27.1`; on `IRIS-NG-v2.27.0` a
+  refused sign-in redirected in a loop, see [Troubleshooting](#troubleshooting)).
 
 The way back in when the identity provider is broken is the file. Because SSO lives in
 `.env` rather than the database, recovery is always possible without being logged in: set
@@ -193,8 +194,9 @@ Since `IRIS-NG-v2.27.0` (Authlib; oic before it):
   its issuer, its audience (it must include `OIDC_CLIENT_ID`), its expiry (two minutes of clock
   skew allowed) and the nonce of the sign-in it answers. Before `IRIS-NG-v2.27.0` a token without
   a signature (`alg: none`) was accepted and its nonce was not compared.
-- **A refused sign-in** comes back to the sign-in page with a message (see
-  [Troubleshooting](#troubleshooting)), and the reason is in the app's log:
+- **A refused sign-in** comes back to the sign-in page with a message, with the local fallback off
+  too since `IRIS-NG-v2.27.1` (see [Troubleshooting](#troubleshooting)), and the reason is in the
+  app's log:
   `docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"`.
 - **Logout** sends the browser to the provider's end-session endpoint (the discovery document's
   `end_session_endpoint`, else `OIDC_END_SESSION_ENDPOINT`) with the session's ID token as
@@ -331,7 +333,8 @@ and a file-based setting can always be fixed without logging in.
 | *The identity provider is not available. Try again later.* | IRIS cannot read the provider's discovery document, or it names another issuer. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-the-identity-provider-is-not-available-try-again-later). |
 | *Sign-in with the identity provider failed.* | The ID token failed a check, or the callback was not this browser's sign-in. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-sign-in-with-the-identity-provider-failed). |
 | *The identity provider did not sign you in.* | The provider answered with an error instead of a sign-in. See [Troubleshooting](Troubleshooting#oidc-sign-in-says-the-identity-provider-did-not-sign-you-in). |
-| The browser stops with too many redirects | `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False` on `IRIS-NG-v2.27.0`: leave it `True`. See [Troubleshooting](Troubleshooting#the-browser-stops-with-too-many-redirects-after-an-oidc-sign-in-fails). |
+| The browser stops with too many redirects | `IRIS_AUTHENTICATION_LOCAL_FALLBACK=False` on `IRIS-NG-v2.27.0`: update to `IRIS-NG-v2.27.1`, or leave it `True`. See [Troubleshooting](Troubleshooting#the-browser-stops-with-too-many-redirects-after-an-oidc-sign-in-fails). |
+| Logging out signs straight back in | The local fallback off and a logout without the provider's end-session endpoint, before `IRIS-NG-v2.27.1`. See [Troubleshooting](Troubleshooting#logging-out-of-iris-signs-straight-back-in). |
 | The provider refuses the redirect URI `https://app:8000/oidc-authorize` | The nginx of `IRIS-NG-v2.4.0` to `v2.26.1`; update to `IRIS-NG-v2.27.0`. |
 | `OIDC: OIDC_AUTH_ENDPOINT, OIDC_TOKEN_ENDPOINT are no longer used` in the log | Since `IRIS-NG-v2.27.0` the discovery document is required; remove them from `.env`. |
 
