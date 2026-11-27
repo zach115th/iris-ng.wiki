@@ -71,6 +71,11 @@ stop working. 4.6.2 carries no open advisory. Dependabot ignores Bootstrap major
 `IRIS-NG-v2.15.1` (it proposed 5.3.9 in #189); 4.6.x patch releases still come through. The
 move is planned as a migration of its own.
 
+The stylesheet, too, comes from the npm package since `IRIS-NG-v2.26.0` (4.6.2; a hand-copied 4.1.3 before it),
+and `css/bootstrap_compat.css` keeps 4.1.3's look ([Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it)). 4.6.2 is
+Bootstrap 4's last release - npm marks it no longer supported, and the move to Bootstrap 5 is the migration above -
+and an update of it is checked page by page, element by element, against the build before it.
+
 ### Node
 
 Node alternates: even-numbered releases become LTS, odd-numbered ones are "Current" for
@@ -461,7 +466,7 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 **It does not hold for packages copied verbatim into the bundle.** A handful are not
 compiled through the build but copied straight out of `node_modules` by
 `vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
-`ace-builds`, `xss`, `sweetalert2`, `spark-md5`, the DataTables packages, `select2`, `bootstrap-select`,
+`ace-builds`, `xss`, `sweetalert2`, `spark-md5`, `bootstrap`, the DataTables packages, `select2`, `bootstrap-select`,
 `ajax-bootstrap-select`, `html2canvas-pro` and `socket.io-client` are the current examples, and `jquery-ui`, whose
 modules the build joins into one file. For those the control inverts: **only the copied files
 may differ, each byte-equal to its package source** (the joined file equal to the join of the package's modules), and you check

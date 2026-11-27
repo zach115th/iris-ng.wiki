@@ -420,6 +420,24 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
   that window can land on the backdrop and dismiss the dialog.
 
+### Bootstrap's stylesheet is 4.6.2, drawn as 4.1.3 drew it
+
+Since `IRIS-NG-v2.26.0` `css/bootstrap.min.css` is npm's Bootstrap 4.6.2 (the package `js/core/bootstrap.min.js` comes
+from), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `atlantis.css` and
+`dark-theme.css`, which override it as they override Bootstrap - restates 4.1.3's declarations where 4.6.2 changed
+what IRIS's pages show, measured element by element on every page against the 4.1.3 build.
+
+- **A rule restoring 4.1.3 goes in `bootstrap_compat.css`**, with 4.1.3's own values and a selector no more specific
+  than Bootstrap's, so `atlantis.css` and the pages keep winning. To undo a declaration 4.6.2 added, restate what
+  4.1.3's cascade produced: `inherit` for an inherited property (`.table` takes the colour around it), the initial
+  value, or `revert` where the browser's default was in effect (a `.btn` with no Bootstrap variant class keeps the
+  browser's button colours - through `:where()`, so the variant classes still win).
+- **A cursor on a `<button>` needs the weight of two.** Bootstrap 4.6 gives every enabled button `cursor: pointer`
+  through `button:not(:disabled)` and `[type="button"]:not(:disabled)`, both more specific than one class; IRIS's own
+  (the help icon's `help`, the alert chips' `text`) are written `button.x, [type="button"].x` and load after Bootstrap.
+- **What 4.1.3 did not draw, 4.6.2 does:** `spinner-border`, `custom-switch`, `modal-dialog-scrollable`, `text-wrap`,
+  `text-decoration-none` and the rest of 4.6's additions work as Bootstrap documents them.
+
 ### jQuery UI is IRIS's build of the widgets it calls
 
 Since `IRIS-NG-v2.25.0` every layout loads `js/plugin/jquery-ui/jquery-ui.js`, which `ui/build/jquery-ui-join.mjs`

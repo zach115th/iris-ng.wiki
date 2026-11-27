@@ -69,6 +69,24 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A page or style of your own looks different, or a button's cursor changed, after IRIS-NG-v2.26.0
+
+`IRIS-NG-v2.26.0` moved Bootstrap's stylesheet from 4.1.3 to 4.6.2 (`css/bootstrap.min.css`, the same name), with
+`css/bootstrap_compat.css` keeping 4.1.3's look for what IRIS uses. What a page or a module of your own may meet:
+
+- **A Bootstrap class IRIS does not use draws as 4.6.2 draws it** (`.custom-range`, `.custom-file`,
+  `.progress-bar`, input groups with `.has-validation`, ...). Restyle it in a stylesheet of your own, loaded after `bootstrap_compat.css`.
+- **A cursor of your own on a button no longer shows** (the hand instead): Bootstrap 4.6 sets `cursor: pointer` on
+  every enabled `<button>` and `[type="button"]` at a higher specificity than one class. Write the rule as
+  `button.my-class, [type="button"].my-class`
+  ([Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it)).
+- **The browser's developer tools report `bootstrap.min.css.map` as missing:** the copied stylesheet names its source
+  map, which IRIS does not serve - as for the other libraries copied from npm. Nothing on the page needs it.
+- **`modal-dialog-scrollable`, `spinner-border` or `custom-switch` in a page of yours** now works as Bootstrap 4.6
+  documents it; 4.1.3 had no rule for them.
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.26.0 entry lists every change.
+
 ### A 404 for `jquery.3.2.1.min.js`, or `sortable is not a function`, after IRIS-NG-v2.25.0
 
 `IRIS-NG-v2.25.0` installs the select widgets, jQuery UI and the PNG export's library from npm (select2 4.1.0,
