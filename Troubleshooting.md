@@ -69,6 +69,21 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `atlantis.css`, or a page of your own lost its look, after IRIS-NG-v2.30.0
+
+Since `IRIS-NG-v2.30.0` the theme is IRIS's own ([Development Guide](Development-Guide#the-theme-is-iriss-own-cssiris-themecss-and-jsiristhemejs)).
+A page, template or module of your own can meet these differences:
+
+- **A 404 for `css/atlantis.css`, `js/atlantis.min.js` or `js/plugin/jquery-scrollbar/jquery.scrollbar.min.js`** -
+  the files are gone. Link `css/iris-theme.css` and `js/iris/theme.js` instead. A page that called `.scrollbar()`
+  gets `scrollbar is not a function`: drop the call - an element with `overflow: auto` scrolls natively.
+- **An element of your own lost its style** - `iris-theme.css` keeps only the Atlantis rules that can style what IRIS
+  renders, so a class of the theme's that IRIS never used (its pricing cards, mail and kanban widgets, `avatar-xxl`,
+  colour variants such as `card-primary`, animate.css effects such as `bounceIn`) has no rule any more. Copy the rule
+  from 2.29.0's `atlantis.css` into a stylesheet of your own.
+- **A ring around a button or a link after pressing Tab** is the keyboard focus ring, new in `IRIS-NG-v2.30.0`; a
+  mouse click shows none.
+
 ### A module or script of your own fails after IRIS-NG-v2.29.0
 
 Since `IRIS-NG-v2.29.0` IRIS talks to PostgreSQL through psycopg 3 instead of psycopg2. IRIS itself, its bundled

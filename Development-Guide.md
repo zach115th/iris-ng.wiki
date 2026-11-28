@@ -306,7 +306,7 @@ layer gives every table 1.10.16's defaults; an option a table sets itself wins:
 
 - **Class names:** each generated element keeps DataTables 3's class and gets 1.10.16's beside it
   (`dataTables_wrapper`, `dataTables_length`, `dataTables_filter`, `dataTables_info`, `dataTables_paginate`;
-  `sorting`, `sorting_asc` and `sorting_desc` on the header cells; `odd` / `even` on the rows), which `atlantis.css`
+  `sorting`, `sorting_asc` and `sorting_desc` on the header cells; `odd` / `even` on the rows), which `iris-theme.css`
   and the dark theme style. Write rules against the 1.10.16 names.
 - **The layout and texts:** 1.10.16's Bootstrap 4 `dom`, "Show _MENU_ entries", "Showing _START_ to _END_ of
   _TOTAL_ entries", Previous / Next, and `simple_numbers` paging with unformatted page numbers.
@@ -410,7 +410,7 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   (`dangerMode` makes the confirm red). sweetalert2 has three button places: a dialog with more shows the first and
   the last two.
 - **The look and the motion** come from `css/swal_compat.css`, linked first in every layout's head - where 2.1.2 put
-  its own stylesheet - so the theme's `.swal-*` rules in `atlantis.css` and `dark-theme.css` override it as before:
+  its own stylesheet - so the theme's `.swal-*` rules in `iris-theme.css` and `dark-theme.css` override it as before:
   the compatibility layer gives sweetalert2's popup, title, text, button row, buttons and input 2.1.2's class names.
   sweetalert2's rules sit inside `:where()` (no specificity), except a few such as `div:where(.swal2-container)
   .swal2-input` (0,1,1).
@@ -423,12 +423,12 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
 ### Bootstrap's stylesheet is 4.6.2, drawn as 4.1.3 drew it
 
 Since `IRIS-NG-v2.26.0` `css/bootstrap.min.css` is npm's Bootstrap 4.6.2 (the package `js/core/bootstrap.min.js` comes
-from), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `atlantis.css` and
+from), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `iris-theme.css` and
 `dark-theme.css`, which override it as they override Bootstrap - restates 4.1.3's declarations where 4.6.2 changed
 what IRIS's pages show, measured element by element on every page against the 4.1.3 build.
 
 - **A rule restoring 4.1.3 goes in `bootstrap_compat.css`**, with 4.1.3's own values and a selector no more specific
-  than Bootstrap's, so `atlantis.css` and the pages keep winning. To undo a declaration 4.6.2 added, restate what
+  than Bootstrap's, so `iris-theme.css` and the pages keep winning. To undo a declaration 4.6.2 added, restate what
   4.1.3's cascade produced: `inherit` for an inherited property (`.table` takes the colour around it), the initial
   value, or `revert` where the browser's default was in effect (a `.btn` with no Bootstrap variant class keeps the
   browser's button colours - through `:where()`, so the variant classes still win).
@@ -438,7 +438,7 @@ what IRIS's pages show, measured element by element on every page against the 4.
 - **A field's validation state is 4.1.3's** (since `IRIS-NG-v2.26.1`): a field marked `.is-invalid` or `.is-valid`,
   or inside a `.was-validated` form, only changes its border colour. Bootstrap 4.6 also widens such a field's right
   padding with `!important` and draws an icon in it, so `bootstrap_compat.css` restates each kind of field's padding
-  with `!important` at the same or a higher weight - `.form-control` 1rem (`atlantis.css`'s), `-sm` .5rem,
+  with `!important` at the same or a higher weight - `.form-control` 1rem (`iris-theme.css`'s), `-sm` .5rem,
   `.custom-select` 1.75rem, the sign-in form 12px, 0 on a select bootstrap-select hides - and gives a textarea its
   own background back (`dark-theme.css` already clears every input's and select's). A new rule that gives a
   `.form-control` a right padding of its own needs a line beside them, such as
@@ -446,6 +446,31 @@ what IRIS's pages show, measured element by element on every page against the 4.
   field takes its kind's padding while it is marked.
 - **What 4.1.3 did not draw, 4.6.2 does:** `spinner-border`, `custom-switch`, `modal-dialog-scrollable`, `text-wrap`,
   `text-decoration-none` and the rest of 4.6's additions work as Bootstrap documents them.
+
+### The theme is IRIS's own: `css/iris-theme.css` and `js/iris/theme.js`
+
+Since `IRIS-NG-v2.30.0` the theme's stylesheet is `css/iris-theme.css`, which began as the Atlantis theme's
+`atlantis.css` (ThemeKita's notice is kept at its top). It holds the rules that can style something IRIS renders, each
+in Atlantis's text and in Atlantis's order, so the cascade is the one it was. `css/dark-theme.css` still loads after
+the pages' own stylesheets. The theme's script is `js/iris/theme.js`.
+
+- **Edit `iris-theme.css` itself.** There is no Sass source. IRIS's own rules sit at the end of the file, under their
+  banner. A rule went when each of its selectors needs a class, id or attribute value that no template, script or
+  module of IRIS's has, so a class of Atlantis's that IRIS never used has no rule: check the file before giving markup
+  an Atlantis class.
+- **Keyboard focus.** Atlantis's `*:focus { outline: 0 !important; box-shadow: none !important }` stays, so a mouse
+  click shows no indicator; a focus the browser marks `:focus-visible` gets a 2 px `#a78bfa` outline (with
+  `!important`) from a rule at the end of the file. Text fields, textareas and selects are left out - they match
+  `:focus-visible` on a mouse click too, and show their own focus border - and so is an element with
+  `tabindex="-1"`, which only a script focuses.
+- **The sidebar scrolls natively.** `.sidebar .sidebar-wrapper` scrolls itself with its 9 px scrollbar gutter always
+  reserved (`scrollbar-gutter: stable`), and each of its direct children has `margin-right: -9px`, so the content keeps
+  the sidebar's width and runs under the bar. jquery.scrollbar is gone: there is no `$.fn.scrollbar`, and nothing
+  builds `.scroll-wrapper` or `.scroll-element`.
+- **The theme's handlers bind once, at load,** to the elements present then (in a ready callback nested in another,
+  as Atlantis's were): a toggler, `.sidebar` or `.nav-item a` that a script adds later gets no handler. A click on any
+  `.nav-item`'s link marks the item `.submenu` unless a `.collapse` inside it is shown. The quick sidebar opens with
+  its toggler and closes with its close button or a click anywhere else in `.wrapper`.
 
 ### jQuery UI is IRIS's build of the widgets it calls
 
