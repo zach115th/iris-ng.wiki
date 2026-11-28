@@ -472,6 +472,31 @@ the pages' own stylesheets. The theme's script is `js/iris/theme.js`.
   `.nav-item`'s link marks the item `.submenu` unless a `.collapse` inside it is shown. The quick sidebar opens with
   its toggler and closes with its close button or a click anywhere else in `.wrapper`.
 
+### Toasts are IRIS's own: `IrisToast` and `$.notify`
+
+Since `IRIS-NG-v2.31.0` the toasts - the notices at a corner of the page that close by themselves - are drawn by
+`js/iris/toast.js`, which the five layouts load where they loaded bootstrap-notify; the plugin is gone.
+
+- **Use the wrappers.** `notify_success(text)`, `notify_error(text)` and those built on them in `common.js`
+  (`notify_auto_api`, `api_request_failed`, `ajax_notify_error`) give a toast IRIS's look, place and timing: at the
+  bottom left, 16 s for an error, 7.5 s for a success. For anything else, `IrisToast.show({type, title, message,
+  icon, placement, offset, spacing, zIndex, duration, dismiss, animate})` returns `{el, close(), update()}`;
+  `duration: 0` keeps the toast until it is closed.
+- **Text only.** A title and a message are set as text, so never build HTML for a toast. A message sits in a `<p>`
+  unless `paragraph: false`.
+- **The countdown stops** while the pointer is over a toast or focus is inside it, and goes on when they leave.
+- **Roles and names.** A `danger` or `warning` toast is `role="alert"`, any other `role="status"`; each is named by
+  its title and message (`aria-labelledby`), and its Close button by `aria-label`. An end-to-end test can find an
+  error toast by its role and text: `getByRole('alert', { name: 'Invalid data type' })`.
+- **The look** is `.iris-toast`, its parts (`.iris-toast-close`, `-icon`, `-title`, `-message`) and its types
+  (`.iris-toast-success`, `-danger`, ...), at the end of `css/iris-theme.css`; a closing toast also has
+  `.iris-toast-closing`. No Bootstrap class is involved.
+- **`$.notify` is a shim** for pages and modules of one's own. It takes bootstrap-notify 3.1's options (type,
+  placement, offset, spacing, z_index, delay and timer, allow_dismiss, animate and the four callbacks), closes a toast
+  when the plugin closed it, and shows markup in a title or message as its text (a `<p>` stays a paragraph). `url`,
+  `target`, `icon_type: 'image'`, the progress bar and `newest_on_top` are not supported. New code calls
+  `IrisToast.show()`.
+
 ### jQuery UI is IRIS's build of the widgets it calls
 
 Since `IRIS-NG-v2.25.0` every layout loads `js/plugin/jquery-ui/jquery-ui.js`, which `ui/build/jquery-ui-join.mjs`

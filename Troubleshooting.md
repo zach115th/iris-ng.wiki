@@ -69,6 +69,24 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `bootstrap-notify.min.js`, or a toast of your own lost its formatting, after IRIS-NG-v2.31.0
+
+Since `IRIS-NG-v2.31.0` the toasts are IRIS's own
+([Development Guide](Development-Guide#toasts-are-iriss-own-iristoast-and-notify)). A page, template or module of your
+own can meet these differences:
+
+- **A 404 for `js/plugin/bootstrap-notify/bootstrap-notify.min.js`** - the file is gone. IRIS's layouts load
+  `js/iris/toast.js`, which keeps `$.notify`; a page that does not use them links `js/iris/toast.js` after jQuery
+  instead.
+- **Bold text, links or other markup in a `$.notify` title or message show as plain text** - `$.notify` shows markup
+  as its text (a `<p>` stays a paragraph).
+- **`url`, `target`, an image icon or the progress bar no longer work** - `$.notify` does not support them, nor
+  `newest_on_top`.
+- **A rule of your own on `.alert[data-notify]` no longer reaches a toast** - a toast is `.iris-toast` now
+  (`.iris-toast-success`, `.iris-toast-danger`, ...).
+- **A toast stays on the screen while the mouse is over it** - new in `IRIS-NG-v2.31.0`: the countdown stops while the
+  mouse or keyboard focus is on a toast, and goes on when they leave.
+
 ### A 404 for `atlantis.css`, or a page of your own lost its look, after IRIS-NG-v2.30.0
 
 Since `IRIS-NG-v2.30.0` the theme is IRIS's own ([Development Guide](Development-Guide#the-theme-is-iriss-own-cssiris-themecss-and-jsiristhemejs)).

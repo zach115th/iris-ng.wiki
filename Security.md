@@ -259,6 +259,7 @@ external scan.
 | 2026-11 | Found while moving to celery 5.7: opening a task's details in DIM Tasks unpickled its stored result in the web process, so write access to the task results database meant code running there; celery 5.7 itself still unpickles a stored result that looks like a pickle | `IRIS-NG-v2.18.0` |
 | 2026-11 | Found while moving to vis-network 10: the Content-Security-Policy allowed `eval` and `new Function` on every page, though nothing IRIS served needed them; removed | `IRIS-NG-v2.21.0` |
 | 2026-11 | Found while moving OpenID Connect sign-in to Authlib: an ID token without a signature (`alg: none`) was accepted and its nonce was not compared with the one IRIS sent (IRIS takes the token from the provider's token endpoint over TLS, so making use of either needed control of that reply); the authorization request now carries PKCE | `IRIS-NG-v2.27.0` |
+| 2026-11 | Found while replacing bootstrap-notify: the error toast of the Processing pipelines dialog inserted the server's message and the reply's details as HTML, so markup in them ran; they are shown as text | `IRIS-NG-v2.31.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
 > image still carries the correlation access-control defect.** (The DOM-XSS pages are
