@@ -616,6 +616,30 @@ inside `with db.session.no_autoflush:`. The lock sites in the tree (the private
 vulnerability identifier, the war-room decision number, the custom dashboards' statement
 timeout) run before their object is added, or after an ORM query that flushed anyway.
 
+### The database driver is psycopg 3: values travel with their types
+
+Since `IRIS-NG-v2.29.0` the driver is psycopg 3 (`postgresql+psycopg`). It sends each value as a typed parameter,
+and SQLAlchemy's psycopg dialect writes that type into the statement as a cast (`asset_id = $1::VARCHAR`); psycopg2
+wrote the value as a literal, which PostgreSQL read as the column's type. What follows from it:
+
+- A compared value takes its SQL type from the Python value, so `AssetsType.asset_id == "3"` would compare an
+  integer with VARCHAR, which PostgreSQL refuses - and the legacy forms send every id as text (`serializeObject()`).
+  IRIS keeps the column's type for a `str` compared with an integer, numeric or date / time column
+  (`app/iris_engine/utils/text_comparisons.py`, installed in `app/__init__.py`), the rule SQLAlchemy already applies
+  to UUID and binary columns. A boolean column is outside the rule (SQLAlchemy's `Boolean` refuses a `str` before the
+  query is sent): compare it with `True` / `False`. Where a validator or a filter compares an id from a request,
+  convert it anyway - `id_value()` and `bool_value()` from the same module.
+- A one-element tuple bound to a scalar column is stored as the text `("x")`, or refused by an integer column: a
+  stray comma after an assignment (`self.name = name,`) is a bug psycopg2 hid - it sent `('x')`, which PostgreSQL
+  reads as `'x'`.
+- A `text()` parameter where PostgreSQL cannot infer a type - the argument of a function taking any type, such as
+  `pg_typeof(:v)` - fails with `could not determine data type of parameter $1`: cast it (`CAST(:v AS text)`).
+- Raw SQL returns `bytea` as `bytes` (psycopg2: `memoryview`) and `inet` as an `ipaddress` address (psycopg2: `str`).
+- Nothing is prepared on the server: every engine passes `connect_args=dict(PG_CONNECT_ARGS)`
+  (`prepare_threshold=None`, in `configuration.py`), and a new `create_engine()` passes it too. Celery's result
+  backend gets it through `database_engine_options`, which starts from celery's own defaults (`pool_pre_ping`,
+  `pool_recycle`) because a value for the setting replaces them.
+
 ### Never hash wall-clock values into a content cache key
 
 `input_hash` should include only what changes when the data changes, not when the clock

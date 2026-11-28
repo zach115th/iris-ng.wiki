@@ -69,6 +69,23 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A module or script of your own fails after IRIS-NG-v2.29.0
+
+Since `IRIS-NG-v2.29.0` IRIS talks to PostgreSQL through psycopg 3 instead of psycopg2. IRIS itself, its bundled
+modules and its API behave as before; code of your own that runs inside the app or worker containers (a module, a
+script run with `docker exec`) can meet these differences:
+
+- **`ModuleNotFoundError: No module named 'psycopg2'`** - psycopg2 is no longer installed. Use IRIS's database
+  session (`from app import db`), or import psycopg 3 (`import psycopg`).
+- **`operator does not exist: boolean = character varying`** - a text value compared with a boolean column
+  (`ServerSettings.enforce_mfa == "false"`). Compare it with `True` / `False`. Text compared with an integer, numeric
+  or date / time column still works: IRIS gives such text the column's type.
+- **`could not determine data type of parameter $1`** - a raw SQL parameter where PostgreSQL cannot tell its type
+  from where it stands, such as the argument of a function that takes any type (`pg_typeof(:v)`). Cast it:
+  `CAST(:v AS text)`.
+- A raw SQL query (`db.session.execute(text(...))`) returns a `bytea` column as `bytes` (it was a `memoryview`) and
+  an `inet` column as an `ipaddress` address (it was a `str`). IRIS's own tables hold no `inet` column.
+
 ### A file downloaded from the datastore will not open after IRIS-NG-v2.28.0
 
 A datastore file marked as an IOC (password `infected` when none was given) or given a password downloads as

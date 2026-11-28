@@ -114,7 +114,7 @@ add the MISP CA to the `app` and `worker` container trust stores.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `(psycopg2.DatabaseError) PGRES_TUPLES_OK` on hook tasks | Celery fork-safety | Already fixed via `NullPool` in `__init__.py` — do not add `db.session.remove()` shims |
+| Database protocol errors on hook tasks (psycopg2, before `IRIS-NG-v2.29.0`, said `PGRES_TUPLES_OK ... no message from the libpq`) | Celery fork-safety | Already fixed via `NullPool` in `__init__.py` — do not add `db.session.remove()` shims |
 | `NotImplementedError` in `_indexes_for_keys` before module runs | app/worker code skew after upgrade | Run `up --build --force-recreate` |
 | `SSLCertVerificationError: self-signed certificate` | TLS | Uncheck Verify TLS in module config |
 | `(406) PRECONDITION_FAILED - inequivalent arg 'x-max-priority'` on case import | Wrong celery queue-priority config | Fixed in `configuration.py` — `ai_queue` only; `celery` default queue is bare |
@@ -224,8 +224,8 @@ docker exec iriswebapp_app python /iriswebapp/scripts/download_misp_tag_bundles.
 
 ## Celery fork-safety — load-bearing rule
 
-Celery prefork workers inherit the parent's SQLAlchemy `QueuePool` and the live psycopg2
-connection file descriptors. Concurrent children corrupt each other's protocol state on
+Celery prefork workers inherit the parent's SQLAlchemy `QueuePool` and the live database
+connection file descriptors (psycopg 3's since `IRIS-NG-v2.29.0`, psycopg2's before). Concurrent children corrupt each other's protocol state on
 a shared fd.
 
 **The fix** is `NullPool` for worker processes only, configured in `source/app/__init__.py`

@@ -329,6 +329,16 @@ so archives stored before keep opening. A bump uploads through the datastore rou
 download outside IRIS - 7-Zip and pyzipper - comparing the entry, the cipher and the bytes with the
 previous version's.
 
+`psycopg` (the PostgreSQL driver, since `IRIS-NG-v2.29.0`; psycopg2-binary 2.9.13 before it) is
+pinned exactly with its `binary` extra (psycopg-binary, a wheel for each platform, libpq included)
+and kept current. Statements are not prepared on the server - `prepare_threshold=None` on every
+engine, as psycopg2 behaved - so a change in when psycopg prepares does not reach IRIS. A bump is
+compared with the previous version on the same data: the API's and the pages' replies request by
+request, every schema's dumps and loads, every model's values and their Python types, the raw-SQL
+call sites, an upgrade of a 1.4.1 database through every migration and a fresh install, and the
+case pages' Add dialogs submitted in a browser (they send ids as text; see the
+[Development Guide](Development-Guide#the-database-driver-is-psycopg-3-values-travel-with-their-types)).
+
 `pypdf` (the ICS form export, see [ICS Forms](ICS-Forms)) is pinned to an exact version
 and kept current. It publishes security advisories often, almost all of the
 crafted-PDF denial-of-service class (unbounded loops or memory on malformed input).
@@ -419,8 +429,9 @@ boot**, not at build, for two reasons outside this codebase:
   installed.
 
 `pip` resolves either way, because none of those packages declares an upper bound. What 2.1
-changes was read against IRIS's own code before the move: the database URLs name `psycopg2`
-explicitly, so 2.1's new default PostgreSQL driver does not apply; the `filter_by()`
+changes was read against IRIS's own code before the move: the database URLs named `psycopg2`
+explicitly, so 2.1's new default PostgreSQL driver did not apply (IRIS moved to it, psycopg 3, in
+`IRIS-NG-v2.29.0`; see `psycopg` above); the `filter_by()`
 ambiguity rule concerns 2.0-style `select()` statements, and IRIS uses the legacy `Query`
 API, which 2.1 keeps; and raw SQL through the session now writes pending changes before it
 runs (see the
