@@ -340,7 +340,8 @@ is checked table by table against the version before.
 `label: "{{ name }}"` shows `&#34;` for a quote, and a name ending in a backslash escapes the closing quote and breaks
 the whole script (the access-control modals did until `IRIS-NG-v2.16.8`). Write `label: {{ name|tojson }}`: Flask's
 `tojson` gives a JSON string literal with `<`, `>`, `&` and `'` escaped, safe in a script and in HTML. A
-bootstrap-multiselect label is set as text (its `enableHTML` is off).
+multiselect label is set as text (bootstrap-multiselect's `enableHTML` was off; `picker_compat.js`, since
+`IRIS-NG-v2.32.0`, has no such option).
 
 ### Custom attribute fields of type `html` and `raw` are module-only
 
@@ -439,7 +440,7 @@ what IRIS's pages show, measured element by element on every page against the 4.
   or inside a `.was-validated` form, only changes its border colour. Bootstrap 4.6 also widens such a field's right
   padding with `!important` and draws an icon in it, so `bootstrap_compat.css` restates each kind of field's padding
   with `!important` at the same or a higher weight - `.form-control` 1rem (`iris-theme.css`'s), `-sm` .5rem,
-  `.custom-select` 1.75rem, the sign-in form 12px, 0 on a select bootstrap-select hides - and gives a textarea its
+  `.custom-select` 1.75rem, the sign-in form 12px, 0 on the select a picker hides - and gives a textarea its
   own background back (`dark-theme.css` already clears every input's and select's). A new rule that gives a
   `.form-control` a right padding of its own needs a line beside them, such as
   `.my-field.form-control.is-invalid, .my-field.form-control.is-valid { padding-right: 2rem !important; }`, or the
@@ -497,6 +498,38 @@ Since `IRIS-NG-v2.31.0` the toasts - the notices at a corner of the page that cl
   `target`, `icon_type: 'image'`, the progress bar and `newest_on_top` are not supported. New code calls
   `IrisToast.show()`.
 
+### Pickers are Tom Select behind the plugins' API: `picker_compat.js`
+
+Since `IRIS-NG-v2.32.0` the select pickers - bootstrap-select's (`.selectpicker`, and the case searches of *Switch
+case* and the alerts merge dialog) and bootstrap-multiselect's (the access-control dialogs) - are drawn by Tom Select
+2.7 (`js/plugin/tom-select/tom-select.complete.min.js`) through `js/iris/picker_compat.js`, which the four layouts load
+where they loaded bootstrap-select; the three plugins are gone.
+
+- **Call them as before.** `$(sel).selectpicker(options)` or `('val' | 'refresh' | 'destroy' | ...)`, a `.selectpicker`
+  class with `data-*` options (started at window load), `.ajaxSelectPicker(options)` on a picker, and
+  `$(sel).multiselect(options)` or `('dataprovider' | 'select' | 'refresh' | 'rebuild' | 'disable' | 'enable' | ...)`.
+  Only the options and methods IRIS uses were compared with the plugins: `selectpicker` throws `Unknown method:
+  <name>` for a method it lacks, `multiselect` ignores one. An option's `data-subtext` and `data-tokens` are read;
+  bootstrap-select's `data-content` and `data-icon` are not drawn (IRIS uses neither).
+- **The `<select>` is the source of truth.** A choice sets its options' `selected` and fires its native `change` and,
+  for a selectpicker, `changed.bs.select` with the clicked index, the new state and the previous value. After changing
+  the `<select>` yourself, call `'refresh'` (or set it through `'val'`), as with bootstrap-select. Tom Select never
+  writes the `<select>`. bootstrap-select's other events - `show`, `shown`, `hide`, `hidden`, `loaded`, `rendered`,
+  `refreshed` (`.bs.select`) - fire as they did.
+- **Text is text.** Option texts, multiselect labels and an ajax search's entries are set as text: pass names as they
+  are - an escaped name shows its entities, as the case searches' did before 2.32.0.
+- **The markup is the plugins'**: the `<select>` inside `div.bootstrap-select` (or `span.multiselect-native-select`), a
+  `.dropdown-toggle` control - a `<div>`, not a `<button>` -, a `.dropdown-menu` with `.bs-searchbox` and `div.inner >
+  ul > li > a`. An open picker has `.show` on its wrapper and its menu and `aria-expanded="true"` on its control. It is
+  drawn by `css/picker_compat.css` (bootstrap-select 1.13.18's stylesheet) or `css/multiselect_compat.css`
+  (bootstrap-multiselect 1.1.1's); Tom Select's own stylesheet is not loaded. A test opens a picker by clicking
+  `.bootstrap-select > .dropdown-toggle` and waits for `.dropdown-menu.show`.
+- **A selectpicker's keys and closing are bootstrap-select's** (a multiselect keeps bootstrap-multiselect's): the
+  arrow keys wrap around, Tab in the search box moves to the next option, Enter or Space chooses, and a letter, a digit
+  or an arrow key on the closed control opens it, into its search box. A menu closes on a click outside it, Tab leaving
+  it, its control, Escape or a choice - not when focus moves elsewhere - and Escape in a picker inside a dialog also
+  closes the dialog, as it did.
+
 ### jQuery UI is IRIS's build of the widgets it calls
 
 Since `IRIS-NG-v2.25.0` every layout loads `js/plugin/jquery-ui/jquery-ui.js`, which `ui/build/jquery-ui-join.mjs`
@@ -515,13 +548,15 @@ the layout loads before it, and touch-punch patches the `$.ui.mouse` it holds.
 
 ### An ajax picker's `preprocessData` returns the options; it never touches the select
 
-ajax-bootstrap-select calls `preprocessData(data)` in the middle of its own update of a bootstrap-select picker and
-replaces the select's options with the list it returns. Return that list - `context_options(data)` in `common.js`
-builds the `{value, text}` entries of the case searches (the case switcher and the alerts page's merge dialog). Do not
-rebuild the `<select>` or call `selectpicker('refresh')` / `('val')` there: bootstrap-select 1.13.18 throws `Cannot
-set properties of undefined (setting 'selected')`, and whatever the rebuilding function does besides runs in the
-middle of a search - `context_data_parser()`, which the searches called before `IRIS-NG-v2.25.0`, opened the *Switch
-case* dialog over the merge dialog.
+`.ajaxSelectPicker()` (ajax-bootstrap-select 1.4.5's logic, in `picker_compat.js` since `IRIS-NG-v2.32.0`) calls
+`preprocessData(data)` in the middle of its own update of the picker and replaces the select's options with the list
+it returns. Return that list - `context_options(data)` in `common.js` builds the `{value, text}` entries of the case
+searches (the case switcher and the alerts page's merge dialog), each name as it is: the entries are written as text.
+Do not rebuild the `<select>` or call `selectpicker('refresh')` / `('val')` there: the list replaces the options
+right after, and whatever the rebuilding function does besides runs in the middle of a search -
+`context_data_parser()`, which the searches called before `IRIS-NG-v2.25.0`, opened the *Switch case* dialog over the
+merge dialog (and bootstrap-select 1.13.18, until 2.32.0, threw `Cannot set properties of undefined (setting
+'selected')`).
 
 ### A picked file is read at pick time, and a hash belongs to the file it read
 

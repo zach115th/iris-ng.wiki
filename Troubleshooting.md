@@ -69,6 +69,28 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `bootstrap-select.min.js`, or a picker of your own changed, after IRIS-NG-v2.32.0
+
+Since `IRIS-NG-v2.32.0` the select pickers are drawn by Tom Select behind `js/iris/picker_compat.js`
+([Development Guide](Development-Guide#pickers-are-tom-select-behind-the-plugins-api-picker_compatjs)). A page, template
+or module of your own can meet these differences:
+
+- **A 404 for `js/plugin/select/bootstrap-select.min.js`, `js/plugin/select/ajax-bootstrap-picker.js`,
+  `css/bootstrap-select.min.css`, `js/plugin/select/bootstrap-multiselect.min.js` or
+  `css/bootstrap-multiselect.min.css`** - the files are gone. IRIS's layouts load
+  `js/plugin/tom-select/tom-select.complete.min.js`, `js/iris/picker_compat.js` and `css/picker_compat.css`, which
+  keep `$.fn.selectpicker`, `$.fn.ajaxSelectPicker` and `$.fn.multiselect`; a page that does not use a layout links
+  them after jQuery, Tom Select first, and a page with a multiselect also links `css/multiselect_compat.css`.
+- **A rule or script of your own on `.bootstrap-select button.dropdown-toggle` or `button.multiselect` no longer
+  reaches the control** - the control is a `<div>` now. Write `.bootstrap-select > .dropdown-toggle` or
+  `.multiselect.dropdown-toggle`.
+- **`Unknown method: <name>`**, or an option of a picker of yours that does nothing - `picker_compat.js` gives the
+  three plugins the options and methods IRIS uses. A picker without a search box was not compared, and
+  bootstrap-select's `data-content` and `data-icon` are not drawn.
+- **Names in an ajax search of yours show `&lt;`, `&gt;` or `&amp;`** - the entries `preprocessData` returns are
+  written as text now: return the names as they are, unescaped.
+- **A check on `$.fn.selectpicker.Constructor.VERSION`** reads `1.13.18-iris`.
+
 ### A 404 for `bootstrap-notify.min.js`, or a toast of your own lost its formatting, after IRIS-NG-v2.31.0
 
 Since `IRIS-NG-v2.31.0` the toasts are IRIS's own
