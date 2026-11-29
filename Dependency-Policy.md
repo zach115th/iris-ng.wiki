@@ -9,8 +9,8 @@ being closed, this is the page.
 | Dependency | Held at | Why |
 |---|---|---|
 | **PostgreSQL** | 17 | A major Postgres version is a data migration, not a dependency bump |
-| **jQuery** | 3.x | jQuery 4 removes APIs used in ~86 places, and Bootstrap 4 forbids it |
-| **Bootstrap** | 4.6.x | Bootstrap 5 reads only `data-bs-*` attributes and needs Popper 2 and its own stylesheet: a migration of the whole interface, not an update |
+| **jQuery** | 3.x | jQuery 4 removes APIs used in ~86 places, and the plugins IRIS loads must be checked on it |
+| **Bootstrap** | 5.3.x (stylesheet 4.6.2) | A major is a migration of the whole interface, not an update (the script took one to 5.3, `IRIS-NG-v2.33.0`); the stylesheet stays 4.6.2, from the npm alias `bootstrap4`, until it moves to 5.3 too |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
@@ -38,17 +38,17 @@ forced by end of life; this one is not.
 
 ### jQuery
 
-The interface is Bootstrap 4 and jQuery 3. Two independent blockers:
+Held at **3.x**. Bootstrap's script no longer stands in the way: Bootstrap 5.3 (since `IRIS-NG-v2.33.0`) does not
+depend on jQuery and adds its jQuery plugins only when jQuery is on the page. What remains:
 
-- **Bootstrap 4 declares `jquery: "1.9.1 - 3"`.** jQuery 4 is outside the range its
-  dropdowns, modals, tabs, tooltips and collapses are built against.
+- **The plugins IRIS loads must run on it** - select2, DataTables and jQuery UI are checked on jQuery 4 before it
+  moves.
 - **jQuery 4 removes APIs this codebase uses in roughly 86 places** — `.bind()`,
   `$.proxy`, `$.trim`, `$.isFunction`, `$.isArray`, `.unbind()`, `$.parseJSON` and others,
   before counting the bundled plugins.
 
 Nothing fails at build time. The bundle would build, ship, and break in the browser one
-interaction at a time. Migrating means moving to Bootstrap 5 first — which drops jQuery
-entirely — then replacing jQuery UI and sweeping the removed APIs.
+interaction at a time. It moves as a migration of its own, after Bootstrap's stylesheet.
 
 jQuery 3.8.0 (`IRIS-NG-v2.17.1`) is the last planned feature release of the 3.x line, which still receives critical
 fixes. It deprecates `push`, `sort`, `splice` and `jQuery.expr[":"]`, none of which IRIS's own code uses. Since
@@ -57,23 +57,20 @@ the lockfile had.
 
 ### Bootstrap
 
-Held at **4.6.x**. Every page loads the Bootstrap JavaScript an update would replace, while
-the page markup and the stylesheet stay Bootstrap 4 - so Bootstrap 5 is a migration, not an
-update:
+**The script is 5.3** since `IRIS-NG-v2.33.0` - Bootstrap 5.3.9's bundle, Popper 2 inside - and **the stylesheet
+4.6.2**, which the npm alias `bootstrap4` (`npm:bootstrap@4.6.2` in `ui/package.json`) carries until it moves to 5.3
+too. The script's move was a migration, not an update: Bootstrap 5 reads only `data-bs-*` attributes (the markup's
+`data-toggle`, `data-dismiss`, `data-backdrop` and the rest were renamed), opens a dialog only with `'show'` (67 calls
+were rewritten), and places tooltips, popovers and menus with Popper 2, which `js/iris/bootstrap_defaults.js` makes
+place them as Popper 1 did ([Development Guide](Development-Guide#bootstraps-script-is-53-on-462s-stylesheet-bootstrap_defaultsjs)).
 
-- **It reads only `data-bs-*` attributes.** The templates use the Bootstrap 4 names
-  throughout - about 120 `data-toggle`, 140 `data-dismiss` and 50 `data-backdrop`.
-- **It needs Popper 2**, where the pages load Popper 1, and it pairs with Bootstrap 5's own
-  stylesheet.
-
-The build would pass, and every dialog's close button, every toggle and every dropdown would
-stop working. 4.6.2 carries no open advisory. Dependabot ignores Bootstrap majors since
-`IRIS-NG-v2.15.1` (it proposed 5.3.9 in #189); 4.6.x patch releases still come through. The
-move is planned as a migration of its own.
+Dependabot ignores Bootstrap majors (6, on `@floating-ui`, would be a migration of its own) and never updates the
+`bootstrap4` alias; 5.3.x patch releases come through, and one is checked control by control against the build
+before it.
 
 The stylesheet, too, comes from the npm package since `IRIS-NG-v2.26.0` (4.6.2; a hand-copied 4.1.3 before it),
 and `css/bootstrap_compat.css` keeps 4.1.3's look ([Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it)). 4.6.2 is
-Bootstrap 4's last release - npm marks it no longer supported, and the move to Bootstrap 5 is the migration above -
+Bootstrap 4's last release - npm marks it no longer supported, and its move to 5.3 is the next step of the migration -
 and an update of it is checked page by page, element by element, against the build before it.
 
 ### Node

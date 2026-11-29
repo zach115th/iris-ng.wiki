@@ -421,10 +421,46 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
   that window can land on the backdrop and dismiss the dialog.
 
+### Bootstrap's script is 5.3, on 4.6.2's stylesheet: `bootstrap_defaults.js`
+
+Since `IRIS-NG-v2.33.0` every layout loads Bootstrap 5.3.9's bundle (`js/core/bootstrap.bundle.min.js`, Popper 2
+inside) and right after it `js/iris/bootstrap_defaults.js`, before any page script. The stylesheet is still
+Bootstrap 4.6.2's (below), from the npm alias `bootstrap4`.
+
+- **Markup speaks `data-bs-*`.** Bootstrap 5 reads `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`,
+  `data-bs-backdrop`, `data-bs-content`, `data-bs-placement`, ...; a `data-toggle` does nothing. (The war room's
+  Stream composer has a `data-target` of IRIS's own on its topic buttons - not Bootstrap's, so it keeps its name.)
+- **Open a dialog with `'show'`**: `$(el).modal('show')` or `bootstrap.Modal.getOrCreateInstance(el).show()`.
+  `.modal({show: true})` and `.modal()` open nothing, and an options object (`{backdrop: 'static'}`) configures an
+  instance only when it makes it: `$m.modal({backdrop: 'static'}).modal('show')`, or `data-bs-backdrop` on the
+  dialog.
+- **Bootstrap's jQuery plugins exist from DOMContentLoaded.** `$.fn.modal`, `$.fn.tab`, `$.fn.tooltip`, ... are
+  added when the page has parsed: an inline script that runs earlier and calls one throws `... is not a function`
+  (Settings' remembered tab did). There, use Bootstrap's own API, which exists as soon as the bundle has run:
+  `bootstrap.Tab.getOrCreateInstance(el).show()`.
+- **Read an instance from Bootstrap**: `bootstrap.Modal.getInstance(el)` (and `Tooltip`, `Popover`, `Dropdown`,
+  ...); `$(el).data('bs.modal')` is empty under Bootstrap 5.
+- **`bootstrap_defaults.js` keeps what Bootstrap 4's script did.** Tooltips, popovers and dropdown menus are placed
+  by Popper 1's rules - a tooltip without a gap, a popover 10px from its anchor, a menu its own margin away; a flip
+  to the opposite side and a slide along both axes, 5px from the edge; its rounding; its measuring of the anchor and
+  of the element with its side marked; the arrow placed by its side - so a new one needs nothing of its own. An
+  open menu's parent is marked `.show` (4.6.2 and the theme draw an open toggle through `.show > .btn`); a dialog
+  finds its `.modal-dialog` again before it is shown (a shared container filled with `.load()` after the instance
+  was made); with one dialog open over another, the lower one stops taking the focus, and focus that leaves an
+  open dialog goes back to the dialog itself; a key pressed in a `.dropdown-menu` without a toggle (a picker's
+  list) is left alone.
+- **`css/bootstrap_compat.css` restates 4.6.2's tooltip and popover rules for Bootstrap 5's markup**
+  (`.tooltip-arrow`, `.popover-arrow`, the side in `data-popper-placement`), and gives `.dropdown-menu-end` its end
+  alignment: a right-aligned menu carries `.dropdown-menu-end` beside `.dropdown-menu-right`.
+- **What 5.3 does differently, on purpose:** a tab list carries the ARIA tab roles (`aria-selected`, `tabindex -1`
+  on the inactive tabs) and the arrow keys move between its tabs; Escape in an open dropdown inside a dialog closes
+  the menu only; a dialog closed over another keeps the body's `overflow: hidden`; the body takes an inline
+  `padding-right` while a dialog is open.
+
 ### Bootstrap's stylesheet is 4.6.2, drawn as 4.1.3 drew it
 
-Since `IRIS-NG-v2.26.0` `css/bootstrap.min.css` is npm's Bootstrap 4.6.2 (the package `js/core/bootstrap.min.js` comes
-from), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `iris-theme.css` and
+Since `IRIS-NG-v2.26.0` `css/bootstrap.min.css` is npm's Bootstrap 4.6.2 (from the npm alias `bootstrap4` since
+`IRIS-NG-v2.33.0`, as the script is Bootstrap 5.3's), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `iris-theme.css` and
 `dark-theme.css`, which override it as they override Bootstrap - restates 4.1.3's declarations where 4.6.2 changed
 what IRIS's pages show, measured element by element on every page against the 4.1.3 build.
 
@@ -542,8 +578,8 @@ the layout loads before it, and touch-punch patches the `$.ui.mouse` it holds.
 - **A widget of jQuery UI's that IRIS does not call is not on the page.** To use one, add it to `entries` of
   `jqueryUiJoinPlugin` in `ui/vite.config.js` (`'widgets/sortable'`) and rebuild. A module that cannot be found, a
   dependency list that cannot be read, or a cycle stops the build.
-- **Do not load npm's full `dist/jquery-ui.min.js` instead.** Its `tooltip` and `button` widgets replace Bootstrap's
-  `$.fn.tooltip` and `$.fn.button` (it loads after `bootstrap.min.js`), and its effects wrap `.show()`, `.hide()`,
+- **Do not load npm's full `dist/jquery-ui.min.js` instead.** Its `tooltip` and `button` widgets take the names of
+  Bootstrap's `$.fn.tooltip` and `$.fn.button`, and its effects wrap `.show()`, `.hide()`,
   `.addClass()` and `.animate()` on every page.
 
 ### An ajax picker's `preprocessData` returns the options; it never touches the select
@@ -826,10 +862,11 @@ type="button">`, or cancel the default first.
 Dispatch a real event (`el.dispatchEvent(new Event('change', {bubbles: true}))`) when
 code or a test must reach both kinds.
 
-### Bootstrap 4 ignores `.modal('hide')` while a modal is still opening
+### Bootstrap ignores `.modal('hide')` while a modal is still opening
 
 A modal closed during its opening transition stays open - a save that answers within
-those ~150 ms, or a test that clicks at once. Wait for `shown.bs.modal` (or the `show`
+those ~150 ms, or a test that clicks at once. Bootstrap 5.3 keeps this: its `hide()` returns while the dialog is
+still transitioning. Wait for `shown.bs.modal` (or the `show`
 class) before closing it, and before driving a form in a probe.
 
 ### A hidden scroll box cannot scroll

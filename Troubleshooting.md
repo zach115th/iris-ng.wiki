@@ -69,6 +69,30 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A 404 for `bootstrap.min.js`, or a dialog, menu or tooltip of your own stopped working, after IRIS-NG-v2.33.0
+
+Since `IRIS-NG-v2.33.0` Bootstrap's script is Bootstrap 5.3 ([Development Guide](Development-Guide#bootstraps-script-is-53-on-462s-stylesheet-bootstrap_defaultsjs));
+its stylesheet is still 4.6.2. A page, template or module of your own can meet these differences:
+
+- **A 404 for `js/core/bootstrap.min.js` or `js/core/popper.min.js`** - the files are gone, and `window.Popper`
+  with them. IRIS's layouts load `js/core/bootstrap.bundle.min.js` (Popper 2 inside) and then
+  `js/iris/bootstrap_defaults.js`; a page that does not use a layout links both, the bundle first.
+- **A toggle, close button, tooltip or popover of yours does nothing** - Bootstrap 5 reads `data-bs-*` attributes
+  only. Rename `data-toggle`, `data-target`, `data-dismiss`, `data-backdrop`, `data-content`, `data-placement`,
+  `data-trigger`, `data-html` and `data-keyboard` to `data-bs-toggle`, `data-bs-target`, and so on.
+- **A dialog of yours no longer opens** - `.modal({show: true})` and `.modal()` open nothing: call `.modal('show')`.
+  An options object such as `{backdrop: 'static'}` applies only when the instance is made, so pass it on the first
+  call, or set `data-bs-backdrop` on the dialog.
+- **`$(...).modal is not a function`** (or `tab`, `tooltip`, `popover`, `dropdown`, `collapse`) - Bootstrap 5 adds
+  its jQuery plugins at DOMContentLoaded, so a call in an inline script that runs while the page is still parsing
+  finds none. Wait for `DOMContentLoaded`, or call Bootstrap's own API, which is there as soon as the bundle has
+  run: `bootstrap.Tab.getOrCreateInstance(el).show()`.
+- **`$(el).data('bs.modal')` is undefined** - Bootstrap 5 keeps its instances itself:
+  `bootstrap.Modal.getInstance(el)` (and `Tooltip`, `Popover`, `Dropdown`, ...).
+- **Escape in a menu inside a dialog of yours leaves the dialog open, the arrow keys move between tabs, and
+  closing a dialog over another keeps the page behind them from scrolling** - Bootstrap 5.3's own behaviour.
+- **A check on `$.fn.tooltip.Constructor.VERSION`** reads `5.3.9`.
+
 ### A 404 for `bootstrap-select.min.js`, or a picker of your own changed, after IRIS-NG-v2.32.0
 
 Since `IRIS-NG-v2.32.0` the select pickers are drawn by Tom Select behind `js/iris/picker_compat.js`
