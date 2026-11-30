@@ -666,7 +666,10 @@ line break. Code scanning flags them (`js/incomplete-multi-character-sanitizatio
 sanitization"). To make text safe in markup, escape it (`iris_escape()`) or run it through the HTML filter
 (`do_md_filter_xss()`); never strip tags. Where only a length or a comparison is needed, compute that without building
 the stripped text: `displayLength()` in `js/iris/datatables_compat.js` (since `IRIS-NG-v2.24.1`, alert #56) counts,
-character by character, what DataTables 1.10.16's tag-stripping counted.
+character by character, what DataTables 1.10.16's tag-stripping counted. Where the text itself is needed but is
+never drawn as markup - a control's title, the key a search is compared against - build it by a walk that keeps
+exactly what the old pattern kept: `tooltipText()` and `searchKey()` in `js/iris/picker_compat.js` (since
+`IRIS-NG-v2.33.1`, alerts #57 and #58) do so for bootstrap-select's two tag strips.
 
 ### Chart.js in a hidden Bootstrap tab
 

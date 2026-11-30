@@ -235,7 +235,7 @@ status editor, and each table's look by computed style and screenshot.
 
 ### select2, Tom Select and jQuery UI
 
-The select widgets and jQuery UI come from npm since `IRIS-NG-v2.25.0` (copies made by hand before): select2 4.1
+The select widgets and jQuery UI come from npm since `IRIS-NG-v2.25.0` (copies made by hand before): select2 4.2
 (`dist/js/select2.full.min.js` to `js/plugin/select/select2.js`, its stylesheet to `css/select2.css`), Tom Select 2.7
 since `IRIS-NG-v2.32.0` (`dist/js/tom-select.complete.min.js` to `js/plugin/tom-select/tom-select.complete.min.js`;
 bootstrap-select 1.13.18 and ajax-bootstrap-select 1.4.5 from npm and a vendored bootstrap-multiselect 1.1.1 before),
@@ -358,7 +358,9 @@ of times per set of forms, and the seven forms again came out the same. 7.0.1
 (`IRIS-NG-v2.13.2`) is a major version: it removes deprecated calls (none of which the export uses),
 makes file identifiers random (the export writes none) and closes five more advisories - 7.0.0, the
 version proposed, still lacked one of them, so the update went straight to 7.0.1. The seven forms came
-out the same again, ICS 204 byte for byte.
+out the same again, ICS 204 byte for byte. 7.1.1 (`IRIS-NG-v2.16.0`) closes five more, and 7.2.0
+(`IRIS-NG-v2.33.1`) three more; under 7.2.0 the seven forms came out the same, every field value, page
+and widget count, byte size and log line.
 
 **Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
 idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
@@ -542,7 +544,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   18.2.1 (10 fail on 18.2.0), 18.2.0 against itself still gives zero differences, and of 49 note shapes four render
   differently, each a named fix: trailing blank lines kept in a fenced code block, backslashes kept in a code span
   inside link text, a tab kept in a code block under a quote, and an angle-bracket link destination holding an
-  unescaped `<` or `>` no longer a link.
+  unescaped `<` or `>` no longer a link. 18.3.0 (`IRIS-NG-v2.33.1`) fixes three more quadratic scans (40 000
+  links written next to each other took 3 s on 18.2.1 and 0.13 s on 18.3.0, a 50 000-character run before an `@`
+  4.4 s and 1 ms, 5 000 lines alternating between indented and quoted indented code 1.9 s and 18 ms); four of
+  marked's six new fixtures change (the other two already passed), 18.2.1 against itself still gives zero
+  differences, and of 57 note shapes one renders differently: a closing fence followed by a tab now ends its code
+  block. The sanitiser's output over 46 payloads is the same under both versions.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
