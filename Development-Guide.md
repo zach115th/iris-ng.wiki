@@ -296,7 +296,8 @@ itself for the `display` type.
 ### Tables are DataTables 3, drawn as DataTables 1.10.16 drew them
 
 Since `IRIS-NG-v2.24.0` every page layout but the guest portal's loads DataTables 3
-(`js/plugin/datatables/dataTables.min.js`), its Bootstrap 4 integration (`dataTables.bootstrap4.min.js`) and then
+(`js/plugin/datatables/dataTables.min.js`), its Bootstrap 5 integration (`dataTables.bootstrap5.min.js`; the
+Bootstrap 4 one until `IRIS-NG-v2.34.0`) and then
 `js/iris/datatables_compat.js`, before any page script; a page that uses an extension loads
 `dataTables.buttons.min.js` (copy, CSV, column visibility and print included), `dataTables.responsive.min.js`,
 `dataTables.select.min.js` or `dataTables.rowGroup.min.js`. DataTables 3 needs no jQuery, but with jQuery loaded it
@@ -309,7 +310,9 @@ layer gives every table 1.10.16's defaults; an option a table sets itself wins:
   `sorting`, `sorting_asc` and `sorting_desc` on the header cells; `odd` / `even` on the rows), which `iris-theme.css`
   and the dark theme style. Write rules against the 1.10.16 names.
 - **The layout and texts:** 1.10.16's Bootstrap 4 `dom`, "Show _MENU_ entries", "Showing _START_ to _END_ of
-  _TOTAL_ entries", Previous / Next, and `simple_numbers` paging with unformatted page numbers.
+  _TOTAL_ entries", Previous / Next, and `simple_numbers` paging with unformatted page numbers. Each pager button is
+  1.10.16's `<a class="page-link">`, which the theme's pager rules name (the Bootstrap 5 integration builds a
+  `<button>`), and the container carries `dt-bootstrap5`.
 - **Ordering:** a header click toggles ascending and descending (DataTables 3 adds an unordered third step); text
   holding non-ASCII characters orders as plain strings (DataTables 3's `-utf8` types, which ignore spaces and
   punctuation, are never detected); a descending sort keeps equal values in their loaded order; every row is drawn
@@ -320,7 +323,8 @@ layer gives every table 1.10.16's defaults; an option a table sets itself wins:
   row is a `td` with the group name as text; a copy or CSV export has no footer row, no trailing line break and one
   header row where a table has a per-column filter row; the column-visibility button has no drop-down arrow. Select,
   Responsive and RowGroup are styled by `css/datatables_compat.select.css`, `.responsive.css` and `.rowgroup.css`
-  (their stylesheets of 1.10.16's time), Buttons by `css/buttons.bootstrap4.min.css`.
+  (their stylesheets of 1.10.16's time), Buttons by `css/buttons.bootstrap5.min.css` (`buttons.bootstrap4.min.css`
+  until `IRIS-NG-v2.34.0`).
 - **Requests and events:** DataTables 3 makes an Ajax table's requests with its own `XMLHttpRequest`, not jQuery's, so
   a global jQuery hook (`ajaxSetup`, `ajaxError`) never sees them; IRIS sets none. Its error event is `dt-error`
   (`error.dt` never fires). A reply that is not JSON - an HTML error page included, whatever its status - shows the
@@ -421,11 +425,11 @@ another leaves the first one's promise pending, as 2.1.2 did. Arguments 2.1.2 re
   button to exist: sweetalert2 lays a new popup out invisibly for 10 ms before it animates in, and a click measured in
   that window can land on the backdrop and dismiss the dialog.
 
-### Bootstrap's script is 5.3, on 4.6.2's stylesheet: `bootstrap_defaults.js`
+### Bootstrap's script is 5.3: `bootstrap_defaults.js`
 
 Since `IRIS-NG-v2.33.0` every layout loads Bootstrap 5.3.9's bundle (`js/core/bootstrap.bundle.min.js`, Popper 2
-inside) and right after it `js/iris/bootstrap_defaults.js`, before any page script. The stylesheet is still
-Bootstrap 4.6.2's (below), from the npm alias `bootstrap4`.
+inside) and right after it `js/iris/bootstrap_defaults.js`, before any page script. Since `IRIS-NG-v2.34.0` the
+stylesheet is Bootstrap 5.3.9's too (below); in 2.33.0 and 2.33.1 the script ran on Bootstrap 4.6.2's.
 
 - **Markup speaks `data-bs-*`.** Bootstrap 5 reads `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`,
   `data-bs-backdrop`, `data-bs-content`, `data-bs-placement`, ...; a `data-toggle` does nothing. (The war room's
@@ -444,45 +448,73 @@ Bootstrap 4.6.2's (below), from the npm alias `bootstrap4`.
   by Popper 1's rules - a tooltip without a gap, a popover 10px from its anchor, a menu its own margin away; a flip
   to the opposite side and a slide along both axes, 5px from the edge; its rounding; its measuring of the anchor and
   of the element with its side marked; the arrow placed by its side - so a new one needs nothing of its own. An
-  open menu's parent is marked `.show` (4.6.2 and the theme draw an open toggle through `.show > .btn`); a dialog
+  open menu's parent is marked `.show` (`bootstrap_compat.css` and the theme draw an open toggle through
+  `.show > .btn`); a dialog
   finds its `.modal-dialog` again before it is shown (a shared container filled with `.load()` after the instance
   was made); with one dialog open over another, the lower one stops taking the focus, and focus that leaves an
   open dialog goes back to the dialog itself; a key pressed in a `.dropdown-menu` without a toggle (a picker's
   list) is left alone.
-- **`css/bootstrap_compat.css` restates 4.6.2's tooltip and popover rules for Bootstrap 5's markup**
-  (`.tooltip-arrow`, `.popover-arrow`, the side in `data-popper-placement`), and gives `.dropdown-menu-end` its end
-  alignment: a right-aligned menu carries `.dropdown-menu-end` beside `.dropdown-menu-right`.
+- **`bootstrap_defaults.js` relies on three of Bootstrap 4.6.2's rules**, which `css/bootstrap_compat.css` restates
+  on 5.3's stylesheet: a tooltip padded on its arrow's side only, a right-aligned menu (`.dropdown-menu-end`) at
+  `right: 0`, and the menus' margins.
 - **What 5.3 does differently, on purpose:** a tab list carries the ARIA tab roles (`aria-selected`, `tabindex -1`
   on the inactive tabs) and the arrow keys move between its tabs; Escape in an open dropdown inside a dialog closes
   the menu only; a dialog closed over another keeps the body's `overflow: hidden`; the body takes an inline
   `padding-right` while a dialog is open.
 
-### Bootstrap's stylesheet is 4.6.2, drawn as 4.1.3 drew it
+### Bootstrap's stylesheet is 5.3, drawn as 4.1.3 drew it
 
-Since `IRIS-NG-v2.26.0` `css/bootstrap.min.css` is npm's Bootstrap 4.6.2 (from the npm alias `bootstrap4` since
-`IRIS-NG-v2.33.0`, as the script is Bootstrap 5.3's), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before `iris-theme.css` and
-`dark-theme.css`, which override it as they override Bootstrap - restates 4.1.3's declarations where 4.6.2 changed
-what IRIS's pages show, measured element by element on every page against the 4.1.3 build.
+Since `IRIS-NG-v2.34.0` `css/bootstrap.min.css` is npm's Bootstrap 5.3.9 (4.6.2 from `IRIS-NG-v2.26.0`, a
+hand-copied 4.1.3 before), and `css/bootstrap_compat.css`, linked right after it wherever it loads - before
+`iris-theme.css` and `dark-theme.css`, which override it as they override Bootstrap - keeps 4.1.3's look, measured
+element by element on every page against the build before each move.
 
-- **A rule restoring 4.1.3 goes in `bootstrap_compat.css`**, with 4.1.3's own values and a selector no more specific
-  than Bootstrap's, so `iris-theme.css` and the pages keep winning. To undo a declaration 4.6.2 added, restate what
-  4.1.3's cascade produced: `inherit` for an inherited property (`.table` takes the colour around it), the initial
-  value, or `revert` where the browser's default was in effect (a `.btn` with no Bootstrap variant class keeps the
-  browser's button colours - through `:where()`, so the variant classes still win).
-- **A cursor on a `<button>` needs the weight of two.** Bootstrap 4.6 gives every enabled button `cursor: pointer`
+- **Write Bootstrap 5's class names.** Templates, scripts and IRIS's stylesheets use them (`ms-2`, `float-end`,
+  `text-bg-danger`, `form-select`, `rounded-pill`, `visually-hidden`, ...); Bootstrap 4's names that 5 dropped are
+  used nowhere, and nothing aliases them. An input group holds its buttons and texts directly (no `-prepend` /
+  `-append` wrapper). IRIS's own classes, kept: `.close` (4.6.2's look; Bootstrap 5's `.btn-close` is not used),
+  `.form-group` (the theme's spacing), `.placeholder` (the case pages' empty states; 5.3's loading placeholder of that
+  name is undone) and `fw-semibold` for the theme's 600 weight - `.fw-bold` is Bootstrap's 700.
+- **The compatibility sheet sets 5.3's variables first, then the rules no variable reaches.** At `:root` the colours,
+  the link, border-radius, focus-ring and secondary text values; on each component its own variables (the buttons,
+  menus, navs and alerts) and the layers - modal 1050, backdrop 1040, popover 1060, tooltip 1070, Bootstrap 4's
+  z-indexes, between which the war room's and the tutorials' layers sit. Then: 5.3's reboot additions undone (links
+  underlined only on hover, `hr`, `legend`, the headings' sizes, smooth scrolling), every table cell's own colour and
+  background cleared, and 4.6.2's grid and table rules verbatim - rows keep the 30 px gutter, so Bootstrap 5's
+  gutter classes have no effect (`gx-2` is IRIS's 10 px form row, Bootstrap 4's `.form-row`), and a row's child that
+  is not a column keeps its own width.
+- **A rule restoring 4.1.3 goes in `bootstrap_compat.css`**, with a selector no more specific than Bootstrap's, so
+  `iris-theme.css` and the pages keep winning. Where 5.3 reads a variable, set the variable rather than the property.
+  To undo a declaration 5.3 adds, restate what 4.1.3's cascade produced: `inherit` for an inherited property (cards,
+  dialogs and list items take the colour around them), the initial value, or `revert` where the browser's default
+  was in effect (a `.btn` with no Bootstrap variant class keeps the browser's button colours - through `:where()`, so
+  the variant classes still win).
+- **Checkboxes and radios are the browser's own**: 5.3 draws every `.form-check-input` itself, and the compatibility
+  sheet undoes that. IRIS's custom checkbox and switch - Bootstrap 4's `.custom-control`, renamed - are a
+  `<div class="iris-check">` (with `form-switch` for a switch) around a `.form-check-input` and its
+  `.form-check-label`, drawn as 4.1.3 drew them. Not `.form-check`: the theme moves any checkbox inside `.form-check`
+  off-screen, for its own checkbox drawn by a `.form-check-sign` label.
+- **A nav link's colours are IRIS's** (since `IRIS-NG-v2.34.0`): Bootstrap 5 colours `.nav-link` itself, where
+  Bootstrap 4 left it to the link rules, so `iris-theme.css` gives `.nav-link` the link colours and `dark-theme.css`
+  the dark one (`body .nav-link`). A block that colours its links with a rule of its own (`.my-panel a`) needs
+  `.my-panel .nav-link` beside it.
+- **An input group reaches every child.** 5.3 overlaps each child after the first by 1 px and squares the joined
+  corners of every child, where 4.6.2 named only the group's own items: something else inside a group restates its
+  margin and shape (the help icon does, in `help_tips.css`).
+- **A cursor on a `<button>` needs the weight of two.** Bootstrap gives every enabled button `cursor: pointer`
   through `button:not(:disabled)` and `[type="button"]:not(:disabled)`, both more specific than one class; IRIS's own
   (the help icon's `help`, the alert chips' `text`) are written `button.x, [type="button"].x` and load after Bootstrap.
 - **A field's validation state is 4.1.3's** (since `IRIS-NG-v2.26.1`): a field marked `.is-invalid` or `.is-valid`,
-  or inside a `.was-validated` form, only changes its border colour. Bootstrap 4.6 also widens such a field's right
-  padding with `!important` and draws an icon in it, so `bootstrap_compat.css` restates each kind of field's padding
-  with `!important` at the same or a higher weight - `.form-control` 1rem (`iris-theme.css`'s), `-sm` .5rem,
-  `.custom-select` 1.75rem, the sign-in form 12px, 0 on the select a picker hides - and gives a textarea its
-  own background back (`dark-theme.css` already clears every input's and select's). A new rule that gives a
+  or inside a `.was-validated` form, only changes its border colour. Bootstrap (4.6 and 5.3) also widens such a
+  field's right padding with `!important` and draws an icon in it, so `bootstrap_compat.css` restates each kind of
+  field's padding with `!important` at the same or a higher weight - `.form-control` 1rem (`iris-theme.css`'s),
+  `-sm` .5rem, `.form-select` 1.75rem, the sign-in form 12px, 0 on the select a picker hides - and gives a textarea
+  its own background back (`dark-theme.css` already clears every input's and select's). A new rule that gives a
   `.form-control` a right padding of its own needs a line beside them, such as
   `.my-field.form-control.is-invalid, .my-field.form-control.is-valid { padding-right: 2rem !important; }`, or the
   field takes its kind's padding while it is marked.
-- **What 4.1.3 did not draw, 4.6.2 does:** `spinner-border`, `custom-switch`, `modal-dialog-scrollable`, `text-wrap`,
-  `text-decoration-none` and the rest of 4.6's additions work as Bootstrap documents them.
+- **What IRIS does not use draws as Bootstrap 5.3 documents it** (`.btn-close`, `.form-floating`, `.form-range`,
+  ...); restyle it in a stylesheet of your own, loaded after `bootstrap_compat.css`.
 
 ### The theme is IRIS's own: `css/iris-theme.css` and `js/iris/theme.js`
 

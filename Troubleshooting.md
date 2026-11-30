@@ -69,10 +69,45 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A page of your own lost its spacing or badge colours, or a 404 for `dataTables.bootstrap4.min.js`, after IRIS-NG-v2.34.0
+
+Since `IRIS-NG-v2.34.0` Bootstrap's stylesheet is Bootstrap 5.3 too, and IRIS's own pages use Bootstrap 5's class
+names ([Development Guide](Development-Guide#bootstraps-stylesheet-is-53-drawn-as-413-drew-it)). A page, template or
+module of your own can meet these differences:
+
+- **Spacing, alignment, badge colours or a checkbox's look gone** - Bootstrap 4's class names that Bootstrap 5
+  dropped no longer exist, and nothing aliases them. Rename them: `ml-*` / `mr-*` / `pl-*` / `pr-*` to `ms-*` /
+  `me-*` / `ps-*` / `pe-*`; `float-left` / `-right` and `text-left` / `-right` to `-start` / `-end`;
+  `badge-<colour>` to `text-bg-<colour>` and `badge-pill` to `rounded-pill`; `custom-select` to `form-select`;
+  `font-weight-*` to `fw-*`; `text-monospace` to `font-monospace`; `sr-only` to `visually-hidden`; `btn-block` to
+  `d-block w-100`; `form-row` to `row gx-2`; `dropdown-menu-right` to `dropdown-menu-end`. A checkbox or switch drawn
+  as IRIS draws its own, in place of `custom-control custom-checkbox` / `custom-switch`:
+  `<div class="iris-check"><input type="checkbox" class="form-check-input" id="x"><label class="form-check-label" for="x">...</label></div>`
+  (add `form-switch` to the `div` for a switch).
+- **A button or text inside an input group sits apart from its field** - `.input-group-prepend` and
+  `.input-group-append` are gone: put the button or the `.input-group-text` in the `.input-group` itself, which joins
+  its children.
+- **Bold text a little bolder** - `.fw-bold` is Bootstrap 5's 700; IRIS's theme drew it at 600, which is
+  `fw-semibold` now.
+- **A 404 for `js/plugin/datatables/dataTables.bootstrap4.min.js` or `css/buttons.bootstrap4.min.css`** - IRIS's
+  layouts load `dataTables.bootstrap5.min.js`, and the pages with export buttons `css/buttons.bootstrap5.min.css`:
+  remove the old links, or load the new names on a page that uses no layout. A table's container class is
+  `dt-bootstrap5`, so a rule of yours on `.dt-bootstrap4` no longer matches.
+- **A tab or nav link of yours changed colour** - Bootstrap 5 colours `.nav-link` itself, and IRIS restates the nav
+  colours for it, so a `.nav-link` (a `<button class="nav-link">` too) inside a block whose links you colour with a
+  rule such as `.my-panel a { color: ... }` takes the nav colours: add `.my-panel .nav-link` to the rule.
+- **A Bootstrap 5 class IRIS does not use draws as Bootstrap 5.3 draws it** (`.btn-close`, `.form-floating`,
+  `.form-range`, ...). Kept as IRIS's own: `.close`, `.form-group` and `.placeholder` (Bootstrap 5's loading
+  placeholder of that name is undone). A `.form-check-input` keeps the browser's own checkbox, and Bootstrap 5's
+  gutter classes have no effect: rows keep the 30 px gutter (`gx-2` is IRIS's 10 px form row).
+
+The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.34.0 entry lists every rename.
+
 ### A 404 for `bootstrap.min.js`, or a dialog, menu or tooltip of your own stopped working, after IRIS-NG-v2.33.0
 
-Since `IRIS-NG-v2.33.0` Bootstrap's script is Bootstrap 5.3 ([Development Guide](Development-Guide#bootstraps-script-is-53-on-462s-stylesheet-bootstrap_defaultsjs));
-its stylesheet is still 4.6.2. A page, template or module of your own can meet these differences:
+Since `IRIS-NG-v2.33.0` Bootstrap's script is Bootstrap 5.3 ([Development Guide](Development-Guide#bootstraps-script-is-53-bootstrap_defaultsjs));
+its stylesheet was still 4.6.2 (5.3 since `IRIS-NG-v2.34.0`, above). A page, template or module of your own can meet
+these differences:
 
 - **A 404 for `js/core/bootstrap.min.js` or `js/core/popper.min.js`** - the files are gone, and `window.Popper`
   with them. IRIS's layouts load `js/core/bootstrap.bundle.min.js` (Popper 2 inside) and then
@@ -185,7 +220,7 @@ its next page load.
 
 A field of your own whose right padding comes from a stylesheet of yours takes the padding `bootstrap_compat.css`
 gives its kind while it is marked (Bootstrap 4.6 sets it with `!important`): restate yours as the
-[Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it) describes.
+[Development Guide](Development-Guide#bootstraps-stylesheet-is-53-drawn-as-413-drew-it) describes.
 
 ### A page or style of your own looks different, or a button's cursor changed, after IRIS-NG-v2.26.0
 
@@ -197,7 +232,7 @@ gives its kind while it is marked (Bootstrap 4.6 sets it with `!important`): res
 - **A cursor of your own on a button no longer shows** (the hand instead): Bootstrap 4.6 sets `cursor: pointer` on
   every enabled `<button>` and `[type="button"]` at a higher specificity than one class. Write the rule as
   `button.my-class, [type="button"].my-class`
-  ([Development Guide](Development-Guide#bootstraps-stylesheet-is-462-drawn-as-413-drew-it)).
+  ([Development Guide](Development-Guide#bootstraps-stylesheet-is-53-drawn-as-413-drew-it)).
 - **The browser's developer tools report `bootstrap.min.css.map` as missing:** the copied stylesheet names its source
   map, which IRIS does not serve - as for the other libraries copied from npm. Nothing on the page needs it.
 - **`modal-dialog-scrollable`, `spinner-border` or `custom-switch` in a page of yours** now works as Bootstrap 4.6
@@ -239,11 +274,13 @@ The [CHANGELOG](../blob/main/CHANGELOG.md)'s 2.25.0 entry lists every change.
 module of your own may meet:
 
 - **A 404** for `/static/assets/js/plugin/datatables/datatables.min.js`: every page layout but the guest portal's
-  already loads DataTables 3 (`dataTables.min.js`, `dataTables.bootstrap4.min.js` and the compatibility layer) -
+  already loads DataTables 3 (`dataTables.min.js`, `dataTables.bootstrap4.min.js` - `dataTables.bootstrap5.min.js`
+  since `IRIS-NG-v2.34.0` - and the compatibility layer) -
   remove the `<script>`. The same for `buttons.html5.min.js` and `buttons.colVis.min.js` (the copy, CSV and
   column-visibility buttons are part of `dataTables.buttons.min.js` now), `dataTables.group.min.js` (RowGroup is
   `dataTables.rowGroup.min.js`) and `dataTables.cellEdit.js`, and for the stylesheets `css/dataTables.buttons.min.css`
-  (now `css/buttons.bootstrap4.min.css`), `css/dataTables.select.min.css`, `css/dataTables.responsive.css` and
+  (then `css/buttons.bootstrap4.min.css`, `css/buttons.bootstrap5.min.css` since `IRIS-NG-v2.34.0`),
+  `css/dataTables.select.min.css`, `css/dataTables.responsive.css` and
   `css/dataTables.group.min.css` (now `css/datatables_compat.select.css`, `.responsive.css` and `.rowgroup.css`).
 - **`MakeCellsEditable is not a function`:** CellEdit is gone. A select with Confirm / Cancel in a cell is
   `IrisCellEdit.attach(table, {...})` from `js/iris/dt_cell_edit.js`
