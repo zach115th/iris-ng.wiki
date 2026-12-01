@@ -9,7 +9,7 @@ being closed, this is the page.
 | Dependency | Held at | Why |
 |---|---|---|
 | **PostgreSQL** | 17 | A major Postgres version is a data migration, not a dependency bump |
-| **jQuery** | 3.x | jQuery 4 removes APIs used in ~86 places, and the plugins IRIS loads must be checked on it |
+| **jQuery** | 4.x | A major removes APIs and nothing fails at build time: pages break one interaction at a time (4.x took one, `IRIS-NG-v2.35.0`) |
 | **Bootstrap** | 5.3.x | A major is a migration of the whole interface, not an update (the script took one to 5.3 in `IRIS-NG-v2.33.0`, the stylesheet in `IRIS-NG-v2.34.0`) |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
 | **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
@@ -38,23 +38,25 @@ forced by end of life; this one is not.
 
 ### jQuery
 
-Held at **3.x**. Bootstrap's script no longer stands in the way: Bootstrap 5.3 (since `IRIS-NG-v2.33.0`) does not
-depend on jQuery and adds its jQuery plugins only when jQuery is on the page. What remains:
+**jQuery 4.1** since `IRIS-NG-v2.35.0` (3.8.0 before), the classic build from the npm package `jquery`, served as
+`js/core/jquery.min.js`. The move was a migration, not an update. jQuery 4 removed helpers (`$.trim`, `$.isNumeric`,
+`$.isArray`, `$.parseJSON`, `$.isFunction`, ..., and `.sort()`, `.push()` and `.splice()` on a jQuery object), adds
+`px` to a bare number only for sizes, margins, paddings, border widths and offsets, removes an attribute set to
+`false`, and runs focus events in the browser's order. IRIS's calls were rewritten, and the tag widget
+(`js/plugin/tagsinput/suggesttag.js`, a plugin IRIS keeps a patched copy of) was patched: it sorted its suggestions
+on a jQuery object, which jQuery 4 no longer allows ([Development Guide](Development-Guide#jquery-is-41-what-it-removed-and-what-it-changes)). The
+plugins IRIS loads run on jQuery 4: select2 4.2 and jQuery UI 1.14 were compared on it in IRIS's own pages,
+jquery-validation declares it since 1.22.0, and DataTables 3 and Bootstrap 5.3 need no jQuery and add their jQuery
+plugins when it is on the page.
 
-- **The plugins IRIS loads must run on it** - select2, DataTables and jQuery UI are checked on jQuery 4 before it
-  moves.
-- **jQuery 4 removes APIs this codebase uses in roughly 86 places** — `.bind()`,
-  `$.proxy`, `$.trim`, `$.isFunction`, `$.isArray`, `.unbind()`, `$.parseJSON` and others,
-  before counting the bundled plugins.
+**Majors are held.** Nothing fails at build time: the bundle builds, ships and breaks in the browser one interaction
+at a time. A major moves as a migration, compared page by page with the release before it, with jQuery Migrate
+loaded to find any removed API still called. What jQuery 4 only deprecates still runs, and IRIS still uses it: the
+event shorthands (`.click(fn)`, `.submit()`, ...), `.hover()`, `.bind()` and `$.proxy()` (in jquery-ui-touch-punch,
+the touch adapter for jQuery UI's drags, unchanged since 2014), and the positional selectors (`:first`, `:eq()`); a
+later major may remove them.
 
-Nothing fails at build time. The bundle would build, ship, and break in the browser one
-interaction at a time. It moves as a migration of its own; Bootstrap's stylesheet, which was to go first, moved in
-`IRIS-NG-v2.34.0`.
-
-jQuery 3.8.0 (`IRIS-NG-v2.17.1`) is the last planned feature release of the 3.x line, which still receives critical
-fixes. It deprecates `push`, `sort`, `splice` and `jQuery.expr[":"]`, none of which IRIS's own code uses. Since
-`IRIS-NG-v2.25.0` it is served as `js/core/jquery.min.js`; the old name, `jquery.3.2.1.min.js`, held whichever 3.x
-the lockfile had.
+Before `IRIS-NG-v2.25.0` jQuery was served as `jquery.3.2.1.min.js`, a name that held whichever 3.x the lockfile had.
 
 ### Bootstrap
 

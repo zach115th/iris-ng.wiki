@@ -164,6 +164,33 @@ document.addEventListener('DOMContentLoaded', function() {
 
 Vanilla JS (`document.getElementById`, `fetch`, `MutationObserver`) is safe at IIFE top level.
 
+### jQuery is 4.1: what it removed and what it changes
+
+Since `IRIS-NG-v2.35.0` every page loads jQuery 4.1.0 as `js/core/jquery.min.js` (3.8.0 before). What a script of
+IRIS's, or of your own, has to know:
+
+- **The removed helpers throw.** `$.trim`, `$.isNumeric`, `$.isArray`, `$.parseJSON`, `$.type`, `$.isFunction`,
+  `$.isWindow`, `$.camelCase`, `$.nodeName`, `$.now` and `$.unique` are gone, and so are `.push()`, `.sort()` and
+  `.splice()` on a jQuery object. IRIS writes `String(x ?? '').trim()` where it called `$.trim(x)` - the same result
+  for every value its calls receive, `null` and `undefined` giving `''`. Use `Array.isArray()`, `JSON.parse()`,
+  `typeof` and `Date.now()` for the others, and sort elements as an array: `$($x.get().sort(cmp))`.
+- **`.css(property, number)` adds `px` only to sizes** - `width` / `height` and their min / max, margins, paddings,
+  border widths and `top` / `right` / `bottom` / `left`. For any other property a bare number is dropped as invalid
+  CSS: `.css('font-size', 12)` sets nothing, so IRIS writes `'12px'`.
+- **`.attr(name, false)` removes the attribute** - jQuery 3 wrote the string `"false"`. Write `.attr(name, 'false')`
+  to keep it, as the escalate dialog does for its button's `data-merge`.
+- **Focus events run in the browser's order**: blur, focusout, focus, focusin. jQuery 3 ran its own focusout before
+  blur and focusin before focus. IRIS's saves made when a field loses focus, and its dialogs' focus handling, behave
+  as before.
+- **Deprecated but still there:** the event shorthands (`.click(fn)`, `.submit()`, `.keyup()`, ...), `.hover()`,
+  `.bind()` / `.unbind()`, `$.proxy()` and the positional selectors (`:first`, `:eq()`, `:even`). IRIS still uses
+  them; in new code prefer `.on()` and `.first()` / `.eq()`.
+- **The tag widget is IRIS's patched copy.** `js/plugin/tagsinput/suggesttag.js` (Amsify Suggestags) called
+  `$.trim`, `$.isNumeric` and `.sort()` on a jQuery object; IRIS patches it in place and its header says how. A fresh
+  copy of the plugin from its author would break tag entry again.
+- **To check a page of your own,** load jQuery Migrate 4 (its unminified `jquery-migrate.js`) after jQuery while you
+  develop: it puts back what jQuery 4 removed and warns in the console at each call. IRIS does not ship it.
+
 ### Two navigation templates
 
 The header exists twice, and both are live:

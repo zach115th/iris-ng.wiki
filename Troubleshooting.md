@@ -69,6 +69,27 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### `$.trim is not a function`, or a size or attribute of your own changed, after IRIS-NG-v2.35.0
+
+Since `IRIS-NG-v2.35.0` jQuery is 4.1 ([Development Guide](Development-Guide#jquery-is-41-what-it-removed-and-what-it-changes)).
+A page, template or module of your own can meet these differences:
+
+- **`$.trim is not a function`** in the browser console (or `$.isNumeric`, `$.isArray`, `$.parseJSON`, `$.type`,
+  `$.isFunction`, ..., or `.sort is not a function` on a jQuery object) - jQuery 4 removed these helpers. Replace
+  them: `String(x ?? '').trim()`, `Array.isArray()`, `JSON.parse()`, `typeof`; sort elements as an array,
+  `$($x.get().sort(cmp))`.
+- **A size set from script no longer applies** - `.css('font-size', 12)` sets nothing: jQuery 4 adds `px` to a bare
+  number only for `width` / `height` and their min / max, margins, paddings, border widths and `top` / `right` /
+  `bottom` / `left`. Give the unit: `.css('font-size', '12px')`.
+- **An attribute you set to `false` is gone** - `.attr(name, false)` removes it (jQuery 3 wrote `"false"`): write
+  `.attr(name, 'false')`.
+- **A focus handler runs in another order** - jQuery 4 follows the browser: blur, focusout, focus, focusin. Code that
+  relied on focusin running before focus, or focusout before blur, sees the other order.
+
+To find every removed call at once, load jQuery Migrate 4 (the unminified `jquery-migrate.js`) after jQuery on the
+page while you test: it restores what jQuery 4 removed and warns in the console at each call. The
+[CHANGELOG](../blob/main/CHANGELOG.md)'s 2.35.0 entry lists the removed helpers.
+
 ### A page of your own lost its spacing or badge colours, or a 404 for `dataTables.bootstrap4.min.js`, after IRIS-NG-v2.34.0
 
 Since `IRIS-NG-v2.34.0` Bootstrap's stylesheet is Bootstrap 5.3 too, and IRIS's own pages use Bootstrap 5's class
