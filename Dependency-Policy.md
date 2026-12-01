@@ -11,7 +11,7 @@ being closed, this is the page.
 | **PostgreSQL** | 17 | A major Postgres version is a data migration, not a dependency bump |
 | **jQuery** | 4.x | A major removes APIs and nothing fails at build time: pages break one interaction at a time (4.x took one, `IRIS-NG-v2.35.0`) |
 | **Bootstrap** | 5.3.x | A major is a migration of the whole interface, not an update (the script took one to 5.3 in `IRIS-NG-v2.33.0`, the stylesheet in `IRIS-NG-v2.34.0`) |
-| **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
+| **Node** | 26 LTS | Build-time only; a major moves deliberately to the next LTS line (26 since `IRIS-NG-v2.37.0`) |
 | **Python** | 3.14 | A new minor version is an interpreter upgrade; the development container moves with the app image (3.14 since `IRIS-NG-v2.36.0`) |
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
 | **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
@@ -78,14 +78,20 @@ by page, element by element.
 
 ### Node
 
-Node alternates: even-numbered releases become LTS, odd-numbered ones are "Current" for
-about six months and then reach end of life without ever becoming LTS. An automated bump
-sees a higher number, not the support policy — Node 25 was already past end of life when
-it was first proposed.
+The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.13.1-alpine3.24`, named by
+its **patch release** on a named Alpine, as the Python stages are - a floating tag such as `node:26-alpine` drifts
+(a build keeps whatever it pulled first). Minor and patch releases still arrive as updates; a major is moved by
+hand, together with the development compose's `new-ui` service, the end-to-end CI job's `node-version` and the
+end-to-end tests' `@types/node`.
 
-Node is **build-time only** here: it compiles the UI bundle, and the runtime image contains
-no Node binary. A major bump has also been verified to produce byte-identical bundles, so
-tracking Current buys nothing. The project moves to the next LTS deliberately.
+Node is **build-time only** here: it compiles the UI bundle, and the runtime image contains no Node binary. Moving
+from 24 to 26 produced a byte-identical bundle - the same 689 files on Node 24.22.3, 24.23.0 and 26.13.1, and for
+arm64 on 24.23.0 and 26.13.1 - so tracking Current buys nothing. The project moves to the next LTS line
+deliberately.
+
+Odd-numbered majors up to 25 were "Current" for about six months and reached end of life without ever becoming
+LTS - Node 25 was already past end of life when an automated bump first proposed it. Node's release schedule gives
+27 an LTS phase (from 2027-10-20); a line is not adopted before it is LTS.
 
 ### Python
 
