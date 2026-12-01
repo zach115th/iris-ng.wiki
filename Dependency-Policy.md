@@ -591,7 +591,12 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   eslint's own output — the same files linted with the same findings — and every pattern of the
   eslint configuration matched against every path of the tree, fully and partially, with the
   same result under both versions. The override was removed in `IRIS-NG-v2.16.0`, once eslint
-  10.15 required minimatch 11 itself: npm resolves the same tree without it.
+  10.15 required minimatch 11 itself: npm resolves the same tree without it. 11.0.10
+  (`IRIS-NG-v2.35.1`, past the 11.0.9 the update proposed) stops an options object carrying a
+  `__proto__` key from poisoning the matcher cache shared by every later caller of the same
+  pattern. eslint passes its own options, so the same two controls were run again on 11.0.8,
+  11.0.9 and 11.0.10 (identical), with the advisory's own case poisoning the cache on the first
+  two and not on the third.
 - `vite` (`IRIS-NG-v2.13.2`) carried a critical advisory (GHSA-p4f5-76q4-ffq7) that only a Vite
   *development server* exposed to the network could hit; IRIS builds with `vite build` and never
   runs one. The grouped update proposed 8.3.6, which still had it - the fix, 8.3.7, was already
@@ -599,6 +604,18 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   (`npm audit` and OSV did not list it yet). The advisory's own steps, run against a development
   server bound to localhost, read a file outside the project on 8.3.5 and 8.3.6 and were refused on
   8.3.7.
+- `cross-spawn` (`IRIS-NG-v2.35.1`) is how eslint starts npm and npx. Its three advisories
+  (GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f, GHSA-m6qr-m48x-3xhh) are Windows-only: an argument
+  passed to a batch file such as `npm.cmd`, or to a command that is not a plain name, could break
+  out of its quoting and run commands, a `%VAR%` in one could be expanded, and backslashes before
+  a double quote could split one. The alert named 7.1.0, which fixes the first and third; the
+  second is fixed in 7.1.1, so the lockfile takes 7.1.2 - the `vite` lesson again. eslint loads
+  cross-spawn on every run but calls it only for `--init`, `--mcp`, `--inspect-config` and
+  `--env-info`: a trace of the calls, not the imports, showed `npm run lint` making none, and the
+  image build never lints. The control ran on Windows against a stand-in `npm.cmd` that forwards
+  `%*` as the real one does: eslint's own argument shapes arrive unchanged on 7.0.6, 7.1.0 and
+  7.1.2, while the advisories' inputs break out, expand or split on 7.0.6, the quoted command
+  still breaks out on 7.1.0, and none does on 7.1.2.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
 control applies.
