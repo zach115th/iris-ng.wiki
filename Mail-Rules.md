@@ -87,6 +87,7 @@ entry, so every AI-touched alert is auditable after the fact.
 | Symptom | Likely cause |
 |---|---|
 | Test IMAP fails, settings look right | Wrong port/TLS combination, or the provider requires an app-specific password |
+| Test SMTP says `certificate verify failed` after `IRIS-NG-v2.36.0` | The mail server's certificate authority lacks an extension Python 3.13+ requires - see [Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360) |
 | Messages arrive but no alerts | No create rule matched — check the ingest log's *matched nothing* entries and loosen conditions |
 | A rule that should match doesn't | Regular expression error — rules fail closed, so a bad pattern matches nothing. Test the regex outside first |
 | The same mail keeps being ignored | An ignore rule above it matches first — rules are ordered, first match wins |

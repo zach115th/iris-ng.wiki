@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.35.1`, appVersion `IRIS-NG-v2.35.1`).
+(chart `1.36.0`, appVersion `IRIS-NG-v2.36.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.35.1
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.35.1
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.36.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.36.0
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.35.1/iris-web-1.35.1.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.36.0/iris-web-1.36.0.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -302,6 +302,12 @@ migration.
 
 **Chart `1.35.1`** changes only the image version (a dependency update for the UI's linter: cross-spawn 7.1.2,
 ESLint 10.16.0); nothing in your values changes, and there is no migration.
+
+**Chart `1.36.0`** changes only the image version (Python 3.14 in the app, the worker and the AI worker); nothing
+in your values changes, and there is no migration. Python 3.13 and later check outbound certificates more
+strictly: a mail server, MISP, identity provider or AI backend behind a certificate authority of your own may need
+new certificates
+([Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)).
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 

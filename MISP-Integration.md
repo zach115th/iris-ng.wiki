@@ -108,7 +108,10 @@ Navigate to `/manage/modules` → **IrisMISPSync** → Configure:
 
 If your MISP uses a self-signed certificate, disable **Verify TLS** in the module config.
 This skips MITM protection — acceptable for internal/lab use. For stricter environments,
-add the MISP CA to the `app` and `worker` container trust stores.
+add the MISP CA to the `app` and `worker` container trust stores; since `IRIS-NG-v2.36.0` (Python 3.14) that
+authority's certificates must carry RFC 5280's extensions, or the connection is refused
+([Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)).
+A self-signed MISP certificate with no authority is accepted as before.
 
 ### Troubleshooting
 

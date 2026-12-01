@@ -69,6 +69,49 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### `certificate verify failed` from a mail server, MISP, an identity provider or an AI backend after IRIS-NG-v2.36.0
+
+Since `IRIS-NG-v2.36.0` IRIS runs on Python 3.14 ([Dependency Policy](Dependency-Policy#python)), and Python 3.13
+and later check a server's certificate against more of RFC 5280. A connection IRIS verifies is refused when the
+server's certificate chain has:
+
+- a certificate authority without a key usage extension - `CA cert does not include key usage extension`;
+- a certificate authority without a subject key identifier - `Missing Subject Key Identifier`;
+- a certificate authority whose basic constraints are not marked critical - `Basic Constraints of CA cert not
+  marked critical`;
+- a server certificate without an authority key identifier - `Missing Authority Key Identifier`.
+
+This reaches outgoing mail (SMTP with TLS or STARTTLS) and every connection IRIS makes with verification on:
+MISP (with **Verify TLS** checked), OpenID Connect, the AI backends, the CVE lookup and the update check.
+Certificates from public authorities such as Let's Encrypt carry these extensions, and a self-signed server
+certificate (one certificate and no authority, as `openssl req -x509` makes it) is accepted as before. LDAP
+sign-in is not affected: IRIS gives ldap3 a TLS version, and ldap3 then builds its own check.
+
+**Where the reason shows.** **Server settings → Mail → Test SMTP** prints it. A refused OpenID Connect sign-in is
+logged as `OIDC sign-in refused: discovery failed: SSLError`, without the reason. The app container makes the
+connections, so ask from there - with the address of the server in question:
+
+```bash
+docker exec iriswebapp_app python -c "import requests; requests.get('https://idp.example.org/')"
+```
+
+The error ends with the reason (for example `certificate verify failed: Missing Authority Key Identifier`).
+
+**The fix** is new certificates from that authority, with the extensions: on the authority's own certificate
+`basicConstraints = critical, CA:true`, `keyUsage = critical, keyCertSign, cRLSign` and
+`subjectKeyIdentifier = hash`; on the server's certificate `authorityKeyIdentifier = keyid` (OpenSSL's
+configuration names). For a lab MISP, unchecking **Verify TLS** still works, and skips the check altogether.
+2.36.0 has no migration, so going back to 2.35.1 restores 3.12's check while the certificates are reissued.
+
+### A module of your own fails with `No module named 'cgi'` after IRIS-NG-v2.36.0
+
+Since `IRIS-NG-v2.36.0` IRIS runs on Python 3.14. Python 3.13 removed old modules from the standard library
+(PEP 594): `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `nntplib`, `ossaudiodev`,
+`pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu` and `xdrlib`, and `lib2to3`; Python 3.14 removed, among others,
+`ast.Num` / `ast.Str`, `pkgutil.find_loader()` and `urllib.request.URLopener`. A module of your own that uses one
+fails to load (`ModuleNotFoundError`) or raises `AttributeError`. Python's *What's New in Python 3.13* and *3.14*
+name the replacements, and a package you install into the image yourself needs a build for Python 3.14.
+
 ### `$.trim is not a function`, or a size or attribute of your own changed, after IRIS-NG-v2.35.0
 
 Since `IRIS-NG-v2.35.0` jQuery is 4.1 ([Development Guide](Development-Guide#jquery-is-41-what-it-removed-and-what-it-changes)).
@@ -1039,7 +1082,9 @@ configuration and connectivity are correct and TLS trust is the only blocker.
 1. Uncheck **Verify TLS** in the module configuration under `/manage/modules`. Read
    per-call, so no restart is needed. Skips MITM protection — reasonable on an internal
    lab MISP, not on anything crossing a network you do not control.
-2. Add the MISP CA to the `app` and `worker` container trust stores.
+2. Add the MISP CA to the `app` and `worker` container trust stores. Since `IRIS-NG-v2.36.0` that authority's
+   certificates must also carry RFC 5280's extensions
+   ([above](#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)).
 
 ### Export STIX fails and the browser says "Site wasn't available"
 
@@ -1204,7 +1249,10 @@ docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"
 
 The request comes from the app container, not the browser, so check that the app container
 can reach the issuer and trusts its certificate (a provider on a private CA needs that CA in
-the bundle `requests` uses, named by `REQUESTS_CA_BUNDLE`). `OIDC_ISSUER_URL` must be the issuer
+the bundle `requests` uses, named by `REQUESTS_CA_BUNDLE`, and since `IRIS-NG-v2.36.0` that CA's certificates need
+RFC 5280's extensions -
+[`certificate verify failed` ... after IRIS-NG-v2.36.0](#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)
+says how to read the reason). `OIDC_ISSUER_URL` must be the issuer
 exactly as the document writes it, a trailing `/` aside; Microsoft Entra ID's `common` and
 `organizations` addresses name a template issuer and are refused — use the tenant's issuer
 (see [Single Sign-On](Single-Sign-On#what-iris-checks-at-sign-in)).

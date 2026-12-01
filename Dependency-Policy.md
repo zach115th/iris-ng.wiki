@@ -12,7 +12,7 @@ being closed, this is the page.
 | **jQuery** | 4.x | A major removes APIs and nothing fails at build time: pages break one interaction at a time (4.x took one, `IRIS-NG-v2.35.0`) |
 | **Bootstrap** | 5.3.x | A major is a migration of the whole interface, not an update (the script took one to 5.3 in `IRIS-NG-v2.33.0`, the stylesheet in `IRIS-NG-v2.34.0`) |
 | **Node** | 24 LTS | Odd-numbered Node releases never get an LTS phase |
-| **Python** | 3.12 | A new minor version is an interpreter upgrade; the development container moves with the app image |
+| **Python** | 3.14 | A new minor version is an interpreter upgrade; the development container moves with the app image (3.14 since `IRIS-NG-v2.36.0`) |
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
 | **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
@@ -89,19 +89,28 @@ tracking Current buys nothing. The project moves to the next LTS deliberately.
 
 ### Python
 
-The app image runs `python:3.12-slim` (its build stage `python:3.12`); both tags follow 3.12's
-patch releases. A new minor version (3.13, 3.14, ...) is an interpreter upgrade, not a tag
-bump: the vendored report generator and wheels below are exercised only when the
-app boots and builds a report, and compiled extensions need wheels for the new interpreter, so
-a green build proves nothing. It is adopted deliberately, with the full boot, report and
-GraphQL checks.
+The app image runs Python 3.14 since `IRIS-NG-v2.36.0` (3.12 before): `python:3.14.10-slim-trixie`, with its
+build stage on `python:3.14.10-trixie`. Both stages name the same **patch release**, so a rebuild gets the same
+interpreter - a minor tag such as `python:3.14` drifts (a build keeps whatever it pulled first), and the Python
+environment built in the first stage must run on the interpreter of the second. Patch releases still arrive as
+updates, for both stages at once.
 
-The development container (`.devcontainer/`) runs **the same interpreter as the app image**.
-One on a different interpreter fails, or passes, for reasons production will not reproduce:
-it once sat on 3.9 long enough to stop importing the app at all. Proposals to move it on its
-own (3.13, and 3.15 in `IRIS-NG-v2.8.8`) are declined, Dependabot ignores minor and major
-updates for both the `python` and the `devcontainers/python` images, and the development
-container's `FROM` line changes in the same commit as the app image's.
+A new minor version (3.15, ...) is an interpreter upgrade, not a tag bump: the vendored report generator and
+wheels below are exercised only when the app boots and builds a report, compiled extensions need wheels for the
+new interpreter, and the standard library changes under the code, so a green build proves nothing. It is
+adopted deliberately, with the full boot, report and GraphQL checks; 3.14 was compared with 3.12 on the same code
+- the installed packages, the database migrations, the API's replies, the suites, the server-rendered pages,
+the reports, the mail IRIS sends and reads, the datastore's zips and OpenID Connect sign-in. Python 3.13 and later
+check server certificates more strictly
+([Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)).
+
+The development container (`.devcontainer/`) runs **the same interpreter as the app image**
+(`devcontainers/python:3.14-trixie`; its tags name the minor version only) and is built from its own
+Dockerfile. One on a different interpreter fails, or passes, for reasons production will not reproduce: it once
+sat on 3.9 long enough to stop importing the app at all. Proposals to move it on its own (3.13, and 3.15 in
+`IRIS-NG-v2.8.8`) are declined, Dependabot ignores minor and major updates for both the `python` and the
+`devcontainers/python` images, and the development container's `FROM` line changes in the same commit as the
+app image's.
 
 ### marshmallow
 
@@ -287,7 +296,7 @@ optional unzipped uploads, which the workflow does not use.
 ## Kept current
 
 Everything else tracks its latest release, including `alembic`, `Flask` and its extensions,
-`cryptography`, `requests`, the nginx base image, Python's 3.12 patch releases, and celery (5.7 since
+`cryptography`, `requests`, the nginx base image, Python's 3.14 patch releases, and celery (5.7 since
 `IRIS-NG-v2.18.0`, see [celery](#celery)).
 Dependency updates arrive grouped (Python, npm, GitHub Actions, base images, the compose
 files' images), are applied

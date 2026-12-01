@@ -227,7 +227,9 @@ Note the distinct `OIDC_IRIS_*` names — this mode does not reuse the `OIDC_*` 
 container stops rather than starting with degraded auth. If the app exits immediately
 after enabling `oidc_proxy`, check the log for `OIDC ERROR` before suspecting anything
 else — an unreachable IdP or an untrusted TLS chain both land here. Set `TLS_ROOT_CA` to
-a CA bundle path if your IdP uses an internal CA.
+a CA bundle path if your IdP uses an internal CA. Since `IRIS-NG-v2.36.0` (Python 3.14) an internal CA's
+certificates must also carry RFC 5280's extensions
+([Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360)).
 
 ---
 
