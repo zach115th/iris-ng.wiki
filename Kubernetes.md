@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.37.2`, appVersion `IRIS-NG-v2.37.2`).
+(chart `1.37.3`, appVersion `IRIS-NG-v2.37.3`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.37.2
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.37.2
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.37.3
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.37.3
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.37.2/iris-web-1.37.2.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.37.3/iris-web-1.37.3.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -318,6 +318,9 @@ changes, and there is no migration.
 **Chart `1.37.2`** changes only the image version (the IMAP mail poller checks the mail server's certificate); nothing
 in your values changes, and there is no migration. A mail server whose certificate comes from an authority of your own
 needs that authority trusted, through `SSL_CERT_FILE` ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
+
+**Chart `1.37.3`** changes only the image version (a security fix for .docx reports); nothing in your values changes,
+and there is no migration.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 

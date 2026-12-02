@@ -69,6 +69,33 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A report leaves an image out, or copied text holds an invisible character, after IRIS-NG-v2.37.3
+
+Since `IRIS-NG-v2.37.3` a `.docx` report adds an image from the case's Markdown only when the image is stored in the
+report's own case's datastore and the Markdown names it by the datastore's link - absolute
+(`https://<IRIS>/datastore/file/view/<id>?cid=<case>`) or relative (`/datastore/file/view/<id>?cid=<case>`). Before, the
+server fetched any web address, read any path on its own disk and copied any case's datastore file. Any other image is
+left out, and a one-line note takes its place:
+
+- `only an image stored in this case's datastore is added to a report` - a web address (it is not fetched), a path on
+  the server, or a link that is no datastore link;
+- `the image is stored in another case's datastore` - the link names another case;
+- `the image is not in this case's datastore` - the file is not one of this case's files;
+- `the image's file is missing on the server`;
+- `the image could not be read` - the file is no image the report can add; before 2.37.3 this made the whole report
+  fail.
+
+**The fix** is to upload the image to the case's datastore and name it by its link. The app's log has a `Report image
+not included` line for each image left out, with its address. The datastore's *Markdown link* puts a size after the
+address (`=60%x40%`), which the report's Markdown does not read as an image - the line shows as text: leave the size out
+for an image the report must carry. **Generate in Safe Mode** leaves every image out; before 2.37.3 the button sent a
+parameter the report routes do not read, so it generated the same report as **Generate**.
+
+**An invisible character before a `{`.** Since 2.37.3 a report prints case content as text: a zero-width space (U+200B)
+follows the `{` of anything that looks like a template tag (`{{`, `{%`, `{#`), so a `{{AI_PROMPT: ...}}` placeholder
+or a `{{ 7*7 }}` reads as written instead of being run - or, for the placeholder, making the report fail. Text copied
+out of the report keeps that character. The template's own tags are untouched.
+
 ### Test IMAP says `certificate verify failed`, or mail stops arriving, after IRIS-NG-v2.37.2
 
 Since `IRIS-NG-v2.37.2` the IMAP connection - the mail poller and **Server settings → Mail → Test IMAP** - checks

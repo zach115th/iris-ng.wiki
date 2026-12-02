@@ -322,6 +322,20 @@ percent-encoded outside RFC 3986's reserved characters and `%`, then HTML-escape
 alignment). A new override, or a new mistletoe version, gets the same check: put a double quote into every attribute
 it writes and parse the output, rather than reading the template.
 
+### A `.docx` report is rendered again: case content is printed as text
+
+docx_generator renders a report, saves it, and renders the result again while any paragraph still holds `{{ }}` or
+`{% %}` - so that a sub-document a template inserts (`addSubDocument`) can carry tags of its own. That second pass also
+read every case value the first pass had printed, so case content ran as template code; and before each pass docxtpl
+removes the XML tags between a `{` and a following `{`, `%` or `#`, so a tag split across Markdown runs, table cells or
+two neighbouring values was joined first. Since `IRIS-NG-v2.37.3` reports render through `IrisDocxGenerator`
+(`iris_engine/reporter/report_render.py`), which gives every pass's Jinja environment a `finalize`: each printed value
+gets a zero-width space after any `{` a tag could start from - before `{`, `%` or `#`, across XML tags in Markup (the
+markdown filter's runs) and in docxtpl's `RichText`, and at the end of the value. The template's own tags and
+sub-documents are untouched. A new way to print values into a report goes through that `finalize`, and a template
+function never takes a path or a URL from case content. Report images: `ImageHandler` adds only a datastore file of the
+report's own case and writes a note in place of anything else.
+
 ### A standard-library TLS client checks only what its context asks
 
 `imaplib.IMAP4_SSL()` given no context builds one that checks neither the server's certificate nor its host name:
@@ -1486,6 +1500,8 @@ what to change before exposing an instance, and the review history.
 | Render analyst Markdown through `render_markdown_safe`, never bare `mistletoe` | `safe_markdown.py` |
 | A Markdown renderer override escapes every attribute it writes (an image's `src` was written raw until 2.37.1) | `safe_markdown.py` |
 | A standard-library TLS client passes `ssl.create_default_context()` (the IMAP poller passed none until 2.37.2) | `mail_client.py`, `mail_sender.py` |
+| A `.docx` report prints case values through `IrisDocxGenerator`'s `finalize`; a value is never rendered as a template | `report_render.py` |
+| A report image comes only from the report's own case's datastore | `ImageHandler.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
 | Check sign-in before anything reads the request body | `access_controls.py` |
