@@ -16,7 +16,7 @@ carry them.
 ## Defining the flags
 
 **Settings → Asset Flags** (`/manage/asset-flags`, in the Manage IRIS rail after Custom
-Attributes; server administrators) lists the flags in the order every page uses. Each flag
+Attributes; server administrators and, since `IRIS-NG-v2.39.0`, `asset_flags_manage`) lists the flags in the order every page uses. Each flag
 has:
 
 | Field | Meaning |
@@ -30,7 +30,8 @@ has:
 
 Rows move up and down to reorder. Deleting a flag removes it from every asset; the
 history keeps its name. Each row says how many assets carry the flag, across every case; since
-`IRIS-NG-v2.16.10` only server administrators receive those counts.
+`IRIS-NG-v2.16.10` only server administrators receive those counts, and since `IRIS-NG-v2.39.0` holders of
+`asset_flags_manage`.
 
 **Load preset** adds a ready-made set. Only the flags whose name is still free are added;
 nothing existing is changed or removed.
@@ -78,8 +79,9 @@ places:
 
 ## Access
 
-No new permission bit. The list of flags is administration (server administrators
-define, reorder, delete and load presets; anyone signed in can read it). Flags on an
+Defining the flags is administration: server administrators and, since `IRIS-NG-v2.39.0`, holders of
+`asset_flags_manage` define, reorder, delete and load presets; anyone signed in can read the
+list. Flags on an
 asset follow case access: read access to see them and their history, full access to set
 or remove them — without it the Flags row shows no **+ Flag** and no cross.
 

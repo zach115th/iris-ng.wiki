@@ -62,6 +62,18 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.39.0
+
+Migration `d8a3f5c1e7b2`. Group permissions of their own for the newer features, and war-room roles carried by teams and guests (GitHub issue #196). `server_administrator` still passes every check below; a `*_write` permission also reads.
+
+| Family | Notes | Page |
+|---|---|---|
+| Permissions | Thirteen new names in a group's `group_permissions` (`0x1000` - `0x1000000`): `war_rooms_create`, `war_rooms_read_all`, `mail_rules_read`, `mail_rules_write`, `clustering_rules_read`, `clustering_rules_write`, `investigation_flows_read`, `investigation_flows_write`, `vulnerabilities_delete`, `customer_assets_manage`, `asset_flags_manage`, `tutorials_manage`, `banners_manage`. A route without its permission answers 403 | [Security](Security#secure-by-default) |
+| War rooms | `POST /api/v2/war-rooms` and `POST /api/v2/war-rooms/promote-cluster` need `war_rooms_create`. With `war_rooms_read_all`, `GET /api/v2/war-rooms` lists every room (`can_manage` false where the caller is no lead) and a room the caller is not in opens as for an observer, `reads_only: true`; any other method there is a 403 | [War Rooms](War-Rooms#membership-roles-statuses) |
+| Room roles | A member row carries `role` (their own), `team_role` (the highest role their teams carry), `team_role_from` (those teams' names) and `effective_role` (the one they act with; also the room's `my_role`). A team carries `role`; `PUT /api/v2/war-rooms/<id>/teams/<team_id>/role` `{role: lead \| responder \| observer \| null}` (a lead). A team that carries a role refuses a change of its members or guests, or its deletion, from anyone but a lead (400) | [War Rooms](War-Rooms#membership-roles-statuses) |
+| Guests | A guest carries `role` (`observer` or `responder`) and `effective_role` (raised by a team, never above responder). `POST /api/v2/war-rooms/<id>/guests` takes `role` (responder when left out; anything else is a 400); `PUT /api/v2/war-rooms/<id>/guests/<guest_id>/role` `{role}` (a lead). An observer guest's change is a 400 (Insufficient room role) | [Guest Portal](Guest-Portal#what-a-guest-is) |
+| Feature routes | Mail rules, the ingest log and Poll now (`mail_rules_*`; the IMAP / SMTP test stays a server administrator's), clustering rules and backfill (`clustering_rules_*`), investigation flows, test and deploy (`investigation_flows_*`), vulnerability merge and delete (`vulnerabilities_delete`; the catalogue vocab's `can_merge`), the registry's delete, import and scan (`customer_assets_manage`), asset-flag management and `?counts=true` (`asset_flags_manage`; the vocab's `can_manage`), `/api/v2/manage/tutorials*` (`tutorials_manage`), `/manage/banners/*` (`banners_manage`) | [Security](Security#secure-by-default) |
+
 ## Changed in IRIS-NG-v2.38.1
 
 No migration. A room member's `/decision` message enters the decision register as it is posted (GitHub issue #208):

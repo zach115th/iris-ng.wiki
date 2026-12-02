@@ -7,7 +7,8 @@ happen on every alert of a given kind — not to gate anyone.
 
 ## Defining a flow
 
-Flows live at **Settings → Investigation flows**. A flow is:
+Flows live at **Settings → Investigation flows** (since `IRIS-NG-v2.39.0` read with `investigation_flows_read` and
+changed, tested and deployed with `investigation_flows_write`, besides server administrators). A flow is:
 
 - **Ordered steps**, each optionally marked **required**.
 - **Conditions** deciding what it attaches to — the same condition builder

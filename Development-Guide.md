@@ -1721,6 +1721,29 @@ refuses (membership, settings, publish, correlation, exports, AI); everything el
 page renders for a guest exactly as for a responder, with case deep links turned into
 text because a guest holds no case session.
 
+### A war-room role is the effective one, from `_resolve`
+
+Since `IRIS-NG-v2.39.0` the war-rooms blueprint's `_resolve(room_id, min_role, guests)` answers with the role the
+caller ACTS with: a member's own role raised by the roles of their teams (`effective_user_role`), a guest's own
+role (observer / responder) raised by theirs and capped at responder (`effective_guest_role`), a server
+administrator's `lead` in a room they are not in, and `observer` for a non-member holding `war_rooms_read_all`,
+who may only GET (`flask.g.room_reads_only`). Pass that role on - to the business layer and to the page's
+`my_role` - and never re-read `WarRoomMember.role` for a permission decision: it is the member's own role only.
+Last-lead protection, and a tutorial's clean-up of the war room it opened, count own roles. A team that carries a role is a lead's to change
+(`_assert_team_change`, `actor_role`): a team change that skips it lets a responder raise themselves.
+
+### A permission of its own: any-of decorators, and two helpers of the same name
+
+`ac_api_requires(*permissions)`, `ac_requires(*permissions)` and `ac_room_api_requires(*permissions)` pass when
+the caller holds ANY of them: a feature's permission goes beside `Permissions.server_administrator`, so
+administrators keep it. The template's `user_has_perm(*permissions)` is any-of too, but
+`iris_engine.access_control.utils.ac_current_user_has_permission(permission)` takes ONE permission - two of them
+raise a `TypeError` (a 500); join two calls with `or`. A new bit appears in Manage -> Groups by itself (the
+group form lists `Permissions`); the built-in Administrators and Analysts groups are reset to their masks at
+every start, every other group keeps what it holds - so a permission for something everyone could do needs a
+migration granting it to the existing groups (`d8a3f5c1e7b2` does it for `war_rooms_create`). A help-glossary
+term holds at most 24 items: `access.permissions` lists a read / write pair as one.
+
 ### A provider adapter returns the chat-completions envelope, nothing else changes
 
 Twenty orchestrators read `choices[0].message.content` and `finish_reason`. A new backend

@@ -69,6 +69,15 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A user can no longer create a war room, or a Settings page is refused, after IRIS-NG-v2.39.0
+
+Since `IRIS-NG-v2.39.0` creating a war room needs the `war_rooms_create` permission, and the mail, clustering
+and investigation-flow rules, asset flags, tutorials, banners, vulnerability merge / delete and the registry's
+delete, import and scan have permissions of their own. The update gave `war_rooms_create` to every group that
+existed; a user in no group holds no permission, and a group created afterwards has only what is ticked. Grant
+the permission in **Manage -> Groups**; the user sees it at their next sign-in, or after **Refresh access** in
+**My settings**. Server administrators are not affected.
+
 ### A report leaves an image out, or copied text holds an invisible character, after IRIS-NG-v2.37.3
 
 Since `IRIS-NG-v2.37.3` a `.docx` report adds an image from the case's Markdown only when the image is stored in the
@@ -922,6 +931,23 @@ every compromised asset, flagged or not; combine it with the flag picker to find
 not done yet.
 
 ## War rooms
+
+### "Only a lead can change a team that carries a room role."
+
+Since `IRIS-NG-v2.39.0` a lead can give a team a room role, and its members act with it when it is higher than
+their own - so only a lead may change who is in such a team, delete it or change its role. A team without a
+role keeps the old rule: responders and guests manage it.
+
+### A guest cannot post: "Insufficient room role"
+
+The guest is an observer (since `IRIS-NG-v2.39.0`): the lead chose **Observer** at the invitation or with **Make
+observer**. A lead makes them a responder with **Make responder** in the members list, or puts them in a team
+that carries the responder role.
+
+### "You can read this room but are not a member of it: a lead can add you."
+
+The user reads the room through the `war_rooms_read_all` permission (since `IRIS-NG-v2.39.0`), which opens every
+room for reading and changes nothing in any of them. To take part they need to be a member: a lead adds them.
 
 ### A copy from the Scope tab asks you to confirm that it "spans N customers"
 

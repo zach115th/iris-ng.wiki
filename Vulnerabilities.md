@@ -59,12 +59,13 @@ cve.org* turns lookups off for an air-gapped deployment (on by default).
 
 ### Merging and deleting
 
-Two entries for the same issue are **merged** by a server administrator (*Merge into…*
+Two entries for the same issue are **merged** by a server administrator or (since `IRIS-NG-v2.39.0`) a
+holder of `vulnerabilities_delete` (*Merge into…*
 on the entry): its findings and war-room tracking move to the target; where the target
 already has a finding on the same asset the two are folded into the target's (the merged
 finding's status and notes are appended to its notes); the merged identifier and its
 aliases become aliases of the target, and the merged entry is deleted. A merge cannot be
-undone. Deleting an entry is also for server administrators.
+undone. Deleting an entry needs the same.
 
 ## Findings
 
@@ -151,7 +152,7 @@ No new permission bit:
 | Action | Who |
 |---|---|
 | Read, add and edit catalogue entries; *Fill* / *Sync from cve.org* | every signed-in user |
-| Merge and delete entries | server administrators |
+| Merge and delete entries | server administrators and (since `IRIS-NG-v2.39.0`) `vulnerabilities_delete` |
 | List a case's findings | read access to the case |
 | Record, change or delete a case finding | full access to the case |
 | Registry findings | access to the entry's customer |

@@ -10,7 +10,8 @@ organisation's incident lead, a partner agency's liaison — who take part in on
 nothing else. A guest is not a user account. They never see the login page, hold no
 permissions, have no case access of their own, and cannot reach any page or API outside
 the room they were invited to. Inside the room they take part at the same level as a
-responder, and they see the cases the room's leads have attached, read-only. They enter
+responder - or, since `IRIS-NG-v2.39.0`, only read as an observer when the lead invites them so - and
+they see the cases the room's leads have attached, read-only. They enter
 through the **guest portal**, a stripped-down view of the room, reached through a
 Cloudflare tunnel that exposes only that portal.
 
@@ -22,13 +23,15 @@ Cloudflare tunnel that exposes only that portal.
 | Signs in at | `/login` (password, MFA, SSO) | the portal, with email + password |
 | Sees | the whole product per their permissions | one war room, in the portal layout |
 | Case data | per case ACL | every case attached to the room, read-only, through the room only |
-| Room role | lead / responder / observer | responder level, never lead |
+| Room role | lead / responder / observer | responder or (since `IRIS-NG-v2.39.0`) observer, never lead; a team's role raises it to responder at most |
 | Ends | account deactivation | expiry (14 days by default), revoke, or the room closing |
 
 Archiving a room does not end a guest's access (since `IRIS-NG-v2.12.0`; see
 [Categories and archive](War-Rooms#categories-and-archive)).
 
-A guest does what a responder does with the room's own content: read and post in the
+A guest is a responder unless the lead chose **Observer** at the invitation or later (**Make observer** /
+**Make responder** in the members list, since `IRIS-NG-v2.39.0`); an observer guest reads the room and posts
+nothing. A responder guest does what a responder does with the room's own content: read and post in the
 stream (threads, pins, decisions and notes included; since `IRIS-NG-v2.10.0` also editing and
 deleting its own messages, reacting, attaching files, creating topics and following threads,
 each reply arriving by email), create polls and close their own,

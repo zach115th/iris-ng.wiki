@@ -31,7 +31,14 @@ where it always was, on the case.
 
 - **Roles**: *lead* > *responder* > *observer*. The last lead cannot be removed or
   demoted; anyone but the last lead can leave on their own. Adding a member notifies
-  them ([Notifications](Notifications)).
+  them ([Notifications](Notifications)). Since `IRIS-NG-v2.39.0` a lead can give a [team](#the-stream)
+  a room role: its members act with the highest of their own role and their teams', and
+  the members list shows it ("lead via @ops").
+- **Who creates and who reads** *(since `IRIS-NG-v2.39.0`)*: creating a room - or promoting a
+  correlation group into one - needs the `war_rooms_create` permission, which every group had
+  when it came. `war_rooms_read_all` lists every room and opens any of them as an observer
+  who changes nothing (no message, reaction or vote); a lead adds that user to let them take
+  part. A server administrator who is not a member still acts as the room's lead.
 - **Statuses**: *open*, *active*, *standby*, *closed*. Only a closed room is read-only.
   Closing a room that was promoted from a correlation group frees that group to be
   promoted again.
@@ -43,7 +50,8 @@ where it always was, on the case.
 - **Guests** *(since `IRIS-NG-v2.4.0`)* Outside participants — the affected
   organisation's lead, a partner liaison — can be invited into one room without becoming
   IRIS-NG users. They sign in through the guest portal with email and password, take part
-  at responder level on the room's own content (stream, polls, room tasks, room notes,
+  as responders - or, since `IRIS-NG-v2.39.0`, read only as observers when the lead invites them
+  so - on the room's own content (stream, polls, room tasks, room notes,
   SitRep drafts, room timelines, teams, ICS forms, and since `IRIS-NG-v2.12.0` the [datastore](#datastore)
   apart from copying to a case; since `IRIS-NG-v2.10.0` they read the Decisions and Board
   tabs and change nothing, and get no Scope tab), see every attached case read-only
@@ -174,7 +182,10 @@ In the chat:
   Messages highlight the mentions that resolved (since `IRIS-NG-v2.2.0`); the same palette
   now sits on every comment box outside the room — see [Notifications](Notifications#mentioning-someone).
 - **Teams** are named groups inside a room — `@ir-leads` reaches everyone in the team
-  at send time. Teams accept **room members only**: they group, they never grant.
+  at send time. Teams accept **room members only**: they group, and never make anyone a
+  member. Since `IRIS-NG-v2.39.0` a lead can give a team a room role (the Teams tab's select); its
+  members and guests act with the highest of their own role and the team's (a guest at most
+  responder), and only a lead then changes who is in it, deletes it or changes the role.
   Administrators can define **default teams** under Settings → War Room Teams (name,
   description, colour, order, enabled) (since `IRIS-NG-v2.2.0`). Every *new* room — created or
   promoted from a correlation cluster — starts with one empty team per enabled default,
@@ -530,7 +541,7 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
 ([IOC Correlation](IOC-Correlation)) — what moved is where you work with results.
 
 - The war-rooms page carries a **discovery panel** of correlated case groups, each with
-  **promote to war room**: creates the room, attaches the cases, and seeds the room
+  **promote to war room** (with `war_rooms_create`, since `IRIS-NG-v2.39.0`): creates the room, attaches the cases, and seeds the room
   summary and first SitRep from the correlation narrative you already reviewed.
   **Rooms are never created automatically**, and promoting the same group twice is
   refused while its room lives.

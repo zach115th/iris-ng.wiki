@@ -38,7 +38,7 @@ pop-up forms it stays usable.
 | Run your first investigation | Everyone | 14 | Opens a case, adds two IOCs at once, puts a raw log date on the timeline, adds a task |
 | Triage alerts from the keyboard | Everyone | 11 | Creates a practice alert, walks the queue with **j** / **k**, selects with **x**, escalates with **e** into a case |
 | Hand over: report and close a case | Everyone | 9 | Opens a case, generates its report, requests a review, records the outcome and closes it |
-| Track a vulnerability across a crisis | Everyone | 14 | Records a private catalogue vulnerability, opens a case with an affected asset and a finding, opens a war room, attaches the case and follows the vulnerability from the room's Scope |
+| Track a vulnerability across a crisis | Everyone | 14 | Records a private catalogue vulnerability, opens a case with an affected asset and a finding, opens a war room, attaches the case and follows the vulnerability from the room's Scope (opening the room needs `war_rooms_create` since `IRIS-NG-v2.39.0`) |
 | Write a tutorial for your team | Administrators | 9 | Writes a short tutorial under Settings → Tutorials and publishes it |
 
 ### Practice data and clean-up
@@ -58,7 +58,7 @@ never offered. A practice alert stays in the queue, escalated.
 
 ## Settings → Tutorials
 
-Server administrators only; no permission was added. The page lists **Built into IRIS** and **Written
+Server administrators and, since `IRIS-NG-v2.39.0`, holders of `tutorials_manage`. The page lists **Built into IRIS** and **Written
 by your team**, with **Refresh**, **Import** and **+ New tutorial**. Each row can be tried (a preview
 in the panel), edited and exported.
 
@@ -151,7 +151,8 @@ A tutorial file is JSON in the format `iris-ng-tutorial/1`:
 
 ## Access
 
-Every signed-in user runs the published tutorials meant for them; server administrators write and
+Every signed-in user runs the published tutorials meant for them; server administrators and holders of
+`tutorials_manage` write and
 edit them. Progress is kept per user on the server, so it follows you across browsers. Guests of the
 [guest portal](Guest-Portal) never see tutorials. The routes are listed in the
 [API Reference](API-Reference#added-in-iris-ng-v2130).

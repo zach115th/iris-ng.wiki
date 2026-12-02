@@ -91,6 +91,14 @@ with TLS or STARTTLS does; there is no switch to skip it. A mail server with a c
 needs that authority trusted ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
 With SSL off, IMAP is plain (no STARTTLS) and the user name and password cross the network in clear.
 
+**New permissions start with no one** (since `IRIS-NG-v2.39.0`). The group permissions added for the newer
+features - reading every war room, the mail, clustering and investigation-flow rules, merging and deleting
+vulnerabilities, the customer asset registry's delete, import and scan, asset flags, tutorials and banners -
+are granted to no group: what they open stays with server administrators until you grant it in Manage ->
+Groups. The one exception, `war_rooms_create`, went to every existing group, since every signed-in user
+could create a war room before. In a war room, only a lead changes a team that carries a room role, and a
+guest is never raised above responder.
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the

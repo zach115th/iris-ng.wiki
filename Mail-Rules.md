@@ -15,7 +15,10 @@ Configuration is split across two pages, on purpose:
 
 - **Server settings → Mail** — the IMAP and SMTP connection settings, with **Test IMAP**
   / **Test SMTP** buttons.
-- **Settings → Mail rules** — the rules themselves, the ingest log and **Poll now**.
+- **Settings → Mail rules** — the rules themselves, the ingest log and **Poll now**. Since
+  `IRIS-NG-v2.39.0` it is open to `mail_rules_read` (reading the rules and the log) and `mail_rules_write`
+  (also changing, testing and **Poll now**) as well as to server administrators; the connection
+  settings stay a server administrator's.
 
 **Mail passwords are write-only, end to end.** They are stored and used, but never
 returned by the API and never pre-filled into the form. The page tells you whether a

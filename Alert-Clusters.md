@@ -7,6 +7,9 @@ machinery as single alerts.
 
 ## Clustering rules
 
+Since `IRIS-NG-v2.39.0` the rules are read with `clustering_rules_read` and changed - created, tested,
+backfilled, deleted - with `clustering_rules_write`; server administrators keep both.
+
 A clustering rule (**Settings → Clustering Rules**) describes what makes two alerts part
 of the same activity:
 

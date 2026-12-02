@@ -26,7 +26,7 @@ Sync is deliberately unintrusive:
 
 - **It never blocks or fails the operation that triggered it.** A registry problem is
   recoverable later by scan; a lost case write is not.
-- **Scan cases** (administrators) backfills the whole registry from existing history in
+- **Scan cases** (server administrators and, since `IRIS-NG-v2.39.0`, `customer_assets_manage`) backfills the whole registry from existing history in
   one pass — the recovery tool and the day-one bootstrap.
 
 ## Analyst curation is never overwritten
@@ -72,12 +72,12 @@ to and a count of the others.
 
 ## CSV import and export
 
-Export from the list; import (administrators) resolves customer and type **by name**
+Export from the list; import (the same people) resolves customer and type **by name**
 and reports **per-row errors** rather than failing the file wholesale — row 40 being
 wrong doesn't cost you rows 1–39.
 
 ## Access model
 
 Reading and curating are scoped to the customers you can already see; delete, scan and
-CSV import are server-administrator actions. **No new permission bits** — the registry
-rides the access model you already manage.
+CSV import need `customer_assets_manage` (since `IRIS-NG-v2.39.0`; server administrators keep them),
+and the page shows **Import CSV** and **Scan cases** only to those who have it.
