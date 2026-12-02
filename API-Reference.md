@@ -62,6 +62,14 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.38.1
+
+No migration. A room member's `/decision` message enters the decision register as it is posted (GitHub issue #208):
+
+| Family | Notes | Page |
+|---|---|---|
+| War-room messages | `POST /api/v2/war-rooms/<rid>/messages` with `kind` `decision` from a responder or lead (not a guest) also creates a **proposed** decision linked to the message (its `chat_message_id`): the first line the title, cut on a word at 256 characters, the whole message the `rationale` when it says more. The reply gains `decision` = `{decision_id, ref, status}`, or `decision_note` when the register refuses it (an administrator who is not a member of the room: the message is posted either way). Stream items of `kind` `decision` gain `decision` (`null` when the message is not in the register: a guest's, or one posted before 2.38.1). `GET …/decisions/chat-candidates` no longer offers a member's new messages, and `POST …/decisions` naming such a message as `chat_message_id` answers 409 | [War Rooms](War-Rooms#decisions) |
+
 ## Changed in IRIS-NG-v2.21.0
 
 No migration. The graphs move to vis-network 10, which shows a tooltip as text:

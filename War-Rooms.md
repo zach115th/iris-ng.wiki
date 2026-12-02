@@ -184,10 +184,14 @@ In the chat:
   optional anonymity. Anonymous polls withhold voter names **server-side**, not merely
   in the UI. Everyone with room access votes, observers included.
 - **Slash commands** — 13 of them, with a completion palette: `/task` creates a room
-  task, `/decision` logs a decision, `/topic` and `/thread` organize, `/summary` asks the AI for a
+  task, `/decision` proposes a decision (since `IRIS-NG-v2.38.1` it is added to the
+  [Decisions](#decisions) tab as it is posted), `/topic` and `/thread` organize, `/summary` asks the AI for a
   draft, `/priority` sets severity, and so on. Since `IRIS-NG-v2.5.0` `/note <text>` creates
   a note on the **Notes** tab (first line = title, the whole text = body) and links to it
   from the command status; `/pin` keeps the stream note. Command arguments may span lines.
+  Typing `/` in the message box lists the commands: since `IRIS-NG-v2.38.1` the arrow keys
+  move the highlight, Tab fills in the highlighted command and a space, and Escape closes
+  the list. Enter sends what is typed, so a half-typed command answers *Unknown command*.
 - **Resource tokens** insert a case, asset or indicator inline as a linked chip, picked
   from the linked cases — so "this host again" can be *that host*, clickably.
 
@@ -320,10 +324,15 @@ rationale, an owner, a target date and time (UTC), optional **approvers**, and w
 **applies to**: chosen cases (as chips) and assets (by a search) of the attached cases, or
 — nothing chosen — the whole room (a case you cannot open shows as restricted).
 
-- **Proposing**: responders and leads use *+ Propose*; *From chat* (*Promote a chat
-  decision*) lists the `/decision` messages of the stream not registered yet, and
-  *Register* turns one into a decision linked to its message. An empty register says what
-  a decision is and offers the same two buttons.
+- **Proposing**: responders and leads use *+ Propose*, or post `/decision <text>` in the
+  [stream](#the-stream): since `IRIS-NG-v2.38.1` their `/decision` is added to the register
+  as it is posted - a pending decision linked to its message, its first line the title (cut
+  on a word at 256 characters), the whole message the rationale when it says more. The
+  message box names its D-number, an open Decisions tab shows it at once, and the message's
+  chip reads *decision D-n* and opens it. *From chat* (*Promote a chat decision*) lists the
+  `/decision` messages of the stream not registered yet - a guest's, and those posted before
+  2.38.1 - and *Register* turns one into a decision linked to its message. An empty register
+  says what a decision is and offers the same two buttons.
 - **Recording a call already made**: the *Status* field of the form is *Pending* (put it
   to its approvers) or *Approved* (record a decision already taken). *Approved* is offered
   only without approvers — naming one sets the field back to *Pending* and locks it — and

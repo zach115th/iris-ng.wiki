@@ -896,6 +896,17 @@ their votes decide. Untick them to record a call already made as approved.
 Only a lead, or the decision's owner, may record it approved. The proposer is the owner
 by default; naming another member as owner while proposing hands that right to them.
 
+### *From chat* no longer lists a `/decision` message, or `/decision` answers with a note instead of a D-number
+
+Since `IRIS-NG-v2.38.1` a responder's or lead's `/decision` is added to the register as it is posted, so *From
+chat* lists only the ones not registered yet: a guest's, and those posted before the update. Look for it on the
+Decisions tab, or follow the message's *decision D-n* chip. When the message box says *Posted to the chat; not added
+to the Decisions tab:* and a reason, the message was posted and the register refused it - for an administrator who
+is not a member of the room, *The owner must be a member of the war room.*: join the room, or have a member register
+it with *From chat*. An integration that registered its own `/decision` messages with `POST …/decisions` and
+`chat_message_id` now gets 409 on that call: the decision exists already, and the message's reply names it
+([API Reference](API-Reference#changed-in-iris-ng-v2381)).
+
 ### The Board shows fewer cases, assets or vulnerabilities than the room holds
 
 The Board's figures cover the attached cases **you** can open; room membership grants no
