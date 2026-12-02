@@ -69,6 +69,56 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### Test IMAP says `certificate verify failed`, or mail stops arriving, after IRIS-NG-v2.37.2
+
+Since `IRIS-NG-v2.37.2` the IMAP connection - the mail poller and **Server settings → Mail → Test IMAP** - checks
+the mail server's certificate and host name, as outgoing mail does; before, it sent the mailbox password to whatever
+answered on the server's address. A server is refused, before the password is sent, when:
+
+- its certificate comes from a certificate authority the app image does not trust, such as one of your own -
+  `certificate verify failed: self-signed certificate in certificate chain`; a self-signed server certificate is
+  refused the same way;
+- its certificate was issued for a name other than the **IMAP host** field -
+  `certificate verify failed: Hostname mismatch, certificate is not valid for '<host>'`;
+- its authority's certificates lack an extension Python 3.13 and later require - the entry below.
+
+**Where the reason shows.** **Test IMAP** prints it beside the button. The poller runs on the worker and logs
+`mail poll cycle failed` followed by the error, which ends with the reason:
+
+```bash
+docker logs iriswebapp_worker 2>&1 | grep -A20 "mail poll cycle failed"
+```
+
+**To check a server before updating,** ask from the running app container, with the server's name (and its port,
+if not 993). No output means the certificate is trusted; an error ends with the reason:
+
+```bash
+docker exec iriswebapp_app python -c "import socket, ssl; h = 'mail.example.org';
+ssl.create_default_context().wrap_socket(socket.create_connection((h, 993)), server_hostname=h)"
+```
+
+**The fix** is a certificate from a public authority, issued for the name in the **IMAP host** field, or trusting
+your own authority:
+
+- **Docker Compose:** append the authority's certificate (PEM) to `certificates/rootCA/irisRootCACert.pem` in the
+  clone - the file `scripts/generate_dev_certs.sh` made, which the compose files mount into the app, worker and AI
+  worker containers as `/etc/irisRootCACert.pem` - add `SSL_CERT_FILE=/etc/irisRootCACert.pem` to `.env`, and
+  recreate the three: `docker compose up -d --force-recreate app worker ai_worker`.
+- **Kubernetes:** place the file under `charts/certificates/` with `certificates.enabled: true`
+  ([Kubernetes](Kubernetes#tls-material)). The chart has no value for `SSL_CERT_FILE` yet, so set it on the app and
+  worker Deployments (add `-n` with your namespace), and check it is still there after a `helm upgrade`:
+
+  ```bash
+  kubectl set env deployment/iriswebapp-app SSL_CERT_FILE=/etc/irisRootCACert.pem
+  kubectl set env deployment/iriswebapp-worker SSL_CERT_FILE=/etc/irisRootCACert.pem
+  ```
+
+`SSL_CERT_FILE` replaces only the image's default certificate file: the image's directory of public authorities is
+still read, so servers with public certificates stay trusted. It reaches the connections Python's own `ssl` module
+makes with its default check - the IMAP poller and outgoing mail. There is no switch that skips the check. With
+**SSL** off the poller connects as before, over plain IMAP, and the user name and password cross the network in
+clear.
+
 ### `certificate verify failed` from a mail server, MISP, an identity provider or an AI backend after IRIS-NG-v2.36.0
 
 Since `IRIS-NG-v2.36.0` IRIS runs on Python 3.14 ([Dependency Policy](Dependency-Policy#python)), and Python 3.13
@@ -81,13 +131,15 @@ server's certificate chain has:
   marked critical`;
 - a server certificate without an authority key identifier - `Missing Authority Key Identifier`.
 
-This reaches outgoing mail (SMTP with TLS or STARTTLS) and every connection IRIS makes with verification on:
-MISP (with **Verify TLS** checked), OpenID Connect, the AI backends, the CVE lookup and the update check.
+This reaches outgoing mail (SMTP with TLS or STARTTLS), the IMAP poller since `IRIS-NG-v2.37.2` (the entry
+above), and every connection IRIS makes with verification on: MISP (with **Verify TLS** checked), OpenID
+Connect, the AI backends, the CVE lookup and the update check.
 Certificates from public authorities such as Let's Encrypt carry these extensions, and a self-signed server
 certificate (one certificate and no authority, as `openssl req -x509` makes it) is accepted as before. LDAP
 sign-in is not affected: IRIS gives ldap3 a TLS version, and ldap3 then builds its own check.
 
-**Where the reason shows.** **Server settings → Mail → Test SMTP** prints it. A refused OpenID Connect sign-in is
+**Where the reason shows.** **Server settings → Mail → Test SMTP** prints it (**Test IMAP** too, since
+`IRIS-NG-v2.37.2`). A refused OpenID Connect sign-in is
 logged as `OIDC sign-in refused: discovery failed: SSLError`, without the reason. The app container makes the
 connections, so ask from there - with the address of the server in question:
 

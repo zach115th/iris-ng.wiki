@@ -322,6 +322,17 @@ percent-encoded outside RFC 3986's reserved characters and `%`, then HTML-escape
 alignment). A new override, or a new mistletoe version, gets the same check: put a double quote into every attribute
 it writes and parse the output, rather than reading the template.
 
+### A standard-library TLS client checks only what its context asks
+
+`imaplib.IMAP4_SSL()` given no context builds one that checks neither the server's certificate nor its host name:
+until `IRIS-NG-v2.37.2` the mail poller (`iris_engine/mail/mail_client.py`) sent the mailbox password to whatever
+answered on the server's address. Every TLS connection IRIS opens through the standard library passes
+`ssl.create_default_context()` - the image's trust store and `SSL_CERT_FILE`, the host name checked and, on Python
+3.13 and later, RFC 5280's extensions - as the SMTP sender (`mail_sender.py`) does, with no setting that turns it
+off. A new client gets the same proof: run it against a local server whose certificate comes from an authority the
+image does not trust, and against one whose certificate names another host, and check that the login never reaches
+either.
+
 ### DataTables writes a cell with `innerHTML`
 
 A DataTables column without a `render` - or with one that returns the value as it is - puts the value
@@ -1474,6 +1485,7 @@ what to change before exposing an instance, and the review history.
 | Open-redirect: allowlist paths starting with `/`, no scheme, no netloc, no `//` | `is_safe_url` |
 | Render analyst Markdown through `render_markdown_safe`, never bare `mistletoe` | `safe_markdown.py` |
 | A Markdown renderer override escapes every attribute it writes (an image's `src` was written raw until 2.37.1) | `safe_markdown.py` |
+| A standard-library TLS client passes `ssl.create_default_context()` (the IMAP poller passed none until 2.37.2) | `mail_client.py`, `mail_sender.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
 | Check sign-in before anything reads the request body | `access_controls.py` |

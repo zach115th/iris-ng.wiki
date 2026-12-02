@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.37.1`, appVersion `IRIS-NG-v2.37.1`).
+(chart `1.37.2`, appVersion `IRIS-NG-v2.37.2`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.37.1
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.37.1
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.37.2
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.37.2
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.37.1/iris-web-1.37.1.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.37.2/iris-web-1.37.2.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -315,6 +315,10 @@ is unchanged); nothing in your values changes, and there is no migration.
 **Chart `1.37.1`** changes only the image version (a security fix for server-rendered Markdown); nothing in your values
 changes, and there is no migration.
 
+**Chart `1.37.2`** changes only the image version (the IMAP mail poller checks the mail server's certificate); nothing
+in your values changes, and there is no migration. A mail server whose certificate comes from an authority of your own
+needs that authority trusted, through `SSL_CERT_FILE` ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
+
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
 - The old path `/(.*)` was an ingress-nginx regular expression; other controllers read it
@@ -385,9 +389,12 @@ default (`certificates.enabled: false`) — otherwise the Secrets render empty a
 mount an empty directory where the CA file should be.
 
 Enable it only after placing `rootCA/irisRootCACert.pem`, `rootCA/*`,
-`web_certificates/*` and `ldap/*` under `charts/certificates/`. This is for the
-application's own trust store and LDAP; for ingress TLS use
-[cert-manager](https://cert-manager.io/) with a ClusterIssuer plus `ingress.tls`.
+`web_certificates/*` and `ldap/*` under `charts/certificates/`. The CA file is mounted
+at `/etc/irisRootCACert.pem` in the app, worker and AI worker pods, and nothing reads it
+until `SSL_CERT_FILE` names it - which a mail server with a certificate authority of your
+own needs since `IRIS-NG-v2.37.2`. The chart has no value for that variable yet: set it
+with `kubectl set env` ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
+For ingress TLS use [cert-manager](https://cert-manager.io/) with a ClusterIssuer plus `ingress.tls`.
 
 ## Database authentication
 
@@ -471,6 +478,9 @@ exactly the parts a single-node test cannot exercise.
   defaults** — `resources: {}` means pods are BestEffort until you set them.
 - **Postgres is a Deployment, not a StatefulSet**, with `replicaCount` exposed;
   running more than one replica against one RWO volume will not work.
+- **No value for `SSL_CERT_FILE`** - the chart's environment lists are fixed, so trusting a
+  certificate authority of your own for mail means `kubectl set env` on the app and worker
+  Deployments ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
 
 Reports from a real install are welcome — see
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).

@@ -14,12 +14,19 @@ Python standard library only — no new dependency, no external service.
 Configuration is split across two pages, on purpose:
 
 - **Server settings → Mail** — the IMAP and SMTP connection settings, with **Test IMAP**
-  / **Test SMTP** buttons and **Poll now**.
-- **Settings → Mail rules** — the rules themselves and the ingest log.
+  / **Test SMTP** buttons.
+- **Settings → Mail rules** — the rules themselves, the ingest log and **Poll now**.
 
 **Mail passwords are write-only, end to end.** They are stored and used, but never
 returned by the API and never pre-filled into the form. The page tells you whether a
 password is set, not what it is; leaving the field empty on save keeps the stored value.
+
+**The IMAP server's certificate is checked** (since `IRIS-NG-v2.37.2`). With **SSL** on, the poller and
+**Test IMAP** verify the server's certificate and host name before the password is sent, as outgoing mail does; a
+server with a self-signed certificate or one from a certificate authority of your own needs that authority
+trusted - see [Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372).
+With **SSL** off the connection is plain IMAP (no STARTTLS), and the user name and password cross the network in
+clear.
 
 ## The polling loop
 
@@ -87,6 +94,7 @@ entry, so every AI-touched alert is auditable after the fact.
 | Symptom | Likely cause |
 |---|---|
 | Test IMAP fails, settings look right | Wrong port/TLS combination, or the provider requires an app-specific password |
+| Test IMAP says `certificate verify failed` after `IRIS-NG-v2.37.2` | The mail server's certificate is self-signed, from a certificate authority of your own, or issued for another name - see [Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372) |
 | Test SMTP says `certificate verify failed` after `IRIS-NG-v2.36.0` | The mail server's certificate authority lacks an extension Python 3.13+ requires - see [Troubleshooting](Troubleshooting#certificate-verify-failed-from-a-mail-server-misp-an-identity-provider-or-an-ai-backend-after-iris-ng-v2360) |
 | Messages arrive but no alerts | No create rule matched — check the ingest log's *matched nothing* entries and loosen conditions |
 | A rule that should match doesn't | Regular expression error — rules fail closed, so a bad pattern matches nothing. Test the regex outside first |

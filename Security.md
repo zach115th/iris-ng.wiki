@@ -77,6 +77,12 @@ the password hash. See [Multi-Factor Authentication](Multi-Factor-Authentication
 The routes that take files or whole imports keep nginx's limits instead - see
 [Request size limit](#request-size-limit-iris_max_request_mb).
 
+**Mail servers are checked** (the IMAP poller since `IRIS-NG-v2.37.2`). With SSL on, the mail poller and **Test
+IMAP** verify the mail server's certificate and host name before the mailbox password is sent, as outgoing mail
+with TLS or STARTTLS does; there is no switch to skip it. A mail server with a certificate authority of your own
+needs that authority trusted ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
+With SSL off, IMAP is plain (no STARTTLS) and the user name and password cross the network in clear.
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the
@@ -261,6 +267,7 @@ external scan.
 | 2026-11 | Found while moving to vis-network 10: the Content-Security-Policy allowed `eval` and `new Function` on every page, though nothing IRIS served needed them; removed | `IRIS-NG-v2.21.0` |
 | 2026-11 | Found while moving OpenID Connect sign-in to Authlib: an ID token without a signature (`alg: none`) was accepted and its nonce was not compared with the one IRIS sent (IRIS takes the token from the provider's token endpoint over TLS, so making use of either needed control of that reply); the authorization request now carries PKCE | `IRIS-NG-v2.27.0` |
 | 2026-12 | Found while surveying the report generator's dependencies: in server-rendered Markdown an image's address was written as typed, so a double quote in it ended the `src` attribute and could add an event handler, which ran on the pages that show that Markdown (shown in a browser on the alert detail pane and the Overview queue); an alert's description can come from an email, through a mail rule. `scripts/scan_markdown_images.py` lists stored Markdown that holds such an image | `IRIS-NG-v2.37.1` |
+| 2026-12 | Found while moving to Python 3.14: the IMAP mail poller and **Test IMAP** connected over SSL without checking the mail server's certificate or host name, so the mailbox user name and password reached whoever answered on the server's address (outgoing mail was checked) | `IRIS-NG-v2.37.2` |
 | 2026-11 | Found while replacing bootstrap-notify: the error toast of the Processing pipelines dialog inserted the server's message and the reply's details as HTML, so markup in them ran; they are shown as text | `IRIS-NG-v2.31.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x
