@@ -99,6 +99,13 @@ Groups. The one exception, `war_rooms_create`, went to every existing group, sin
 could create a war room before. In a war room, only a lead changes a team that carries a room role, and a
 guest is never raised above responder.
 
+**A guest reads what the lead chooses** (since `IRIS-NG-v2.39.1`). Per guest, a lead can limit the Stream to
+some topics and the room to its own content (no attached case). The server applies it to every read and every
+write - the stream, threads, pins, files and their tokens, search, activity lines, the plain message list, the
+datastore's Stream folder, decisions' message links, and the emails a mention or a followed thread would send -
+and a message, file or topic asked for by id answers as if it did not exist. Guests invited before keep reading
+every topic and every attached case until a lead changes that.
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the

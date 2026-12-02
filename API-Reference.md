@@ -62,6 +62,19 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.39.1
+
+Migration `e6c2a9f4b8d3`. A lead chooses, per war-room guest, the Stream topics the guest reads and whether the guest reads the attached cases; a poll belongs to the topic it was started in. Every existing guest keeps all topics and the shared cases.
+
+| Family | Notes | Page |
+|---|---|---|
+| Guest access | New `PUT /api/v2/war-rooms/<id>/guests/<guest_id>/access` `{topic_scope: all \| listed, topics: [names], case_access: shared \| room}` (a lead; a part left out stays as it is; `listed` without a topic, a name that is no topic of the room, a bad value or nothing to change is a 400). `POST /api/v2/war-rooms/<id>/guests` takes the same three fields (all topics and the shared cases when left out). | [Guest Portal](Guest-Portal#what-a-guest-reads) |
+| Guest payloads | A guest carries `topic_scope`, `topics` (`null` for all) and `case_access` in the room (`GET /api/v2/war-rooms/<id>`'s `guests`, for members), in the lead's `GET .../guests` and in the guest's own `viewer_guest` - never in another guest's view of the room. | [Guest Portal](Guest-Portal#what-a-guest-reads) |
+| A guest limited to some topics | The stream, `GET .../topics`, `.../threads`, `.../stream/index`, `.../files/<id>`, the plain `GET .../messages`, the datastore's Stream folder and a decision's `chat_message_id` leave the other topics out; a message, thread, file or topic of theirs asked for by id answers 404, a reply, pin or vote 400. Posting to one of them is a 400 (`You cannot post in #<topic>`); posting to a new topic adds it to the guest's topics. | [War Rooms](War-Rooms#the-stream) |
+| A room-only guest | `GET .../cases` and the room's `cases` are empty; `.../timeline`, `.../tasks` and `.../notes` carry no case content (`case_notes: []`) and a case note asked for by id is a 400; the stream has no case activity and no line naming an attached case; `GET .../board` carries no case card and `cases_shared: false` (`true` for everyone else). | [Guest Portal](Guest-Portal#what-a-guest-reads) |
+| Polls | `POST .../polls` takes `topic` (`main` when left out) and a poll carries it in the stream; a stream read with `?topics=` keeps the polls of those topics and the older ones without a topic. A vote on a poll of an archived topic is a 400. | [War Rooms](War-Rooms#the-stream) |
+| Messages | The reply to `POST .../messages` carries `not_notified`: the handles of the @mentioned guests (a team's included) who got no email because they do not read the message's topic. | [War Rooms](War-Rooms#the-stream) |
+
 ## Changed in IRIS-NG-v2.39.0
 
 Migration `d8a3f5c1e7b2`. Group permissions of their own for the newer features, and war-room roles carried by teams and guests (GitHub issue #196). `server_administrator` still passes every check below; a `*_write` permission also reads.

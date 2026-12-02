@@ -22,7 +22,8 @@ Cloudflare tunnel that exposes only that portal.
 | Account | `user` row, roles, permissions, case ACL | none: a row in the room's guest list |
 | Signs in at | `/login` (password, MFA, SSO) | the portal, with email + password |
 | Sees | the whole product per their permissions | one war room, in the portal layout |
-| Case data | per case ACL | every case attached to the room, read-only, through the room only |
+| Case data | per case ACL | every case attached to the room, read-only, through the room only - or none, when the lead sets the guest to the room's own content (since `IRIS-NG-v2.39.1`) |
+| Stream topics | every topic | every topic, or (since `IRIS-NG-v2.39.1`) only the ones the lead lists |
 | Room role | lead / responder / observer | responder or (since `IRIS-NG-v2.39.0`) observer, never lead; a team's role raises it to responder at most |
 | Ends | account deactivation | expiry (14 days by default), revoke, or the room closing |
 
@@ -55,7 +56,9 @@ events; the Tasks tab lists the case tasks; the Notes tab lists the case notes a
 them; the Stream's Activity panel carries their activity (a guest's Activity settings
 stay in its browser). **Attaching a case to a room with
 guests is the sharing decision** — there is no per-case switch, so a lead attaches a
-case only when its content may reach every guest in the room.
+case only when its content may reach every guest in the room who reads the attached cases. Since
+`IRIS-NG-v2.39.1` a lead can set a guest to the room's own content only, and to some Stream topics only - see
+[What a guest reads](#what-a-guest-reads).
 
 A guest cannot publish or delete a SitRep, delete a timeline, manage members or guests,
 attach, detach or annotate cases, open a case peek, change the room's status, name, category or
@@ -68,6 +71,29 @@ Guest-authored content — messages, polls, SitReps and their revisions, tasks, 
 timelines and events, teams — is attributed as **Name (Organisation)**, with a `guest`
 badge in the stream, and stays in the room after the guest is removed.
 
+## What a guest reads
+
+Since `IRIS-NG-v2.39.1` a lead chooses two things per guest, in the invitation or later with **Access** on the
+guest's row in the Members tab:
+
+- **Stream topics** - *All topics* (the default, what every guest read before) or *Only these topics*, ticked
+  from the room's topics (at least one). For a guest limited to some topics the others do not exist: their
+  messages, polls, threads, pins, files, search results and activity lines (*Created topic #...*, a pin quoting
+  one of their messages) are left out, and posting, replying, reacting, voting, following or archiving there is
+  refused. Nothing about them reaches the guest by email - not a mention, not a reply in a thread it followed
+  earlier; whoever mentions the guest there is told under the message box (*Not emailed: @handle - they do not
+  read #topic.*). A topic created later is not added to the guest's list; a topic the guest starts is its own. A
+  guest without # Main posts to its first topic.
+- **Attached cases** - *Shared, read-only* (the default, as before) or *Room only (no case content)*: no case
+  timeline, case task or linked case note, no Cases tab, no case card or case widget on the Board, no case
+  activity in the Stream and no line naming an attached case - the guest is not told which cases are attached.
+  The room's own notes (the ICS forms included), tasks, timelines, SitReps and summary stay open.
+
+Members see each guest's choice on its row (*topics: 1*, *room only*); a guest never sees another guest's. A
+change reaches the guest at its next request. A /decision posted in a topic the guest does not read stays in its
+Decisions register, without the link to the message. Every guest invited before `IRIS-NG-v2.39.1` reads all
+topics and the shared cases until a lead changes that.
+
 ## Inviting a guest
 
 On the room's **Members** tab, *+ Add member* → **Guest**:
@@ -76,6 +102,9 @@ On the room's **Members** tab, *+ Add member* → **Guest**:
   and an optional password. Leave the password blank for a random 16-character one
   (letters and digits); a password you type must satisfy the instance's own password
   policy from Server settings.
+- *Stream topics* and *Attached cases* (since `IRIS-NG-v2.39.1`): what the guest reads beyond the room's own
+  content - [What a guest reads](#what-a-guest-reads). Left as they are, the guest reads every topic and every
+  attached case, read-only.
 - *Invite* creates the guest and shows the **invitation link and the password once**, each
   with a Copy button, plus the room's address. When SMTP is configured on Server settings
   the same information is emailed to the guest; when it is not, relay it yourself. The
@@ -84,7 +113,8 @@ On the room's **Members** tab, *+ Add member* → **Guest**:
 
 The Members tab lists guests under **Guests** with their status (active, expired, revoked,
 closed), expiry, last sign-in and a `locked` chip after too many failed sign-ins. Leads
-have per-guest actions: **+14d** extends the expiry, **New link** issues a fresh
+have per-guest actions: **+14d** extends the expiry, **Access** (since `IRIS-NG-v2.39.1`) changes the guest's
+topics and case access, **New link** issues a fresh
 invitation link (the old one stops working, the password stays), **Reset password** issues
 a new random password (emailed and shown once; the link stays), **Revoke** ends access on
 the guest's next request, **Remove** deletes the guest and the invitation. Closing the room

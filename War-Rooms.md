@@ -55,7 +55,8 @@ where it always was, on the case.
   SitRep drafts, room timelines, teams, ICS forms, and since `IRIS-NG-v2.12.0` the [datastore](#datastore)
   apart from copying to a case; since `IRIS-NG-v2.10.0` they read the Decisions and Board
   tabs and change nothing, and get no Scope tab), see every attached case read-only
-  (attaching is the sharing decision), get no AI feature, and lose access at expiry, on
+  (attaching is the sharing decision; since `IRIS-NG-v2.39.1` a lead can limit a guest to the room's own
+  content and to some Stream topics - [What a guest reads](Guest-Portal#what-a-guest-reads)), get no AI feature, and lose access at expiry, on
   revoke, or when the room closes (archiving it does not). Rooms also carry a
   **slug** (Edit dialog) for their portal address. Everything about them is on
   [Guest Portal](Guest-Portal).
@@ -165,7 +166,10 @@ In the chat:
   one, and *Posting to* above the message box shows and changes where your next message
   goes. Since `IRIS-NG-v2.10.0` a lead or the topic's creator can archive a topic: its messages
   leave the chat and it turns read-only, listed under *Archived* until it is restored (since
-  `IRIS-NG-v2.16.10` that covers reactions and thread renames too; a message can still be deleted).
+  `IRIS-NG-v2.16.10` that covers reactions and thread renames too; a message can still be deleted). Since
+  `IRIS-NG-v2.39.1` a lead can limit a guest to some topics: the others do not exist for that guest
+  ([What a guest reads](Guest-Portal#what-a-guest-reads)), and *Not emailed: @handle ...* under the message box
+  says a mentioned guest does not read the topic.
 - **Pins** mark what matters (*Pin* on a message, or `/pin <text>`); pinned messages and
   `/decision` entries are copied into the ICS 214 activity log when the
   [ICS forms](ICS-Forms) are created.
@@ -193,7 +197,9 @@ In the chat:
   ordinary room team afterwards.
 - **Polls** — 2 to 20 options, single- or multiple-choice, optional auto-close,
   optional anonymity. Anonymous polls withhold voter names **server-side**, not merely
-  in the UI. Everyone with room access votes, observers included.
+  in the UI. Everyone with room access votes, observers included. Since `IRIS-NG-v2.39.1` a poll belongs to the
+  topic it was started in - it shows with that topic and hides with it, and a vote is refused once the topic is
+  archived; a poll from before has no topic and shows in every topic.
 - **Slash commands** — 13 of them, with a completion palette: `/task` creates a room
   task, `/decision` proposes a decision (since `IRIS-NG-v2.38.1` it is added to the
   [Decisions](#decisions) tab as it is posted), `/topic` and `/thread` organize, `/summary` asks the AI for a

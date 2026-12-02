@@ -1715,11 +1715,25 @@ blueprint's `_uid()` / `_gid()` helpers, never `current_user.id`, on any route t
 guests; guest authorship goes into the `*guest_id` columns beside the user foreign keys.
 Case-derived room payloads (timeline, tasks, notes, stream activity, a case note) go
 through `room_visible_case_ids(room_id, viewer_id, guest=...)`: a user is bound by their
-case ACL, a guest gets every attached case, and a caller that does not pass
-`guest=_is_guest()` hands a guest nothing. The portal layout hides only what the API
+case ACL, a guest gets every attached case - none when the lead set its case access to `room` (since
+`IRIS-NG-v2.39.1`) - and a caller that does not pass `guest` hands a guest nothing. Pass the guest's id
+(`guest=_gid() or False`); `True` still resolves the request's guest from `flask.g`. The portal layout hides only what the API
 refuses (membership, settings, publish, correlation, exports, AI); everything else the
 page renders for a guest exactly as for a responder, with case deep links turned into
 text because a guest holds no case session.
+
+### A guest's topics: `guest_topics()` wherever the Stream reads or writes
+
+Since `IRIS-NG-v2.39.1` a guest may read only some topics. `war_room_stream.guest_topics(guest_id)` answers
+`None` (every topic: any user, a guest whose scope is `all`) or the set of topic names; `topic_readable(names,
+name)` tests one. Every reader of `war_room_message` that a guest reaches filters by it - the stream (messages,
+polls, and the activity lines whose `ref_type` is `message` or `topic`), threads, the index, files
+(`_file_readable`: a live message of one of its topics carries it, or it is the guest's own upload no message
+carries yet), the datastore's Stream folder, the plain message list - and a message by id goes through
+`get_message(..., guest_id=)` (404). A message or a poll is posted through `admit_topic()`, which refuses a
+topic the guest does not read before the archive check (so a hidden topic's state never shows) and makes a new
+topic the guest's own. An email to a guest about a message (a mention, a team mention, a followed thread)
+checks the topic first. New code that reads messages for a guest takes the same filter, or it leaks.
 
 ### A war-room role is the effective one, from `_resolve`
 

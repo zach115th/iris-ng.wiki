@@ -938,6 +938,30 @@ Since `IRIS-NG-v2.39.0` a lead can give a team a room role, and its members act 
 their own - so only a lead may change who is in such a team, delete it or change its role. A team without a
 role keeps the old rule: responders and guests manage it.
 
+### A guest sees only some topics, or no Cases tab
+
+Since `IRIS-NG-v2.39.1` a lead chooses what each guest reads: *Only these topics* hides every other Stream topic
+from that guest, and *Room only* hides the attached cases (the Cases tab and the linked case timelines, tasks and
+notes). A lead changes it with **Access** on the guest's row in the Members tab; the guest's next request reads
+the new choice ([Guest Portal](Guest-Portal#what-a-guest-reads)).
+
+### "You cannot post in #..."
+
+The guest reads only some topics (since `IRIS-NG-v2.39.1`), and that one is not among them - the same answer
+whether the topic is live or archived. A lead adds the topic with **Access**; a topic the guest starts itself is
+its own.
+
+### "Not emailed: @... - they do not read #..."
+
+You mentioned a guest (or a team with a guest in it) in a topic that guest does not read (since
+`IRIS-NG-v2.39.1`): the message is posted, and that guest is not emailed about it. Members are notified as usual.
+
+### A poll is missing from a topic, or a vote is refused: "Topic #... is archived"
+
+Since `IRIS-NG-v2.39.1` a poll belongs to the topic it was started in: it shows when that topic shows and is
+hidden with it, and once the topic is archived its polls are read-only like its messages. Polls from before
+2.39.1 have no topic and show in every topic.
+
 ### A guest cannot post: "Insufficient room role"
 
 The guest is an observer (since `IRIS-NG-v2.39.0`): the lead chose **Observer** at the invitation or with **Make
