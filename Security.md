@@ -54,8 +54,9 @@ asked for (`?inline=1`).
 converter filters its own output with one list of elements and attributes (since `IRIS-NG-v2.16.3`):
 in a note, a description or an event's content an element the list does not allow shows as text, an
 attribute it does not allow is dropped, and nothing on the list runs script. The Markdown the server
-renders (the Alerts queue, war rooms, the correlation workspace) is sanitised on the server. Either
-way a link keeps only a safe address - see [A link shows as plain text](Troubleshooting#a-link-shows-as-plain-text)
+renders (the Alerts queue, war rooms, the correlation workspace) is sanitised on the server: raw HTML
+shows as text, and since `IRIS-NG-v2.37.1` an image's address is written as one escaped attribute value.
+Either way a link keeps only a safe address - see [A link shows as plain text](Troubleshooting#a-link-shows-as-plain-text)
 and [A link in a note or a description reloads the page](Troubleshooting#a-link-in-a-note-or-a-description-reloads-the-page).
 
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
@@ -259,6 +260,7 @@ external scan.
 | 2026-11 | Found while moving to celery 5.7: opening a task's details in DIM Tasks unpickled its stored result in the web process, so write access to the task results database meant code running there; celery 5.7 itself still unpickles a stored result that looks like a pickle | `IRIS-NG-v2.18.0` |
 | 2026-11 | Found while moving to vis-network 10: the Content-Security-Policy allowed `eval` and `new Function` on every page, though nothing IRIS served needed them; removed | `IRIS-NG-v2.21.0` |
 | 2026-11 | Found while moving OpenID Connect sign-in to Authlib: an ID token without a signature (`alg: none`) was accepted and its nonce was not compared with the one IRIS sent (IRIS takes the token from the provider's token endpoint over TLS, so making use of either needed control of that reply); the authorization request now carries PKCE | `IRIS-NG-v2.27.0` |
+| 2026-12 | Found while surveying the report generator's dependencies: in server-rendered Markdown an image's address was written as typed, so a double quote in it ended the `src` attribute and could add an event handler, which ran on the pages that show that Markdown (shown in a browser on the alert detail pane and the Overview queue); an alert's description can come from an email, through a mail rule. `scripts/scan_markdown_images.py` lists stored Markdown that holds such an image | `IRIS-NG-v2.37.1` |
 | 2026-11 | Found while replacing bootstrap-notify: the error toast of the Processing pipelines dialog inserted the server's message and the reply's details as HTML, so markup in them ran; they are shown as text | `IRIS-NG-v2.31.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x

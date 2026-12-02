@@ -310,6 +310,18 @@ escape helper (`esc`, `iris_corr_esc`, `iris_home_esc` and the like) just return
 replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g, '$$$$')`):
 `$&` there means the match. (`irisAttrEscape()` in `suggesttag.js` predates it.)
 
+### A Markdown renderer subclass is safe only for what it overrides
+
+`render_markdown_safe()` (`iris_engine/safe_markdown.py`) renders server-side Markdown through `SafeHTMLRenderer`, a
+subclass of mistletoe's `HTMLRenderer` that shows raw HTML as text and drops unsafe link targets. Until
+`IRIS-NG-v2.37.1` it did not override images, and mistletoe 0.7.2 writes an image's address into `src` as typed:
+`![x](a"onerror="...)` became an event handler on every page that inserts the HTML. Since then every attribute the
+renderer writes is escaped - an image's `src` (as mistletoe 1.6.0 escapes it: entities decoded, the address
+percent-encoded outside RFC 3986's reserved characters and `%`, then HTML-escaped) and `title`, a link's `href` and
+`title`, a code fence's language - or is a number or a fixed word (an ordered list's `start`, a table cell's
+alignment). A new override, or a new mistletoe version, gets the same check: put a double quote into every attribute
+it writes and parse the output, rather than reading the template.
+
 ### DataTables writes a cell with `innerHTML`
 
 A DataTables column without a `render` - or with one that returns the value as it is - puts the value
@@ -1461,6 +1473,7 @@ what to change before exposing an instance, and the review history.
 | Strip config sub-keys from printed output | `iris_misp_sync_dev.py` |
 | Open-redirect: allowlist paths starting with `/`, no scheme, no netloc, no `//` | `is_safe_url` |
 | Render analyst Markdown through `render_markdown_safe`, never bare `mistletoe` | `safe_markdown.py` |
+| A Markdown renderer override escapes every attribute it writes (an image's `src` was written raw until 2.37.1) | `safe_markdown.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
 | Check sign-in before anything reads the request body | `access_controls.py` |

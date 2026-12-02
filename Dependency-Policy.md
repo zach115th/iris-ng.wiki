@@ -631,6 +631,13 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   `%*` as the real one does: eslint's own argument shapes arrive unchanged on 7.0.6, 7.1.0 and
   7.1.2, while the advisories' inputs break out, expand or split on 7.0.6, the quoted command
   still breaks out on 7.1.0, and none does on 7.1.2.
+- `ws` (`IRIS-NG-v2.37.1`) comes in through socket.io-client's engine.io-client, which still requires
+  `~8.21.0`, while its advisory (GHSA-37g9-w4hg-h9qr: a peer that floods Pings while it stops reading makes the other
+  side queue automatic Pongs until memory runs out) is fixed only in 8.23.0 - so the lockfile pins 8.23.0 through
+  `overrides`, the `minimatch` trap again. Nothing IRIS ships contains ws: the UI copies socket.io-client's prebuilt
+  browser bundle, which uses the browser's own WebSocket, and the UI built and linted the same with ws deleted from
+  `node_modules`. The advisory's own reproduction ran against both versions: 8.21.3 queued about 21 MB of Pongs and
+  kept the connection, 8.23.0 ended it. The override goes once engine.io-client accepts 8.23.
 
 So: work out whether the package is a *source* of a shipped file before deciding which
 control applies.
