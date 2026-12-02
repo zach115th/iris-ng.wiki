@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.37.3`, appVersion `IRIS-NG-v2.37.3`).
+(chart `1.38.0`, appVersion `IRIS-NG-v2.38.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.37.3
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.37.3
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.38.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.38.0
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.37.3/iris-web-1.37.3.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.38.0/iris-web-1.38.0.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -322,6 +322,11 @@ needs that authority trusted, through `SSL_CERT_FILE` ([Troubleshooting](Trouble
 **Chart `1.37.3`** changes only the image version (a security fix for .docx reports); nothing in your values changes,
 and there is no migration.
 
+**Chart `1.38.0`** adds `extraEnv` to the app, the worker and the AI worker (empty by default, so nothing in your
+values changes) and moves the image version (the .docx report engine in IRIS's source; reports unchanged); there
+is no migration. An `SSL_CERT_FILE` set with `kubectl set env` goes into `extraEnv`
+([Extra environment variables](#extra-environment-variables)).
+
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
 - The old path `/(.*)` was an ingress-nginx regular expression; other controllers read it
@@ -395,9 +400,36 @@ Enable it only after placing `rootCA/irisRootCACert.pem`, `rootCA/*`,
 `web_certificates/*` and `ldap/*` under `charts/certificates/`. The CA file is mounted
 at `/etc/irisRootCACert.pem` in the app, worker and AI worker pods, and nothing reads it
 until `SSL_CERT_FILE` names it - which a mail server with a certificate authority of your
-own needs since `IRIS-NG-v2.37.2`. The chart has no value for that variable yet: set it
+own needs since `IRIS-NG-v2.37.2`. Since chart `1.38.0` it goes into `extraEnv`
+([Extra environment variables](#extra-environment-variables)); with an earlier chart, set it
 with `kubectl set env` ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
 For ingress TLS use [cert-manager](https://cert-manager.io/) with a ClusterIssuer plus `ingress.tls`.
+
+## Extra environment variables
+
+Since chart `1.38.0` the app, the worker and the AI worker each take a list of extra environment variables -
+`irisapp.extraEnv`, `irisworker.extraEnv` and `irisaiworker.extraEnv` - appended after the chart's own. An entry is a
+Kubernetes `env` entry: a `name` with a `value`, or a `valueFrom` (a Secret key, for example). The lists are empty by
+default, and the chart renders as before without them.
+
+A mail server whose certificate comes from a certificate authority of your own: place the authority's certificate in
+`charts/certificates/rootCA/irisRootCACert.pem` with `certificates.enabled: true` ([TLS material](#tls-material)) and
+name it in `SSL_CERT_FILE` for the app (**Test IMAP**, **Test SMTP**) and the worker (the mail poller, and the mail
+IRIS sends):
+
+```yaml
+irisapp:
+  extraEnv:
+    - name: SSL_CERT_FILE
+      value: /etc/irisRootCACert.pem
+irisworker:
+  extraEnv:
+    - name: SSL_CERT_FILE
+      value: /etc/irisRootCACert.pem
+```
+
+`SSL_CERT_FILE` replaces only the image's default certificate file; its directory of public authorities is still read,
+so servers with public certificates stay trusted. An `SSL_CERT_FILE` set earlier with `kubectl set env` belongs here.
 
 ## Database authentication
 
@@ -433,6 +465,16 @@ docker compose -f docker-compose.dev.yml up -d --build
 Full walkthrough in [Getting Started](Getting-Started).
 
 ## Test results
+
+### Chart `1.38.0`'s `extraEnv` (kind v0.33.0, Kubernetes 1.37, single node)
+
+With `certificates.enabled`, a test certificate authority and a server certificate it signed under
+`charts/certificates/`, and `SSL_CERT_FILE=/etc/irisRootCACert.pem` in each component's `extraEnv`: the app, worker and
+AI worker pods each carried the variable, Python's default verify paths named the file, and a client built with
+`ssl.create_default_context()` - as the IMAP poller builds it - verified the signed certificate (TLS 1.3); the
+PostgreSQL pod was untouched. The previous chart with the same values set no variable in any pod, and the same check
+failed (`unable to get local issuer certificate`). `helm template` without `extraEnv` renders as before, and with it
+appends each component's own entries to that component only.
 
 ### Chart `1.14.0` (kind v0.33.0, Kubernetes 1.37, single node)
 
@@ -481,9 +523,8 @@ exactly the parts a single-node test cannot exercise.
   defaults** — `resources: {}` means pods are BestEffort until you set them.
 - **Postgres is a Deployment, not a StatefulSet**, with `replicaCount` exposed;
   running more than one replica against one RWO volume will not work.
-- **No value for `SSL_CERT_FILE`** - the chart's environment lists are fixed, so trusting a
-  certificate authority of your own for mail means `kubectl set env` on the app and worker
-  Deployments ([Troubleshooting](Troubleshooting#test-imap-says-certificate-verify-failed-or-mail-stops-arriving-after-iris-ng-v2372)).
+- **`irisapp.IRIS_ANALYTICS_SCRIPT_URL` and `IRIS_ANALYTICS_SITE_ID` are not passed to the app** - no template
+  renders them; since chart `1.38.0` set them in `irisapp.extraEnv`.
 
 Reports from a real install are welcome — see
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).

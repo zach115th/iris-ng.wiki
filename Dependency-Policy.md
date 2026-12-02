@@ -14,7 +14,8 @@ being closed, this is the page.
 | **Node** | 26 LTS | Build-time only; a major moves deliberately to the next LTS line (26 since `IRIS-NG-v2.37.0`) |
 | **Python** | 3.14 | A new minor version is an interpreter upgrade; the development container moves with the app image (3.14 since `IRIS-NG-v2.36.0`) |
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
-| **python-docx / docxtpl** | pinned | The vendored report generator hard-pins them (docxcompose is kept current since `IRIS-NG-v2.14.1`) |
+| **python-docx / docxtpl** | 1.x / 0.x | The report engine writes .docx reports with them: a minor or patch moves with a comparison of rendered reports, a major is a migration (1.2.0 / 0.20.2 since `IRIS-NG-v2.38.0`) |
+| **mistletoe** | 0.7.2 | Both Markdown renderers - the report's and the server-rendered HTML - are written for 0.7; 0.9 and 1.x change their tokens, so they move together |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` and celery 5.7.0 pins 2.9.0.post0 — 3.0 cannot install yet; pymisp 3 waits on it |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
@@ -142,11 +143,16 @@ the same inputs on both versions, by the full test suite, and by mutants of each
 
 ### The report generator
 
-`docx_generator` is vendored as a wheel and hard-pins `python-docx` and `docxtpl`; moving
-either changes the reports it writes, so they move only with a comparison of rendered
-reports. Its pin on `docxcompose` (1.1.2) was relaxed in `IRIS-NG-v2.14.1`: docxcompose is
-pinned in `requirements.txt` (2.2.0, which brings Babel for document date properties) and
-kept current. It is used when a report template embeds another document, and before 2.2.0
+The report engine, `docx_generator`, is part of IRIS's source since `IRIS-NG-v2.38.0`
+(`source/docx_generator/`: the 0.8.0 wheel IRIS shipped until 2.37.3, file for file, with two
+fixes from 0.9.1), and `requirements.txt` pins what it needs - python-docx, docxtpl,
+docxcompose and mistletoe - where Dependabot sees them. Moving python-docx or docxtpl changes
+the reports it writes, so they move only with a comparison of rendered reports: for 1.2.0 and
+0.20.2 the bundled templates, two customised ones and templates embedding a document rendered
+identical, part for part. Dependabot proposes their minor and patch releases; a major is held.
+mistletoe stays at 0.7.2 (see the table). The wheel's pin on `docxcompose` (1.1.2) was relaxed
+in `IRIS-NG-v2.14.1`: docxcompose is pinned in `requirements.txt` (2.2.0, which brings Babel
+for document date properties) and kept current. It is used when a report template embeds another document, and before 2.2.0
 was adopted the reports were compared part by part: the bundled templates, a customised one,
 and templates embedding documents with their own styles, numbering, tables, pictures and
 sections rendered the same.

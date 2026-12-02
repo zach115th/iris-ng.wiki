@@ -132,8 +132,22 @@ your own authority:
   worker containers as `/etc/irisRootCACert.pem` - add `SSL_CERT_FILE=/etc/irisRootCACert.pem` to `.env`, and
   recreate the three: `docker compose up -d --force-recreate app worker ai_worker`.
 - **Kubernetes:** place the file under `charts/certificates/` with `certificates.enabled: true`
-  ([Kubernetes](Kubernetes#tls-material)). The chart has no value for `SSL_CERT_FILE` yet, so set it on the app and
-  worker Deployments (add `-n` with your namespace), and check it is still there after a `helm upgrade`:
+  ([Kubernetes](Kubernetes#tls-material)) and, since chart `1.38.0`, name it in `irisapp.extraEnv` and
+  `irisworker.extraEnv` ([Kubernetes](Kubernetes#extra-environment-variables)):
+
+  ```yaml
+  irisapp:
+    extraEnv:
+      - name: SSL_CERT_FILE
+        value: /etc/irisRootCACert.pem
+  irisworker:
+    extraEnv:
+      - name: SSL_CERT_FILE
+        value: /etc/irisRootCACert.pem
+  ```
+
+  With an earlier chart, set it on the app and worker Deployments (add `-n` with your namespace), and check it is
+  still there after a `helm upgrade`:
 
   ```bash
   kubectl set env deployment/iriswebapp-app SSL_CERT_FILE=/etc/irisRootCACert.pem

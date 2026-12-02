@@ -336,6 +336,19 @@ sub-documents are untouched. A new way to print values into a report goes throug
 function never takes a path or a URL from case content. Report images: `ImageHandler` adds only a datastore file of the
 report's own case and writes a note in place of anything else.
 
+### The report engine is IRIS's source: `source/docx_generator/`
+
+Since `IRIS-NG-v2.38.0` the .docx engine is a package of the source tree, not an installed wheel: the code of the
+docx_generator 0.8.0 wheel IRIS shipped (the public `dfir-iris/docx-generator` at 0.8.0 plus a sandboxed Jinja
+environment), file for file, with two fixes from 0.9.1 - `addPicture` creates its images folder with its parents,
+and a `RenderingError` raised while rendering is re-raised as it is. It keeps its package name and its imports
+(`from docx_generator.x import ...`) and is read from the application folder, like the MISP modules;
+`docker-compose.dev.yml` mounts it. IRIS's own behaviour stays in `iris_engine/reporter/`: `IrisDocxGenerator`
+overrides `_set_jinja2_custom_environment` (keep that method's name and arguments when the engine changes), and
+`ImageHandler` patches `PictureGlobals.__init__`. Since a template's sub-document can now call `addPicture` in the
+second pass, the `finalize` above is what keeps case content from calling it. A change to the engine, or a move
+of python-docx or docxtpl, is checked by rendering reports before and after and comparing them part for part.
+
 ### A standard-library TLS client checks only what its context asks
 
 `imaplib.IMAP4_SSL()` given no context builds one that checks neither the server's certificate nor its host name:
@@ -1501,6 +1514,7 @@ what to change before exposing an instance, and the review history.
 | A Markdown renderer override escapes every attribute it writes (an image's `src` was written raw until 2.37.1) | `safe_markdown.py` |
 | A standard-library TLS client passes `ssl.create_default_context()` (the IMAP poller passed none until 2.37.2) | `mail_client.py`, `mail_sender.py` |
 | A `.docx` report prints case values through `IrisDocxGenerator`'s `finalize`; a value is never rendered as a template | `report_render.py` |
+| The report engine is `source/docx_generator/`; it, python-docx and docxtpl move only with a part-for-part comparison of rendered reports | `requirements.txt` |
 | A report image comes only from the report's own case's datastore | `ImageHandler.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
