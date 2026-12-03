@@ -41,7 +41,9 @@ individual surfaces to a specific backend, by label, regardless of the radio. Th
 saved with the tab. Since `IRIS-NG-v2.8.0` it carries a *Case Summary verifier (claim checks)* row — the verifier and
 the review-question builder of the [executive summary](#executive-case-summary), so a different
 backend can check the writer's work — and the tab gains a **Verify executive summaries** checkbox
-(on by default; off keeps the deterministic checks and drops the model verdicts).
+(on by default; off keeps the deterministic checks and drops the model verdicts). Since `IRIS-NG-v2.40.0` the
+table has a **Prompts** column - *Default*, or how many of the feature's prompts are customized, linking to them in
+[Custom prompts](#custom-prompts) - and a row for the [IOC deduplication pass](#ioc-deduplication-pass).
 
 **API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
@@ -157,6 +159,39 @@ synthesizer up to `IRIS-NG-v2.7.0`), the compose stage routes to a smaller/faste
 
 This is configured via `SYNTHESIZER_FAST_MODEL_MAP` in `case_summary.py`.
 When adding a new "reason then compose" feature, add the pairing there.
+
+## Custom prompts
+
+**Settings → AI Prompts** (since `IRIS-NG-v2.40.0`, in the Manage IRIS menu) shows every system prompt the AI
+features send, grouped like the per-feature backend table: the [executive summary](#executive-case-summary)'s five
+specialists and its writer, the verifier's claim and document passes and the review questions, the
+[chat assistant](#case-scoped-chat-assistant)'s prompt per tab and the follow-up block added to each, and one prompt
+for every other surface - 35 in all. A customized prompt is kept in the database and used from the surface's next
+run, in the app and in the AI worker alike; the shipped prompts stay in the image, so changing one needs no rebuild.
+
+Pick a prompt to edit it. **Compare with the default** shows the shipped text beside the editor (**Copy into the
+editor** takes it over), **Discard changes** goes back to the saved text and **Revert to default** returns to the
+shipped prompt; saving the shipped text again is a revert too. The page asks before leaving unsaved changes.
+
+- **Versions.** Every save, restore and revert is listed with who made it, when, and the start of the text's
+  SHA-256. **View** opens an earlier text beside the editor; **Restore** makes it the prompt again, as a new version
+  naming the one it came from.
+- **The reply format.** Most prompts end with the exact format the surface reads back: the JSON keys of its reply,
+  or the chat's `<<<FOLLOWUPS>>>` marker. The page lists them under the editor (*What the feature reads from the
+  reply*), each green while the text still mentions it in quotes or backticks. Saving a text that no longer
+  mentions one names it and asks first; the version records what was missing. If the model then stops writing that
+  key, the surface fails with its usual error or leaves out the items it could not read. Prose surfaces (the
+  profiles, the narratives, the chat answer) have no such keys.
+- **Default updated.** When an IRIS-NG release changes the shipped default of a prompt you customized, the page marks
+  it and says so above the editor; your text stays in use. Compare it with the new default and take over what you
+  want, or revert.
+- **Provenance and the cache.** Output made with a customized prompt records it in its prompt id:
+  `<id>+custom.<the first 8 characters of the text's SHA-256>` (for example
+  `TimelineNarrativeSystemPrompt-v5+custom.1a2b3c4d`), the same short code the versions list shows. AI answers are
+  cached per prompt text, so a changed prompt gets fresh answers on the surface's next run and a revert finds the
+  answers cached for the shipped prompt.
+- **Who.** Server administrators, and the groups you grant `ai_prompts_manage` in Manage -> Groups. A prompt shapes
+  the AI output every analyst reads, on every case: grant it accordingly.
 
 ## What the AI is allowed to see
 
@@ -966,9 +1001,13 @@ which layer gave up.
 1. Create `source/app/iris_engine/ai/<name>.py`
 2. Call `OpenAIClient.build_default_client(feature='<prompt_file_stem>')` — this makes
    the surface participate in per-feature backend routing automatically
-3. Load the prompt from `source/app/resources/ai_prompts/<name>.md`
+3. Add the prompt as `source/app/resources/ai_prompts/<key>.md`, list it in
+   `source/app/iris_engine/ai/prompt_registry.py` (`PROMPTS`, and `REPLY_TOKENS` for the keys its parser reads)
+   and load it with `prompt_store.load_prompt('<key>')`, never from the file, stamping what it produces with
+   `prompt_stamp(<PROMPT_ID>, system_prompt, '<key>')` - so it can be [customized](#custom-prompts)
 4. Cache output in `case_ai_artifact` with a descriptive `kind` discriminator
 5. If the orchestrator has a "reason then compose" shape, add the model pairing to
    `SYNTHESIZER_FAST_MODEL_MAP` in `case_summary.py`
 6. If it should be async, add it to `FEATURES` in `ai_jobs.py`
-7. Add the `feature` key to the per-feature override table in `manage_srv_settings.html`
+7. Add the `feature` key to `FEATURES` in `prompt_registry.py`: the per-feature override table and the AI Prompts
+   page both read it

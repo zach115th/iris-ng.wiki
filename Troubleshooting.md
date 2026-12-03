@@ -1815,7 +1815,31 @@ that its OAuth credentials are still valid on the host.
 
 Not a failure. The version is stamped when the output was generated, and the panel renders
 the newest cached artifact. It changes on the next regeneration, not on upgrade. Use
-**Re-run** if you want it now.
+**Re-run** if you want it now. Since `IRIS-NG-v2.40.0` an id ending in `+custom.<code>` was produced by a
+customized prompt: the code is the version's in Settings -> AI Prompts.
+
+### An AI surface fails or returns less after its prompt was edited
+
+Open the prompt in Settings -> AI Prompts (since `IRIS-NG-v2.40.0`). A key shown in red under *What the feature
+reads from the reply* is no longer mentioned, and the model may have stopped writing it: the surface then reports
+that the reply is not JSON or not the contract, or leaves the items out. Put the key back, restore an earlier
+version, or **Revert to default**; the surface's next run uses the change.
+
+### Saving a prompt says it "no longer mentions what the feature reads from the reply"
+
+The edited text drops a key or marker the surface reads back (since `IRIS-NG-v2.40.0`). **Keep editing** returns to
+the text; **Save anyway** saves it, and the version records what was missing. A key counts as mentioned only in
+quotes or backticks (`"narrative"`, `` `narrative` ``): the word in a sentence does not count.
+
+### "Default updated" on a prompt in Settings -> AI Prompts
+
+An IRIS-NG release changed the shipped prompt after it was customized (since `IRIS-NG-v2.40.0`). The customized text
+is still the one in use; **Compare with the new default** shows the shipped text beside it.
+
+### AI Prompts is missing from the Manage IRIS menu
+
+It needs `ai_prompts_manage` or server administrator (since `IRIS-NG-v2.40.0`): grant the permission to a group in
+Manage -> Groups. Permissions are read at sign-in, so sign out and in again.
 
 ### An AI job fails with `Unknown AI feature '<name>'` after an upgrade
 

@@ -1340,6 +1340,18 @@ the page sends (without its query): moving a form to another route breaks it the
 
 ---
 
+### A system prompt is read through `prompt_store.load_prompt`, never from its file
+
+Since `IRIS-NG-v2.40.0` every AI surface gets its system prompt from
+`iris_engine/ai/prompt_store.py::load_prompt('<key>')`: the customization saved in Settings -> AI Prompts (the
+`ai_prompt` table), else the shipped `resources/ai_prompts/<key>.md`. A surface that reads the file itself silently
+ignores the administrator's text. Each key, its feature and the reply keys its parser reads are listed once in
+`iris_engine/ai/prompt_registry.py` (`FEATURES`, `PROMPTS`, `REPLY_TOKENS`); the per-feature backend table, the AI
+Prompts page and the suite read that list. Stamp what a prompt produces with
+`prompt_stamp(<PROMPT_ID>, system_prompt, '<key>')`, from the text actually sent, and keep that text in the cache key
+so a changed prompt is a cache miss. `load_prompt` reads on a connection of its own: it never flushes the caller's
+session, and it works in a worker or in a thread.
+
 ## Adding new features
 
 ### New Alembic migration

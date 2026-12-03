@@ -106,6 +106,12 @@ datastore's Stream folder, decisions' message links, and the emails a mention or
 and a message, file or topic asked for by id answers as if it did not exist. Guests invited before keep reading
 every topic and every attached case until a lead changes that.
 
+**Who may change what the AI is told** (since `IRIS-NG-v2.40.0`). The system prompts in Settings -> AI Prompts shape
+the AI output every analyst reads, on every case. Editing them takes `ai_prompts_manage`, which only the
+Administrators group has until you grant it. Every save, restore and revert is kept with who made it and written to
+the activity log, and AI output made with a customized prompt carries `+custom.<sha8>` in its prompt id, so it can be
+traced to the text that produced it.
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the

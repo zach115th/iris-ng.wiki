@@ -62,6 +62,18 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.40.0
+
+Migration `c7f2e9a4d1b3` (the tables `ai_prompt` and `ai_prompt_version`). Every AI feature's system prompt can be
+customized; with none customized every surface sends what it sent before.
+
+| Family | Notes | Page |
+|---|---|---|
+| AI prompts | `GET /manage/ai-prompts/list` (every feature with its prompts' state), `GET /manage/ai-prompts/prompt/<key>` (the shipped default, the text in use, the reply keys, the newest 50 versions), `GET .../versions/<version_id>` (a version's text), `POST .../save` `{content, accept_missing}`, `POST .../revert`, `POST .../versions/<version_id>/restore` `{accept_missing}`. The legacy envelope, `csrf_token` in the JSON body; `ai_prompts_manage` or server administrator. An unknown key, or a version of another prompt, answers 404; an empty or over-long text, a revert of the shipped prompt or a restore of a revert answers 400, its `code` naming which. | [AI Features](AI-Features#custom-prompts) |
+| The reply-format check | A text that no longer mentions a key or marker the surface reads from the reply answers **409** with `code: missing_reply_format` and `missing: [...]`; sent again with `accept_missing: true` it is saved and its version records the list. | [AI Features](AI-Features#custom-prompts) |
+| Permissions | A new name in a group's `group_permissions`: `ai_prompts_manage` (`0x2000000`). The Administrators group gets it at the next start; no other group until granted. | [Security](Security#secure-by-default) |
+| Prompt ids | A stored or returned `prompt_id` (AI artifacts, the executive summary's audit steps, the mail triage) ends in `+custom.<sha8>` when a customized prompt produced it. | [AI Features](AI-Features#custom-prompts) |
+
 ## Changed in IRIS-NG-v2.39.1
 
 Migration `e6c2a9f4b8d3`. A lead chooses, per war-room guest, the Stream topics the guest reads and whether the guest reads the attached cases; a poll belongs to the topic it was started in. Every existing guest keeps all topics and the shared cases.
