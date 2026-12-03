@@ -121,13 +121,14 @@ app image's.
 
 ### marshmallow
 
-marshmallow moved to 4.x in `IRIS-NG-v2.17.0` (4.4.0), with flask-marshmallow 1.5.0 and
+marshmallow moved to 4.x in `IRIS-NG-v2.17.0` (4.4.0), with flask-marshmallow 1.5.0 (1.6.0 since
+`IRIS-NG-v2.40.1`) and
 marshmallow-sqlalchemy 1.6.0; until then those two were held at 1.4.0 and 1.5.x, the last releases that
 accept marshmallow 3. A major stays held: it changes how every schema loads and writes, so it moves as a
 project of its own. What the move kept as it was:
 
-- **the placeholder session.** flask-marshmallow 1.5.0 hands auto schemas the database session (1.4.0 set
-  it on the wrong class), and with it a create request naming an existing record's id would load that
+- **the placeholder session.** flask-marshmallow 1.5.0 and later hand auto schemas the database session
+  (1.4.0 set it on the wrong class), and with it a create request naming an existing record's id would load that
   record and overwrite it. IRIS's schemas keep the placeholder, so such a request still fails before any
   record is read (see the
   [Development Guide](Development-Guide#every-auto-schema-derives-from-irisautoschema)).

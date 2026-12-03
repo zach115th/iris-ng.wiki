@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.40.0`, appVersion `IRIS-NG-v2.40.0`).
+(chart `1.40.1`, appVersion `IRIS-NG-v2.40.1`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.40.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.40.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.40.1
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.40.1
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.40.0/iris-web-1.40.0.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.40.1/iris-web-1.40.1.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -335,13 +335,16 @@ changes. Its image carries migration `d8a3f5c1e7b2`, which runs when the app pod
 before `helm upgrade`. Then grant the new group permissions in Manage -> Groups
 ([Changelog](Changelog)).
 
+**Chart `1.39.1`** changes only the image version (war-room guest access); nothing in your values changes. Its
+image carries migration `e6c2a9f4b8d3`, which runs when the app pod starts: take a database dump before
+`helm upgrade`. Every existing guest keeps what it had ([Changelog](Changelog)).
+
 **Chart `1.40.0`** changes only the image version (custom AI prompts); nothing in your values changes. Its
 image carries migration `c7f2e9a4d1b3`, which runs when the app pod starts: take a database dump before
 `helm upgrade`. Nothing changes until a prompt is customized ([Changelog](Changelog)).
 
-**Chart `1.39.1`** changes only the image version (war-room guest access); nothing in your values changes. Its
-image carries migration `e6c2a9f4b8d3`, which runs when the app pod starts: take a database dump before
-`helm upgrade`. Every existing guest keeps what it had ([Changelog](Changelog)).
+**Chart `1.40.1`** changes only the image version (a dependency update: flask-marshmallow 1.6.0, with
+python-socketio 5.19.0 and python-engineio 4.15.2); nothing in your values changes, and there is no migration.
 
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
