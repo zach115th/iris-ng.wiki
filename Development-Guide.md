@@ -491,6 +491,17 @@ reversed duplicate. A new data layer is a query in `datamgmt/case/case_graph_rel
 `_layer()` in `business/case_graph.py`, a name in `LAYERS` (`models/graph_relation_vocab.py`) and one in the page
 script's `LAYERS`.
 
+A stored relation's supporting events are rows of `case_graph_relation_event` (since `IRIS-NG-v2.41.1`), both
+foreign keys `ON DELETE CASCADE`, so deleting an event or a relation needs no clean-up in code; the graph payload
+sends event ids and one `events` map the page reads titles and dates from. Paste indicators
+(`business/indicator_paste.py`) creates each IOC through `iocs_create()` - the IOC page's path, with its validation
+and hooks - and commits item by item, so one refused leaves the others in place.
+
+A delegated click handler that looks for the nearest `[data-x]` finds the container when the container carries the
+attribute too: Settings -> Graph relations' list carries `data-gr="list"`, so on 2.41.0 a click on a row reached the
+list, was taken for an action button and selected nothing (fixed in 2.41.1 by looking for `button[data-gr]`). Name
+the element in the handler's selector, or keep the attribute off containers.
+
 ### Nothing may run a string as code
 
 Since `IRIS-NG-v2.21.0` the Content-Security-Policy's `script-src` has no `'unsafe-eval'` (`docker/nginx/nginx.conf`

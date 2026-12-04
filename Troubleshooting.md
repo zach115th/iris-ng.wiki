@@ -1935,8 +1935,8 @@ An object is drawn once a line touches it - a relation, an IOC-asset link, *Seen
 timeline event *included in the graph*) or a data layer's line - or once you add it. The others are in **Off the
 canvas** (the button with their count). Up to `IRIS-NG-v2.40.1` every object on an event included in the graph was
 drawn; since 2.41.0 one alone on its events is not. View -> *Show assets / IOCs without relations* draws every one. An object
-you removed by hand stays off until you add it again (the view is remembered per case in the browser: View ->
-*Reset the view*). See [Knowledge Map](Knowledge-Map#objects-on-the-canvas).
+you hid (**Hide**) stays off until you add it again or **Expand** one related to it (the view is remembered per case
+in the browser: View -> *Reset the view*). See [Knowledge Map](Knowledge-Map#objects-on-the-canvas).
 
 ### Adding a relation answers "This relation exists already"
 
@@ -1948,6 +1948,25 @@ rejected*, a relation to review only with *Show the ones to review*. Accept or e
 
 A built-in type is never deleted (409 `builtin`); change its label, colour or line instead. A type in use answers
 409 `in_use` with the number of relations: change their type or delete them on the case graphs first.
+
+### Settings -> Graph relations opens only the first type
+
+On `IRIS-NG-v2.41.0` a click, or Enter, on any relation type but the first left the first one selected, so the
+others could not be opened, edited, moved or deleted on the page. Fixed in `IRIS-NG-v2.41.1`. On 2.41.0 the API
+changes them: `PUT` / `DELETE /api/v2/manage/graph-relations/<id>` and `POST /api/v2/manage/graph-relations/reorder`.
+
+### Materialise answers "These two objects are not seen together"
+
+The timeline no longer draws that pair (404 `not_derived`): since the graph was loaded, one of the two left the
+events they shared, or those events were marked out of the graph or deleted. Reload the tab. To keep a pair whatever
+the timeline does, Materialise it while the line is there ([Knowledge Map](Knowledge-Map#materialise)).
+
+### Paste indicators says a checked indicator has no IOC type
+
+The server has no IOC type for that kind of indicator: choose one in its row, or uncheck it. The types tried are
+`ip-dst`, `ip-any` and `ip-src` for an IP address, `url` and `uri` for a URL, `email`, `email-src` and `email-dst` for
+an e-mail address, `domain` and `hostname` for a domain, and `md5`, `sha1`, `sha256` and `sha512` for a hash (the IOC
+types of Settings -> Case objects). See [Knowledge Map](Knowledge-Map#paste-indicators).
 
 ### The Alerts layer is unavailable
 

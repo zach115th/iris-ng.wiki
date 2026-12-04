@@ -62,6 +62,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.41.1
+
+Migration `e9c4b2a7d5f1` (the table `case_graph_relation_event`: a stored relation's supporting timeline events).
+Every existing call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Supporting events | `POST /api/v2/cases/<cid>/graph/relations` and `PUT .../relations/<id>` take `events`, the case's timeline event ids (at most 100; on `PUT` it replaces them, `[]` clears them); an event of another case answers 404 `event_not_in_case`. `GET .../graph/events?q=` (read access): `{events: [{id, title, date, tz, category}], truncated}` - the events whose title holds every word, or `#<id>`, newest first, at most 25. | [Knowledge Map](Knowledge-Map#supporting-events) |
+| The graph payload | `GET /api/v2/cases/<cid>/graph`: a stored relation gains `events` (a count), `event_ids`, `first_seen` and `last_seen`; an object `last_seen`, `events` and `event_ids`; a *Seen together* pair `first_seen` and `last_seen`; the reply an `events` map (id -> `title`, `date`, `tz`, `category`) and more `limits`. A materialised pair is sent as its stored relation. | [Knowledge Map](Knowledge-Map#api) |
+| Materialise | `POST .../graph/relations/materialise` `{source, target, note}` (full access): 201 with the stored *Seen together* relation and its events; 404 `not_derived` when the timeline draws no such pair, 409 `duplicate`. | [Knowledge Map](Knowledge-Map#materialise) |
+| Tags | `POST .../graph/tags` `{objects: ["asset:<id>", "ioc:<id>", ...], tag}` (full access; at most 500 objects, a tag of at most 64 characters with no comma): `{tag, changed, unchanged}`. | [Knowledge Map](Knowledge-Map#selection) |
+| Paste indicators | `POST .../graph/paste-indicators` (full access): with `text` and `dry_run: true`, the indicators found and what each would become, nothing written; with `items: [{value, type_id}]`, `tlp_id`, `relation_type` and `direction`, the IOCs created and related and each item's result. | [Knowledge Map](Knowledge-Map#paste-indicators) |
+| Case export | Each `graph_relations` entry gains `events` (positions in the export's timeline); an import restores them, and imports a *Seen together* relation too. | [Case Export / Import](Case-Export-Import) |
+
 ## Added in IRIS-NG-v2.41.0
 
 Migration `a4d8e2f6c9b1` (the tables `graph_relation_type`, with the fifteen built-in types, and `case_graph_relation`). `GET /case/graph/getdata` is unchanged.

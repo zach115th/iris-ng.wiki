@@ -7,14 +7,18 @@ timeline events, evidence, notes, alerts, other cases and vulnerabilities around
 
 Since `IRIS-NG-v2.41.0` the tab is drawn with [Cytoscape.js](https://js.cytoscape.org/) (MIT). Before, it drew a
 vis-network map of the objects on timeline events with layer toggles; [Before 2.41.0](#before-2410) says what moved.
+`IRIS-NG-v2.41.1` added [selection](#selection) and the panels' actions, the
+[timeline events behind a relation](#supporting-events), [Materialise](#materialise) and
+[Paste indicators](#paste-indicators).
 
 ## Objects on the canvas
 
 Every asset and IOC of the case can be on the graph. One is **on the canvas** when a line touches it - a relation, a
 link, *Seen together*, or a line to a data layer's node - or when you added it; the others wait in **Off the canvas**
 (the panel button with their count): filter them, pick *All*, *Assets* or *IOCs*, click one to add it, or add every
-one listed. **Remove from canvas** (an object's details or its right-click menu) takes one off. View -> *Show assets /
-IOCs without relations* draws them all, except the ones removed by hand.
+one listed. **Hide** (an object's details, its right-click menu, or several [selected](#selection)) takes objects
+off; **Expand** (an object's details or right-click menu) brings back the objects related to it that were hidden, and
+unfolds its IOCs. View -> *Show assets / IOCs without relations* draws them all, except the ones hidden by hand.
 
 A node is a circle with an icon for its type (a server, a workstation, a firewall... for an asset; a link, a globe, a
 hash, a mail... for an IOC); a data layer's node is a rounded square. What a node shows depends on the
@@ -26,7 +30,7 @@ hash, a mail... for an IOC); a data layer's node is a rounded square. What a nod
 |---|---|---|---|
 | **Stored** | A relation drawn by an analyst, or sent through the API by a module or an import | Its type's colour and line (solid, dashed or dotted), an arrow when the type has a direction | On the graph |
 | **IOC-asset link** | An IOC linked to an asset on the IOC or Assets page | *Related to* | Where it was made |
-| **Seen together** | Both objects are on the same timeline event included in the graph (`event_in_graph`; *False positive* events are left out) | Dashed grey, thicker with more events | On the timeline |
+| **Seen together** | Both objects are on the same timeline event included in the graph (`event_in_graph`; *False positive* events are left out) | Dashed grey, thicker with more events | On the timeline; [Materialise](#materialise) stores it |
 
 Two IOCs are *Seen together* only when they are the only two objects of an event (an event naming many IOCs would join
 each to each). A stored relation also has a **status**: *accepted*, *to review* (a suggestion: drawn amber and dotted,
@@ -36,14 +40,17 @@ suggested again). Several relations between the same two objects are drawn as **
 
 **Rules** (the API enforces them): both ends are objects of the case and never the same one; a relation of an
 undirected type is stored once, whichever way it was drawn; the same type is not repeated between the same two ends;
-*Seen together* is drawn from the timeline and never stored. Reading the graph needs read access to the case;
-creating, changing and deleting a relation needs full access.
+*Seen together* is drawn from the timeline, and only [Materialise](#materialise) stores one - no relation is drawn
+or retyped as *Seen together*. Reading the graph needs read access to the case; creating, changing and deleting a
+relation needs full access.
 
 **What happens around them:** deleting the asset, the IOC or the case deletes its relations (in the database itself);
 merging two IOCs ([IOC deduplication](IOC-Deduplication)) moves the merged IOC's relations to the one
-kept, dropping one that would repeat a relation or join the IOC to itself; the
+kept, dropping one that would repeat a relation or join the IOC to itself (since `IRIS-NG-v2.41.1` a dropped
+repeat's [supporting events](#supporting-events) go to the relation it repeats); the
 [case export and import](Case-Export-Import) carry them (ends by an IOC's value and an asset's name, the type by its
-name); every create, change and delete is a line in the case's activity log.
+name, since 2.41.1 the supporting events by their place in the exported timeline); every create, change and delete is
+a line in the case's activity log.
 
 ### Relation types
 
@@ -78,14 +85,38 @@ the end of the list, at the next start.
 
 ### Drawing a relation
 
-- **Add -> Relation...** or an object's **Add relation** (its details panel or its right-click menu): pick the two
-  objects and the type, optionally a note; the swap button turns the two around, and the type's description says
-  what it means.
-- **Draw from here** (the details panel or the right-click menu): a bar asks for the other end; click it and the same
-  dialog opens with both ends set. Escape cancels.
-- In an object's details, each relation lists its type, the other end (click to go to it), who made it and its note;
-  with full access: **Accept** / **Reject** (a relation to review), **Edit** (type and note), **Turn around** (a
-  directed one), **Delete**.
+- **Add -> Relation...**, **Relation** in an object's details or **Add relation...** in its right-click menu: pick
+  the two objects and the type, optionally a note and the [supporting events](#supporting-events); the swap button
+  turns the two around, and the type's description says what it means.
+- **Connect** (the details panel or the right-click menu): a bar asks for the other end; click it and the same dialog
+  opens with both ends set. Escape cancels.
+- In an object's details, each relation lists its type, the other end (click to go to it), who made it, how many
+  events support it with a link to them on the timeline, and its note; with full access: **Accept** / **Reject** (a
+  relation to review), **Edit** (type, note and events), **Reverse** (a directed one), **Delete**, and on a *Seen
+  together* line **Materialise**.
+
+### Supporting events
+
+*(Since `IRIS-NG-v2.41.1`.)* A stored relation keeps the timeline events that support it, at most 100. **Add
+relation** and **Edit** list the events either object is on (events included in the graph) to tick, and **Find**
+searches the whole case timeline by the words of a title (every word, ignoring case) or by `#id`, newest first, 25 at
+a time; an event ticked in the results joins the list. A relation's **first and last seen** are the dates of its
+earliest and latest events; an object's come from the events that name it, a *Seen together* line's from the events
+the two share. An event deleted from the timeline leaves every relation it supported; one later marked out of the
+graph stays.
+
+Wherever events are listed - an object's details, a relation's card, several selected - **Open the N events in the
+timeline** opens the case timeline on exactly those (one through `?shared=`, several through the timeline's search),
+and each event links to itself.
+
+### Materialise
+
+*(Since `IRIS-NG-v2.41.1`.)* A *Seen together* line follows the timeline: change the events and it changes or goes.
+**Materialise** (on its card, full access) stores it as a *Seen together* relation - accepted, by an analyst, with the
+events the two share (the first 100 in time order) - which stays whatever the timeline does afterwards; the graph
+then draws the stored relation in place of the line. **Edit** lists its type with the others: saved as it is, it stays
+*Seen together*; given another type, it becomes an ordinary relation. A pair the timeline no longer draws answers 404
+`not_derived`.
 
 ## The toolbar
 
@@ -158,11 +189,58 @@ selected object - and **Relation...**.
 **Image (PNG)** of the whole graph, **Graph as shown (JSON)**, **Relations (CSV)** (every relation, with its kind,
 origin, status and note), and **STIX 2.1 bundle** ([below](#stix)).
 
+## Selection
+
+*(Since `IRIS-NG-v2.41.1`.)* A click on an object or a line selects it alone and opens its **Details**. **Shift**,
+**Ctrl** or **Cmd** and a click adds it to the selection or takes it out; **Shift** and a drag selects what a box
+holds. A click on the background clears the selection; a right-click inside it keeps it. A selection holds at most 500
+elements.
+
+- **One object:** its type, compromise, criticality, TLP, flags, tags, IP, domain, first and last seen, description,
+  a link to its page; **Focus** (everything but it and what touches it dimmed, a bar to clear it - Escape clears it
+  too), **Expand**, **Pin** / **Unpin**, **Hide**, **Paths** (the path finder from it), and with full access
+  **Connect**, **Relation** and, on an asset, [**Paste indicators linked to it**](#paste-indicators); then the
+  timeline events naming it and its relations.
+- **One line:** a card for each relation it stands for - the two ends, the type, a status where someone reviews it (a
+  stored relation), where it comes from, who added and reviewed it and when, first and last seen, the note, its
+  actions and its [events](#supporting-events).
+- **Several:** how many assets, IOCs and relations, then **Zoom to**, **Pin** / **Unpin**, **Hide**, **Clear**, the
+  events of them all and the **Selected** list (click one to keep it alone, or its x to take it out). With full
+  access, **Act on them**:
+  - **Create a task about N objects** - its title and description written for you (the objects listed), a status
+    and an assignee to pick;
+  - **Add a tag to N objects** - one tag (no comma, at most 64 characters) added to every asset and IOC that lacks
+    it, with a history line and the update hooks, as an edit on its page would;
+  - **Flag N assets** - an [asset flag](Asset-Flags) set on each, with the reason or the approved decision the flag
+    asks for (a decision that covers every selected asset);
+  - **Delete N stored relations** - *Seen together* lines and IOC-asset links are never touched.
+
+## Paste indicators
+
+*(Since `IRIS-NG-v2.41.1`.)* **Paste indicators linked to it** (an asset's details or its right-click menu, full
+access) turns pasted text - a report, an e-mail, a log, a list - into IOCs related to that asset. Nothing is added
+before you check the list.
+
+1. Paste the text (at most 200,000 characters) and **Find the indicators**. IP addresses (v4 and v6), domains, URLs,
+   e-mail addresses and MD5, SHA-1, SHA-256 and SHA-512 hashes are found, defanged spellings too (`hxxp`, `[.]`,
+   `[at]`), each once, in the order they appear; a URL is kept whole, and a file name such as `invoice.pdf` is not
+   taken for a domain.
+2. The list (at most 200) shows each with its IOC type - the first of these the server has: `ip-dst`, `ip-any` or
+   `ip-src` for an IP address, `url` or `uri`, `email`, `email-src` or `email-dst`, `domain` or `hostname`, and each
+   hash's own - and whether the case has that IOC already (it is then related, not created again: the same type and
+   value as [IOC deduplication](IOC-Deduplication) compares them) or it is related to the asset already. One related
+   already, or with no type, comes unchecked. Uncheck what should not be added, change a type where needed, then
+   choose the **TLP of the new IOCs** (Amber by default) and the **relation to the asset**: *Related to* (the default)
+   makes each an IOC-asset link, the one the IOC and Assets pages show; any other type a stored relation, the asset its
+   source - or, for a directed type with *The IOC -> the asset*, its target.
+3. **Add**: a new IOC is created as on the IOC page (validation, module hooks, history, activity), then related. The
+   result counts the IOCs created, the ones newly related and the ones related already; an indicator refused is
+   listed with the reason while the others still land. Pasting the same text again creates and relates nothing more.
+
 ## Panels
 
-- **Details** - the selected object (type, compromise, criticality, TLP, flags, tags, IP, domain, when it first
-  appears on the timeline, description, a link to its page) with its relations, or the selected line with every
-  relation it stands for.
+- **Details** - what is [selected](#selection): one object with its actions, events and relations, a card for each
+  relation a line stands for, or several with what can be done to them all.
 - **Paths** - the path finder: the chains of lines between two objects on the canvas, shortest first (at most 20, at
   most the hops set, 8 by default); *Follow directions* walks a directed relation only from its source to its target
   (undirected relations and *Seen together* go both ways). Click a path to highlight it.
@@ -216,17 +294,23 @@ relation touching one; relations to review and rejected ones are never exported.
 
 | Request | Answer |
 |---|---|
-| `GET /api/v2/cases/<cid>/graph[?layers=events,evidence,notes,alerts,cases,vulnerabilities]` | `objects` (every asset and IOC with what the canvas draws), `relations` (`kind` `stored` / `link` / `derived`), `layers` (the ones asked for: `nodes`, `edges`, `truncated`, or `unavailable`), `types`, `can_edit`, `limits`. Read access |
-| `POST /api/v2/cases/<cid>/graph/relations` | `{type, source: {kind, id}, target: {kind, id}, note?, status?, origin?, confidence?}` - `type` by name or id; `status` `accepted` (default) or `pending`; `origin` `analyst` (default), `module` or `import`. 201 with the relation. Full access |
-| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/relations/<id>` | read; change `type`, `note`, `status`, `confidence`, or `swap: true`; delete (204) |
+| `GET /api/v2/cases/<cid>/graph[?layers=events,evidence,notes,alerts,cases,vulnerabilities]` | `objects` (every asset and IOC with what the canvas draws, and its `first_seen`, `last_seen`, `events` count and `event_ids`), `relations` (`kind` `stored` / `link` / `derived`; a stored or derived one with its `events` count, `event_ids`, `first_seen` and `last_seen`; a materialised pair only as its stored relation), `events` (the events those name: id -> `title`, `date`, `tz`, `category`), `layers` (the ones asked for: `nodes`, `edges`, `truncated`, or `unavailable`), `types`, `can_edit`, `limits`. Read access |
+| `POST /api/v2/cases/<cid>/graph/relations` | `{type, source: {kind, id}, target: {kind, id}, note?, status?, origin?, confidence?, events?}` - `type` by name or id; `status` `accepted` (default) or `pending`; `origin` `analyst` (default), `module` or `import`; `events` the case's timeline event ids (at most 100). 201 with the relation. Full access |
+| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/relations/<id>` | read; change `type`, `note`, `status`, `confidence`, `events` (replaces them; `[]` clears them), or `swap: true`; delete (204) |
+| `GET /api/v2/cases/<cid>/graph/events?q=` | `{events: [{id, title, date, tz, category}], truncated}`: the case's timeline events whose title holds every word (ignoring case), or `#<id>`; newest first, at most 25. Read access |
+| `POST /api/v2/cases/<cid>/graph/relations/materialise` | `{source, target, note?}`: the *Seen together* pair stored with its events; 201 with the relation. Full access |
+| `POST /api/v2/cases/<cid>/graph/tags` | `{objects: ["asset:<id>", "ioc:<id>", ...], tag}` (at most 500 objects): `{tag, changed, unchanged}` - `changed` the objects that got it. Full access |
+| `POST /api/v2/cases/<cid>/graph/paste-indicators` | `{asset: "asset:<id>", text, dry_run: true}`: `{asset, items: [{kind, value, type_id, type_name, existing_ioc_id, linked}], found, truncated}`, nothing written. `{asset, items: [{value, type_id}], tlp_id, relation_type?, direction?}` (`related_to` by default; `direction` `from_asset` or `to_asset`; at most 200 items): `{asset, relation_type, results: [{value, type_id, ioc_id, created, link, error}], created, linked, failed}`, `link` `new`, `exists` or null. Full access |
 | `GET /api/v2/cases/<cid>/graph/stix` | the STIX bundle, with the two withheld counts as headers |
 | `GET /api/v2/manage/graph-relations` (`?counts=true`), `GET .../vocab` | the types in order (with `in_use_count` for those who manage them); the vocabulary (colours, line styles, statuses, layers) |
 | `POST /api/v2/manage/graph-relations`, `PUT` / `DELETE .../<id>`, `POST .../reorder {ids}` | change the types: `graph_relations_manage` or Server administrator |
 
 A refused change answers 400, 404 or 409 with `{message, data: {code}}`: `not_in_case`, `same_object`,
-`derived_type`, `unknown_type`, `duplicate` (with the existing `relation_id`), `undirected`; on the types
-`label_taken`, `name_taken`, `bad_name`, `bad_stix`, `builtin_name`, `builtin`, `in_use` (with `in_use_count`). A user
-without access to the case gets 403, an unknown case 404. Since `IRIS-NG-v2.41.0`.
+`derived_type`, `unknown_type`, `duplicate` (with the existing `relation_id`), `undirected`, `event_not_in_case`,
+`not_derived` (Materialise: the timeline draws no such pair); on the types `label_taken`, `name_taken`, `bad_name`,
+`bad_stix`, `builtin_name`, `builtin`, `in_use` (with `in_use_count`). A user without access to the case gets 403, an
+unknown case 404. Since `IRIS-NG-v2.41.0`; the events, Materialise, the tags and Paste indicators since
+`IRIS-NG-v2.41.1`.
 
 ### The legacy endpoint
 
@@ -261,9 +345,10 @@ with `\n` for a line break (since `IRIS-NG-v2.21.0`): show it as text.
 | Concern | Location |
 |---|---|
 | Vocabulary (built-ins, colours, statuses, layers) | `source/app/models/graph_relation_vocab.py` |
-| Tables | `GraphRelationType`, `CaseGraphRelation` in `source/app/models/models.py`; migration `a4d8e2f6c9b1` |
+| Tables | `GraphRelationType`, `CaseGraphRelation`, `CaseGraphRelationEvent` in `source/app/models/models.py`; migrations `a4d8e2f6c9b1`, `e9c4b2a7d5f1` |
 | Relation types | `source/app/business/graph_relation_types.py` |
-| Relations, the graph payload, STIX | `source/app/business/case_graph.py`, `source/app/datamgmt/case/case_graph_relations_db.py` |
+| Relations, the graph payload, STIX, Materialise, tags, the event search | `source/app/business/case_graph.py`, `source/app/datamgmt/case/case_graph_relations_db.py` |
+| Paste indicators | `source/app/business/indicator_paste.py` |
 | REST | `source/app/blueprints/rest/v2/case_graph/__init__.py` |
 | The page | `source/app/blueprints/pages/case/templates/case_graph.html`, `ui/public/assets/js/iris/case.graph.js`, `ui/public/assets/css/case_graph.css` |
 | The page's logic without a page (search, bundling, folding, paths, layouts) | `ui/public/assets/js/iris/graph_core.js` |
