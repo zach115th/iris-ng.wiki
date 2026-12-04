@@ -70,7 +70,7 @@ The profile page does **not** show the QR code inline. It shows a button — lab
 The controls are gated on enforcement being on:
 
 - on each user's own profile page, next to *Change password*
-- per user under **Settings → Access Control → Users**, for administrators
+- per user under **Settings → Access control → Users**, for administrators
 
 Because they are hidden while enforcement is off, the interface can look as though it
 has no MFA support at all before the box is ticked. Nothing is missing — the controls
@@ -105,7 +105,7 @@ The library behind the codes (pyotp, since `IRIS-NG-v2.16.0`) refuses a secret s
 only concerns a secret written some other way. Such an account can never pass the second
 factor: its verification page says *Your MFA setup can no longer be used. Ask an
 administrator to reset your MFA* and counts no attempt. An administrator's *Reset MFA*
-(**Settings → Access Control → Users** → the user) clears it, and the user sets up a new
+(**Settings → Access control → Users** → the user) clears it, and the user sets up a new
 authenticator at the next sign-in. Since `IRIS-NG-v2.16.1` the message names that path; in
 2.16.0 it named one that does not exist.
 

@@ -4,7 +4,7 @@ Authenticating users against an external identity provider — OIDC or LDAP/Acti
 Directory — instead of local IRIS accounts.
 
 **SSO is configured only in `.env`. There is no GUI for it.** If you are looking for
-OIDC settings under **Advanced → Server Settings**, they are not there and are not
+OIDC settings under **Advanced → Server settings**, they are not there and are not
 missing by oversight — see [Why SSO is not in the GUI](#why-sso-is-not-in-the-gui).
 
 SSO replaces the *login method*. Multi-factor authentication is a separate feature,

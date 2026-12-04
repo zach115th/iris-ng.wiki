@@ -162,7 +162,7 @@ When adding a new "reason then compose" feature, add the pairing there.
 
 ## Custom prompts
 
-**Settings → AI Prompts** (since `IRIS-NG-v2.40.0`, in the Manage IRIS menu) shows every system prompt the AI
+**Settings → AI prompts** (since `IRIS-NG-v2.40.0`; in the AI group of the sidebar's Settings menu since `IRIS-NG-v2.41.0`) shows every system prompt the AI
 features send, grouped like the per-feature backend table: the [executive summary](#executive-case-summary)'s five
 specialists and its writer, the verifier's claim and document passes and the review questions, the
 [chat assistant](#case-scoped-chat-assistant)'s prompt per tab and the follow-up block added to each, and one prompt
@@ -314,7 +314,7 @@ every pass in the chain and the superseded pass's questions.
 - **Verifier and question builder** = the new *Case Summary verifier (claim checks)* override row
   (`case_summary_verifier`). With no pin the active backend verifies its own writing — one click to
   fix, and worth fixing: a different model catches what the first one believes.
-- **Verify executive summaries** (Settings → AI, on by default; `ai_summary_verify`, `null` = on). Off
+- **Verify executive summaries** (Settings → AI backends, on by default; `ai_summary_verify`, `null` = on). Off
   = the deterministic checks only: the summary still reads *verified* once its questions are
   answered, the Audit tab marks the verifier `disabled`, questions use the fixed options.
 - Budgets: specialists 6 000, writer 12 000 with the compact retry (a reasoning model thinks before

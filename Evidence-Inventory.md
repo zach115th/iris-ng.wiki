@@ -256,4 +256,4 @@ The summary card estimates how long your drives will last, assuming each new cas
 
 Below the target runway (2 months unless set) the card suggests how many drives to order;
 amber means under one and a half times the target. The window and the target live beside
-`retention_months` under Settings → Storage.
+`retention_months` under Settings → Server settings → Storage.

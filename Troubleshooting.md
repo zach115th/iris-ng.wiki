@@ -855,10 +855,10 @@ legacy asset modal, whose save carries the status you pick.
 
 The message names the cause (the API's `data.reason`):
 
-- **"cve.org lookups are turned off"** (409) — Server Settings → System → *Look up CVEs on
+- **"cve.org lookups are turned off"** (409) — Server settings → System → *Look up CVEs on
   cve.org* is off; turn it on, or fill the entry by hand.
 - **"cve.org could not be reached"**, **"answered HTTP …"** (502) — the instance cannot
-  reach `cveawg.mitre.org`. Set the proxy on Server Settings → General; the request gives
+  reach `cveawg.mitre.org`. Set the proxy on Server settings → General; the request gives
   up after 15 seconds.
 - **"cve.org has no record for …"** (404) — the id is not a published CVE record (a typo,
   or an id reserved but not published yet).
@@ -879,7 +879,7 @@ the case; with read access the tabs are read-only.
 ### An API client's flag list has no in-use counts
 
 Since `IRIS-NG-v2.16.10` `GET /api/v2/manage/asset-flags?counts=true` adds `in_use_count` for server
-administrators only: the counts span every case, those the caller cannot open included. Settings → Asset Flags,
+administrators only: the counts span every case, those the caller cannot open included. Settings → Asset flags,
 which shows them, is an administrator's page.
 
 ### A flag that requires a decision offers no decision
@@ -1215,7 +1215,7 @@ highlighting until it is reloaded.
 Since `IRIS-NG-v2.16.8` the status menu of Home's task list - `POST /user/tasks/status/update` - needs full access to
 the task's case, as the case page's own Tasks tab always did; before, it checked no case access at all. A task in a
 case you can only read, or cannot open, gets that answer and keeps its status. Ask an administrator for full access to
-the case (**Settings → Access Control**), or have someone who has it change the status. An API client that sets
+the case (**Settings → Access control**), or have someone who has it change the status. An API client that sets
 statuses this way needs the same access for its key's user.
 
 ### A custom attribute of type `html` or `raw` keeps its value when a request sends one
@@ -1224,7 +1224,7 @@ Since `IRIS-NG-v2.16.8` fields of these two types are written by modules only - 
 field as HTML. A create or update request's value for one is ignored; the other types (`input_string`,
 `input_textfield`, `input_checkbox`, `input_select`, `input_date`, `input_datetime`) take the request's value as
 before, and the IOC page's intel panel shows a `raw` value as text. To let users type into a field, give it one of
-those types in **Settings → Custom Attributes**.
+those types in **Settings → Custom attributes**.
 
 ### Every push fails with `SSLCertVerificationError: self-signed certificate`
 
@@ -1516,7 +1516,7 @@ docker restart iriswebapp_app
 ```
 
 Since `IRIS-NG-v1.4.1` the built-in administrator is exempt, so it can still log in and
-reset another user's MFA from **Settings → Access Control → Users** without touching the database.
+reset another user's MFA from **Settings → Access control → Users** without touching the database.
 On `IRIS-NG-v1.4.0` and earlier that account is subject to enforcement like any other,
 and the database route above is the only way out.
 
@@ -1525,7 +1525,7 @@ and the database route above is the only way out.
 Since `IRIS-NG-v2.16.0` ten wrong codes lock an account's second factor for 15 minutes. The
 count belongs to the account, so signing in again or using another browser does not reset
 it; a correct code does. Wait for the minutes shown, or have an administrator click *Reset
-MFA* (**Settings → Access Control → Users** → the user), which clears the lock - and the
+MFA* (**Settings → Access control → Users** → the user), which clears the lock - and the
 authenticator, so the user sets MFA up again. To lift only the lock, see
 [Multi-Factor Authentication → Lift a lock without resetting](Multi-Factor-Authentication#lift-a-lock-without-resetting).
 
@@ -1556,7 +1556,7 @@ the old phone, an administrator's *Reset MFA* is the way back.
 ### Changing `IRIS_MFA_ENABLED` in `.env` does nothing
 
 Correct behaviour. That variable only seeds the setting when the settings row is first
-created, and is never read again. On an existing instance the checkbox on Server Settings
+created, and is never read again. On an existing instance the checkbox on Server settings
 owns the value. The `MFA enabled`/`MFA disabled` line in the startup log reflects the
 environment variable, **not** the current database value.
 
@@ -1582,17 +1582,17 @@ kept its own account's details current through `/user/update` moves to that rout
 
 ### The invitation link uses the instance's own address
 
-No public URL is set on Settings → Guest Portal and no connected tunnel has reported a
+No public URL is set on Settings → Guest portal and no connected tunnel has reported a
 hostname. Start the tunnel agent (in quick mode its hostname is picked up automatically) or
 set the public URL. Existing links are not rewritten — issue a *New link*.
 
-### Settings → Guest Portal says the agent is silent
+### Settings → Guest portal says the agent is silent
 
 The `tunnel` container is not running, cannot reach `app`, or carries a different
 `PORTAL_TUNNEL_AGENT_KEY` than the app. `docker logs iriswebapp_tunnel` says which. The app
 reads the key at container start, so after changing it recreate `app` too.
 
-### Settings → Guest Portal shows a `cloudflared` version older than 2026.10.2
+### Settings → Guest portal shows a `cloudflared` version older than 2026.10.2
 
 The agent was built before `IRIS-NG-v2.8.5` from `cloudflared:latest`, which a rebuild never
 re-downloads, so it still runs the cloudflared it was first built with — and releases before
@@ -1603,7 +1603,7 @@ rebuilding keeps the old binary.
 
 ### A quick tunnel never connects
 
-Settings → Guest Portal shows the agent reporting, but the tunnel stays *not connected*. cloudflared reaches
+Settings → Guest portal shows the agent reporting, but the tunnel stays *not connected*. cloudflared reaches
 Cloudflare's edge on port 7844, first over QUIC (UDP) and, when QUIC does not get through, over HTTP/2 (TCP) after
 about two and a half minutes. From `IRIS-NG-v2.16.0` to `IRIS-NG-v2.17.0` the agent's cloudflared (2026.11.0)
 tried QUIC only for a quick tunnel, so a network that drops outbound UDP left the portal unreachable: update to
@@ -1630,7 +1630,7 @@ Ten *failed* sign-ins lock the guest for fifteen minutes instead (the Members ta
 ### "No AI backend configured"
 
 Expected when none is set. Every other feature works normally — the AI layer is optional.
-Configure under **Settings → AI**.
+Configure under **Settings → AI backends**.
 
 ### A summary or chat request never completes
 
@@ -1681,7 +1681,7 @@ triggers the automatic revise pass — on top of the specialists on a cold cache
 on the writer role thinks before each claim list; four to five minutes per generation on a Bedrock
 reasoning model is normal, and every call has the 600 s timeout. Levers: pin **Case Summary** (the
 writer) to the model you trust for prose and **Case Summary verifier** (the verifier and the
-question builder) to a faster backend under **Settings → AI → per-feature overrides**; or switch
+question builder) to a faster backend under **Settings → AI backends → per-feature overrides**; or switch
 **Verify executive summaries** off to keep the deterministic checks only. The Audit tab's step
 table shows where the time went (start / finish, model and token usage per step).
 
@@ -1689,7 +1689,7 @@ table shows where the time went (start / finish, model and token usage per step)
 
 Three different states, all named on the Audit tab:
 
-- **`disabled` / *checks only*** — **Verify executive summaries** is off in Settings → AI. The
+- **`disabled` / *checks only*** — **Verify executive summaries** is off in Settings → AI backends. The
   deterministic checks ran and their questions are asked (with fixed options: a lower tier, drop,
   keep, other); no model judged the claims. Switch it on and **Re-run** if you want the verifier.
 - **`verifier_unavailable`** — the switch is on but no backend answers the *Case Summary
@@ -1767,7 +1767,7 @@ once with a compact instruction.
 **On `IRIS-NG-v2.5.2` or later** the surfaces say what happened. *"the reply hit the output
 limit twice, even with a compact instruction: point the <surface>'s Settings override at a
 non-reasoning model"* means both attempts truncated — that model thinks more than the budget
-allows for this case; pin that surface's **per-feature override** (Settings → AI) to a Claude
+allows for this case; pin that surface's **per-feature override** (Settings → AI backends) to a Claude
 or GPT profile, or a local non-thinking model, and leave the active backend as it is. A message
 without the "twice" clause at a normal stop is still a model that answered in prose or
 refused — see *A model declines the request* on the [AI Features](AI-Features#a-model-declines-the-request) page.
@@ -1782,7 +1782,7 @@ pinned to can be deleted; those surfaces fall back to the active backend and the
 them. After the upgrade your two slots appear as two cards with their labels; nothing needs
 retyping.
 
-### The API Key field on Settings → AI is empty although a key is configured
+### The API Key field on Settings → AI backends is empty although a key is configured
 
 Since `IRIS-NG-v2.5.0` the field never shows a stored key; the green *stored* badge beside it
 says one is set. Leave it blank to keep the key, type a new one to replace it.
@@ -1808,7 +1808,7 @@ problem; re-run the narrative before exporting or pushing a cluster whose panel 
 shown an error.
 
 **If it is genuinely failing now**, the error repeats immediately after a Re-run. Then
-check the backend under **Settings → AI**, and — if you use the Claude proxy sidecar —
+check the backend under **Settings → AI backends**, and — if you use the Claude proxy sidecar —
 that its OAuth credentials are still valid on the host.
 
 ### The panel header shows an old prompt version after an upgrade
@@ -1816,11 +1816,11 @@ that its OAuth credentials are still valid on the host.
 Not a failure. The version is stamped when the output was generated, and the panel renders
 the newest cached artifact. It changes on the next regeneration, not on upgrade. Use
 **Re-run** if you want it now. Since `IRIS-NG-v2.40.0` an id ending in `+custom.<code>` was produced by a
-customized prompt: the code is the version's in Settings -> AI Prompts.
+customized prompt: the code is the version's in Settings -> AI prompts.
 
 ### An AI surface fails or returns less after its prompt was edited
 
-Open the prompt in Settings -> AI Prompts (since `IRIS-NG-v2.40.0`). A key shown in red under *What the feature
+Open the prompt in Settings -> AI prompts (since `IRIS-NG-v2.40.0`). A key shown in red under *What the feature
 reads from the reply* is no longer mentioned, and the model may have stopped writing it: the surface then reports
 that the reply is not JSON or not the contract, or leaves the items out. Put the key back, restore an earlier
 version, or **Revert to default**; the surface's next run uses the change.
@@ -1831,12 +1831,19 @@ The edited text drops a key or marker the surface reads back (since `IRIS-NG-v2.
 the text; **Save anyway** saves it, and the version records what was missing. A key counts as mentioned only in
 quotes or backticks (`"narrative"`, `` `narrative` ``): the word in a sentence does not count.
 
-### "Default updated" on a prompt in Settings -> AI Prompts
+### "Default updated" on a prompt in Settings -> AI prompts
 
 An IRIS-NG release changed the shipped prompt after it was customized (since `IRIS-NG-v2.40.0`). The customized text
 is still the one in use; **Compare with the new default** shows the shipped text beside it.
 
-### AI Prompts is missing from the Manage IRIS menu
+### A settings page is missing from the Settings menu
+
+Since `IRIS-NG-v2.41.0` the menu lists only the pages you may open: the same permissions as the page itself (a
+page needing `server_administrator` shows to administrators only). Grant the permission to a group in Manage ->
+Groups and sign out and in again. The Settings entry itself shows once any page but Activities and DIM tasks is
+yours.
+
+### AI prompts is missing from the Settings menu
 
 It needs `ai_prompts_manage` or server administrator (since `IRIS-NG-v2.40.0`): grant the permission to a group in
 Manage -> Groups. Permissions are read at sign-in, so sign out and in again.
@@ -1857,7 +1864,7 @@ Seen with small reasoning models on a large input: the model spends its whole co
 budget thinking and emits nothing, so the reply is empty at `finish_reason: length`. The
 app logs the head of the reply, which for this case is `''`. The [ICS forms](ICS-Forms)
 pass already retries once on a trimmed payload; if it still comes back empty, use a
-larger model for that surface (**Settings → AI → per-feature overrides**) or a backend
+larger model for that surface (**Settings → AI backends → per-feature overrides**) or a backend
 with a higher completion limit. Nothing is written to the forms on a failed call.
 
 ---
@@ -1914,11 +1921,37 @@ than three characters is never linked.
 *(since `IRIS-NG-v2.3.0`)* The backend is a reasoning model and spent the whole completion budget on
 its thinking step, twice — once on the normal request and once on the automatic retry that
 asks for the answer first. The message names `finish_reason=length`. Give the *Tag
-suggester* a non-reasoning model with a per-feature override (**Settings → AI**), or a
+suggester* a non-reasoning model with a per-feature override (**Settings → AI backends**), or a
 backend with a higher completion limit. Releases up to `IRIS-NG-v2.2.1` asked for 1 200
 tokens and reported this as *AI backend returned empty response (finish_reason=length)* on
 the first attempt, for every object type; a reply that started but was cut off before its
 JSON closed now says *truncated* instead of *did not return JSON*.
+
+## Case graph
+
+### The Graph tab is empty, or an asset or IOC is missing from it
+
+An object is drawn once a line touches it - a relation, an IOC-asset link, *Seen together* (two objects on the same
+timeline event *included in the graph*) or a data layer's line - or once you add it. The others are in **Off the
+canvas** (the button with their count). Up to `IRIS-NG-v2.40.1` every object on an event included in the graph was
+drawn; since 2.41.0 one alone on its events is not. View -> *Show assets / IOCs without relations* draws every one. An object
+you removed by hand stays off until you add it again (the view is remembered per case in the browser: View ->
+*Reset the view*). See [Knowledge Map](Knowledge-Map#objects-on-the-canvas).
+
+### Adding a relation answers "This relation exists already"
+
+The same type joins the same two objects already - for a type with no direction, in either order (409
+`duplicate`, with the existing relation's id). It may be hidden: a rejected relation shows only with View -> *Show
+rejected*, a relation to review only with *Show the ones to review*. Accept or edit that one instead.
+
+### Settings -> Graph relations will not delete a type
+
+A built-in type is never deleted (409 `builtin`); change its label, colour or line instead. A type in use answers
+409 `in_use` with the number of relations: change their type or delete them on the case graphs first.
+
+### The Alerts layer is unavailable
+
+It needs the `alerts_read` permission, and shows only the alerts of customers you have access to.
 
 ## Dashboards
 
@@ -2007,6 +2040,6 @@ The shipped chart defaults to a normal PersistentVolumeClaim; `hostPath` is opt-
 ## Still stuck
 
 [Open an issue](https://github.com/zach115th/iris-ng/issues) with the output of
-`docker logs --tail 60 iriswebapp_app`, your release version from **Settings → System**, and
+`docker logs --tail 60 iriswebapp_app`, your release version from **Settings → Server settings → System**, and
 whether the instance was upgraded or installed fresh. For anything security-relevant, follow
 [Security](Security) rather than filing publicly.

@@ -190,7 +190,7 @@ In the chat:
   member. Since `IRIS-NG-v2.39.0` a lead can give a team a room role (the Teams tab's select); its
   members and guests act with the highest of their own role and the team's (a guest at most
   responder), and only a lead then changes who is in it, deletes it or changes the role.
-  Administrators can define **default teams** under Settings → War Room Teams (name,
+  Administrators can define **default teams** under Settings → War room teams (name,
   description, colour, order, enabled) (since `IRIS-NG-v2.2.0`). Every *new* room — created or
   promoted from a correlation cluster — starts with one empty team per enabled default,
   and the lead adds the people; existing rooms are not changed, and a seeded team is an

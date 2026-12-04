@@ -204,9 +204,9 @@ QUIC only for a quick tunnel; see [A quick tunnel never connects](Troubleshootin
 The Helm chart does not carry this: it has no nginx pod, so the portal server block and the
 tunnel overlay are Docker Compose features.
 
-## Settings → Guest Portal
+## Settings → Guest portal
 
-A page on the Manage IRIS rail (server administrators):
+A page of the sidebar's Settings menu, in its War rooms group (server administrators):
 
 - **Tunnel mode.** *Quick tunnel* (testing only): an anonymous `trycloudflare.com` tunnel
   with no account. Its hostname is random and changes whenever the agent restarts, so
@@ -229,7 +229,7 @@ A page on the Manage IRIS rail (server administrators):
    it, and copy the token from the install command (the long string after `--token`).
 2. On the tunnel's **Public Hostname** tab add your hostname, for example
    `rooms.example.com`, with service `HTTP` → `nginx:8081` (the portal server block).
-3. Paste the token and `https://rooms.example.com` into Settings → Guest Portal, select
+3. Paste the token and `https://rooms.example.com` into Settings → Guest portal, select
    *Named tunnel*, save. The status card confirms the connection.
 4. Recommended: **Access → Applications**, a self-hosted application on that hostname with
    a one-time-PIN policy for the domains you invite. Guests then confirm their email with
@@ -259,7 +259,7 @@ link* on each room afterwards.
 
 **The invitation link uses the instance's own address.** No public URL is set and no
 connected tunnel report exists. Either start the tunnel agent (its hostname is used
-automatically in quick mode) or set the public URL on Settings → Guest Portal.
+automatically in quick mode) or set the public URL on Settings → Guest portal.
 
 **The status card says the agent is silent.** The tunnel container is not running, cannot
 reach the app, or has a different `PORTAL_TUNNEL_AGENT_KEY` than the app. Check

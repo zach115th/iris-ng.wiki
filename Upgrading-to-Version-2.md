@@ -85,7 +85,7 @@ docker logs -f iriswebapp_app
 ## Step 4 — Verify
 
 1. Log in. You should land on the new `/home` page.
-2. **Settings → System** should report `IRIS-NG-v2.0.0`.
+2. **Settings → Server settings → System** should report `IRIS-NG-v2.0.0`.
 3. The database should be at the v2 schema head:
 
    ```bash
@@ -100,7 +100,8 @@ docker logs -f iriswebapp_app
 Then take a look around: the sidebar gained **Operations** (Alerts, Alert Clusters) and
 **Intel** (Correlation) sections, the case tabs have master/detail views (the previous
 tables remain available behind a "Show legacy table" toggle on each), and the settings
-pages are consolidated into one **Manage IRIS** rail.
+pages are consolidated into one **Manage IRIS** rail (since `IRIS-NG-v2.41.0`, the sidebar's **Settings** menu,
+grouped by area).
 
 ## Rolling back
 

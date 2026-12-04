@@ -53,8 +53,8 @@ later: a value changed since the previous sync is kept unless you choose to over
 
 What leaves the instance: one HTTPS GET to the CVE Services API behind cve.org
 (`cveawg.mitre.org/api/cve/<CVE-ID>`) carrying the CVE id, with `iris-ng/<version>` as
-the User-Agent, through the proxy set on Server Settings → General — and only when
-someone presses one of the two buttons. Server Settings → System → *Look up CVEs on
+the User-Agent, through the proxy set on Server settings → General — and only when
+someone presses one of the two buttons. Server settings → System → *Look up CVEs on
 cve.org* turns lookups off for an air-gapped deployment (on by default).
 
 ### Merging and deleting

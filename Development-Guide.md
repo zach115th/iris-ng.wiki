@@ -191,6 +191,16 @@ IRIS's, or of your own, has to know:
 - **To check a page of your own,** load jQuery Migrate 4 (its unminified `jquery-migrate.js`) after jQuery while you
   develop: it puts back what jQuery 4 removed and warns in the console at each call. IRIS does not ship it.
 
+### The Settings menu is one list: `business/settings_nav.py`
+
+Since `IRIS-NG-v2.41.0` the sidebar's **Settings** entry is a menu of the administration pages, drawn by
+`includes/sidenav.html` from `GROUPS` in `business/settings_nav.py` (through the context processor
+`settings_nav(cid)`). A new settings page is one `Item` there - key, label (sentence case), `href`, the permissions
+that open it (any of them, the same ones its route's decorator names), an icon - and nothing else: the menu shows it
+to whoever may open it and marks it on its page. Server settings is one page: an item with a `tab` opens that tab
+(`?tab=`), and the page script follows the open tab in the menu and the address. No settings page includes a rail
+any more. A Jinja loop reads `group.entries`, never `group.items` (that is the dict's method).
+
 ### Two navigation templates
 
 The header exists twice, and both are live:
@@ -462,6 +472,24 @@ The pages load the two libraries' standalone builds, which the UI build copies f
 `js/plugin/vis/vis-network.min.js` and `js/plugin/vis/vis.graph.js` (vis-timeline-graph2d). Each carries its own
 styles - there is no stylesheet to link - and the timeline build its own moment (2.30.1, as `vis.moment`); it does
 not read the page's `window.moment`.
+
+### The case graph is Cytoscape; its logic lives apart from the page
+
+Since `IRIS-NG-v2.41.0` the case Graph tab is drawn with Cytoscape.js (`js/plugin/cytoscape/cytoscape.min.js`,
+copied from npm by the UI build); the alert Relationships graph and the visual timeline stay on vis. What is
+drawn is decided in `js/iris/graph_core.js` (`IrisGraphCore`: the search language, the canvas membership,
+bundling, fan-out folding, the path finder, the chronological and grouped positions) - no DOM and no Cytoscape,
+so a suite runs it in node's vm - and `js/iris/case.graph.js` draws it. A node's face is one SVG data URI built
+per node (the CSP allows `data:` images), so overlays need no extra elements and a PNG export carries them.
+Labels are canvas text; tooltips and the details panel are built with `textContent` / `esc()`.
+
+A relation's ends are two pairs of nullable foreign keys (`source_asset_id` / `source_ioc_id`, the same for the
+target) with a CHECK that exactly one of each is set: deleting the asset, the IOC or the case deletes the relation
+in the database, whatever path deleted it (case deletion uses bulk `Query.delete()`, which skips ORM cascades).
+An undirected relation is stored with its ends in a fixed order (`normalise_ends()`), so the unique index sees a
+reversed duplicate. A new data layer is a query in `datamgmt/case/case_graph_relations_db.py`, a branch of
+`_layer()` in `business/case_graph.py`, a name in `LAYERS` (`models/graph_relation_vocab.py`) and one in the page
+script's `LAYERS`.
 
 ### Nothing may run a string as code
 
@@ -1343,7 +1371,7 @@ the page sends (without its query): moving a form to another route breaks it the
 ### A system prompt is read through `prompt_store.load_prompt`, never from its file
 
 Since `IRIS-NG-v2.40.0` every AI surface gets its system prompt from
-`iris_engine/ai/prompt_store.py::load_prompt('<key>')`: the customization saved in Settings -> AI Prompts (the
+`iris_engine/ai/prompt_store.py::load_prompt('<key>')`: the customization saved in Settings -> AI prompts (the
 `ai_prompt` table), else the shipped `resources/ai_prompts/<key>.md`. A surface that reads the file itself silently
 ignores the administrator's text. Each key, its feature and the reply keys its parser reads are listed once in
 `iris_engine/ai/prompt_registry.py` (`FEATURES`, `PROMPTS`, `REPLY_TOKENS`); the per-feature backend table, the AI

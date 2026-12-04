@@ -441,8 +441,9 @@ local build without the cache resolved pycryptodomex 3.24.2, released that day, 
 release build reused its cached install step and shipped 3.24.1. `IRIS-NG-v2.10.0` added a
 requirement (`cvss`), so its release build installed afresh and three unpinned packages moved
 with it: click 8.5.1 (Flask, celery), graphql-core 3.2.14 (graphene) and pycryptodomex 3.24.2
-(oic, pyjwkest), each imported from the published image. Describe the package list of the
-published image, not of a local build.
+(oic, pyjwkest), each imported from the published image. `IRIS-NG-v2.41.0` changed no requirement and still picked
+up wcwidth 0.9.6, published an hour after 2.40.1's build (prompt_toolkit's, behind celery's `click-repl`: only
+celery's interactive shell reaches it). Describe the package list of the published image, not of a local build.
 
 ### SQLAlchemy
 
@@ -523,7 +524,8 @@ bump cannot have changed runtime behaviour, whatever the version numbers say.
 compiled through the build but copied straight out of `node_modules` by
 `vite-plugin-static-copy`, so bumping one *does* change a shipped byte. `marked`,
 `ace-builds`, `xss`, `sweetalert2`, `spark-md5`, `bootstrap`, the DataTables packages, `select2`, `tom-select`,
-`html2canvas-pro` and `socket.io-client` are the current examples, and `jquery-ui`, whose
+`html2canvas-pro`, `socket.io-client` and `cytoscape` (the case graph, since `IRIS-NG-v2.41.0`) are the current
+examples, and `jquery-ui`, whose
 modules the build joins into one file. For those the control inverts: **only the copied files
 may differ, each byte-equal to its package source** (the joined file equal to the join of the package's modules), and you check
 behaviour rather than the hash.

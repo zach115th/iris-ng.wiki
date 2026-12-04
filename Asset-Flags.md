@@ -15,8 +15,7 @@ carry them.
 
 ## Defining the flags
 
-**Settings → Asset Flags** (`/manage/asset-flags`, in the Manage IRIS rail after Custom
-Attributes; server administrators and, since `IRIS-NG-v2.39.0`, `asset_flags_manage`) lists the flags in the order every page uses. Each flag
+**Settings → Asset flags** (`/manage/asset-flags`, in the Cases group of the sidebar's Settings menu; server administrators and, since `IRIS-NG-v2.39.0`, `asset_flags_manage`) lists the flags in the order every page uses. Each flag
 has:
 
 | Field | Meaning |

@@ -68,7 +68,7 @@ rules against real traffic: run **Poll now**, read what happened, adjust, repeat
 
 ## AI triage (optional)
 
-When **AI triage on ingest** is switched on (Settings → Mail) and an AI backend is
+When **AI triage on ingest** is switched on (Settings → Mail server) and an AI backend is
 configured ([AI Features](AI-Features)), every message a create rule turns into an alert goes
 through AI triage before the alert is written — one switch for all rules. Triage may:
 

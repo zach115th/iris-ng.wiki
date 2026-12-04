@@ -90,8 +90,8 @@ linked, or that nothing unlinked was found (see
 for what does and does not count as a mention).
 
 Every link records the note as a **source** of the indicator, so the indicator's *Notes* tab
-on the IOC page lists the notes that mention it, and the [knowledge map](Knowledge-Map)
-draws the note-to-indicator edge. Clicking a link opens the IOC tab with that indicator
+on the IOC page lists the notes that mention it, and the [knowledge map](Knowledge-Map)'s
+Notes layer draws the note-to-indicator line. Clicking a link opens the IOC tab with that indicator
 selected and its side panel open.
 
 ## Asking about the notes

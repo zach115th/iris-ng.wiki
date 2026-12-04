@@ -18,7 +18,7 @@ accident.
 | Use a real TLS certificate | The default is self-signed. See [TLS Certificates](TLS-Certificates) |
 | Set `SERVER_NAME` to the real hostname | A mismatch warns in the browser even with a valid certificate |
 | Rotate the initial admin password | `IRIS_ADM_PASSWORD` is commented out by default, so the password is **generated and printed to the container log** on first boot — and container logs are rarely treated as secret. Setting it in `.env` instead just moves the secret into a file |
-| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server Settings. Since `IRIS-NG-v1.4.1` the built-in administrator is **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
+| Enable MFA | Per user, plus an instance-wide `enforce_mfa` toggle on Server settings. Since `IRIS-NG-v1.4.1` the built-in administrator is **exempt**; see [Known trade-offs](#known-trade-offs) and [Multi-Factor Authentication](Multi-Factor-Authentication) |
 | Review case access grants | Default is `deny_all` — new users see nothing until granted, so grants are the thing that accumulates |
 | Restrict who can reach port 443 | A VPN or allowlist in front of the instance is worth more than any single setting below |
 | Expose only the guest portal, never port 443, through a tunnel | The [Guest Portal](Guest-Portal) has its own nginx server block that serves nothing but the portal, refuses user sessions and API keys, and rate-limits sign-in. Point a Cloudflare tunnel at that port, use a named tunnel with Cloudflare Access for anything beyond a test, and keep `PORTAL_TUNNEL_AGENT_KEY` in `.env`. Every case attached to a room is shared read-only with that room's guests, so attach a case to a guest room only when its content may reach every guest there |
@@ -106,23 +106,25 @@ datastore's Stream folder, decisions' message links, and the emails a mention or
 and a message, file or topic asked for by id answers as if it did not exist. Guests invited before keep reading
 every topic and every attached case until a lead changes that.
 
-**Who may change what the AI is told** (since `IRIS-NG-v2.40.0`). The system prompts in Settings -> AI Prompts shape
+**Who may change what the AI is told** (since `IRIS-NG-v2.40.0`). The system prompts in Settings -> AI prompts shape
 the AI output every analyst reads, on every case. Editing them takes `ai_prompts_manage`, which only the
 Administrators group has until you grant it. Every save, restore and revert is kept with who made it and written to
 the activity log, and AI output made with a customized prompt carries `+custom.<sha8>` in its prompt id, so it can be
 traced to the text that produced it.
 
+**The case graph keeps the case's access and the TLP gates** (since `IRIS-NG-v2.41.0`). Reading a case's graph needs read access to the case, and a relation is drawn, changed or deleted only with full access; its two ends are always objects of that case. The *Other cases* layer and the *seen in other cases* counts list only the cases the viewer may open, and the *Alerts* layer needs `alerts_read` and access to the alert's customer. Defining the relation types takes `graph_relations_manage`, which only the Administrators group has until you grant it. The graph's STIX export carries only the IOCs whose TLP allows sharing (GREEN, CLEAR) and the accepted relations between two of them; assets carry no TLP and never leave in it.
+
 **No outbound telemetry.** Analytics are opt-in and empty by default. Two components
 contact the internet on their own, both read-only GET requests to GitHub carrying
 nothing about your instance beyond the running version string in the User-Agent: the
-Sponsor tab on Server Settings (reads the project's `FUNDING.yml` when you open that
+Sponsor tab on Server settings (reads the project's `FUNDING.yml` when you open that
 tab) and the release check behind the update banner (reads the newest release, cached
-for six hours; turn it off under Server Settings → System → Updates
+for six hours; turn it off under Server settings → System → Updates
 for air-gapped deployments). Both honour the configured proxy and fail silently.
 Since `IRIS-NG-v2.10.0` a third reaches the internet only when a user asks: *Fill from cve.org* and
 *Sync from cve.org* in the [vulnerability catalogue](Vulnerabilities#filling-an-entry-from-cveorg)
 send one GET carrying the CVE id to cve.org's CVE Services API, through the same proxy;
-Server Settings → System → *Look up CVEs on cve.org* turns it off.
+Server settings → System → *Look up CVEs on cve.org* turns it off.
 
 **Passwords** use bcrypt, which generates a per-password salt. As in every bcrypt
 implementation, only the first 72 bytes of a password count (a character outside plain ASCII

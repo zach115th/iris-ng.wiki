@@ -110,7 +110,7 @@ checkout's own release, so the compose files and the images always match.
 
 ```bash
 git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
-git checkout IRIS-NG-v2.40.1
+git checkout IRIS-NG-v2.41.0
 bash scripts/generate_dev_certs.sh
 cp .env.model .env    # set the passwords and secrets; leave the *_IMAGE_* lines commented
 docker compose pull && docker compose up -d
@@ -146,7 +146,7 @@ in this file.
 
 ## AI backend configuration
 
-IRIS-NG ships with an AI backend admin UI at **`/manage/settings` → AI tab**.
+IRIS-NG ships with an AI backend admin UI at **Settings → AI backends** (`/manage/settings?tab=ai`).
 
 The default backend is **LM Studio** (always-on, runs locally).  Add a backend card with
 the URL `http://host.docker.internal:1234/v1` and the model name of whatever you have
@@ -367,8 +367,8 @@ tip of `main`, the panel uses `git reset --hard IRIS-NG-v<version>` after
 `git fetch --all --tags`.
 
 The check reads `https://api.github.com/repos/zach115th/iris-ng/releases/latest`
-through the proxy configured on Server Settings → General, caches the answer for six
-hours, and shows nothing when GitHub is unreachable. **Server Settings → System →
+through the proxy configured on Server settings → General, caches the answer for six
+hours, and shows nothing when GitHub is unreachable. **Server settings → System →
 Updates** has the **Check for new releases** toggle (on by default; turn it off for
 air-gapped deployments) and a **Check now** button.
 
@@ -386,10 +386,20 @@ in `task_hook_wrapper` before any module's `hooks_handler` runs.
 
 1. Navigate to `https://localhost/login`
 2. Sign in with the admin credentials from `.env`
-3. Go to `/manage/modules` → enable **IrisMISPSync** if you have a MISP instance
-4. Go to `/manage/settings` → AI tab → enter your LM Studio (or cloud) backend URL
+3. Open **Settings → Modules** (`/manage/modules`) → enable **IrisMISPSync** if you have a MISP instance
+4. Open **Settings → AI backends** (`/manage/settings?tab=ai`) → enter your LM Studio (or cloud) backend URL
 5. New to IRIS? **Tutorials** in the user menu walks you through a first investigation, alert triage and more on
    the real pages - see [Tutorials](Tutorials)
+
+**The Settings menu** (since `IRIS-NG-v2.41.0`): the sidebar's **Settings** entry opens the administration pages
+grouped by area - Access, Cases, Alerts, War rooms, Integrations, AI and Platform. It is open on a settings page
+with that page marked, and folded elsewhere; an entry shows to the users who can open its page. Server settings
+is one page with tabs: *Mail server* and *AI backends* open its Mail and AI tabs (`?tab=mail`, `?tab=ai`).
+
+**The Settings menu** (since `IRIS-NG-v2.41.0`): the sidebar's **Settings** entry opens the administration pages
+grouped by area - Access, Cases, Alerts, War rooms, Integrations, AI and Platform. It is open on a settings page
+with that page marked, and folded elsewhere; an entry shows to the users who can open its page. Server settings
+is one page with tabs: *Mail server* and *AI backends* open its Mail and AI tabs (`?tab=mail`, `?tab=ai`).
 
 > **Going beyond a local lab?** Work through the checklist in [Security](Security) before
 > the instance is reachable by anyone else. The short version: change every credential in
