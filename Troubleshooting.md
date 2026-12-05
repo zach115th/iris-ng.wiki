@@ -69,6 +69,35 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A report from a template of your own looks different after IRIS-NG-v2.42.0
+
+Since `IRIS-NG-v2.42.0` the .docx reports read the case's Markdown with mistletoe 1.6.0, as CommonMark reads it, and
+print it where the old renderer went wrong. Generate a report from each template of your own after the update and
+compare it with one generated before. What changes:
+
+- **"None" is gone** before inline code and headings: a style the template does not define now gives the text no
+  formatting, where the word "None" was printed (the bundled investigation template printed it before each).
+- **Formatting inside formatting** (bold inside italic) is one run, bold and italic, where the inner run's Word
+  markup was printed as text; a line break inside bold or italic is a line break.
+- **Links:** a link with bold or code in its text is printed whole (it made the whole report fail); an `&` or a `<`
+  in a link's text prints, where it broke the document and lost characters elsewhere; an autolink
+  (`<https://example.org>`) shows and links its address, and an e-mail address links as `mailto:`; `%20` in an
+  address stays `%20` (it was written `%2520`).
+- **Text:** entities (`&amp;`, `&copy;`) print their character; a carriage return stored with the text (Windows line
+  ends) reads as a line end.
+- **Blocks:** every paragraph of a quote is printed (only the first was), a list inside a quote too, and an empty
+  quote no longer fails the report; a list numbered from 0 is an ordered list; a table whose line under the header
+  has fewer than three dashes per column (`|-|-|`) is a table, and an escaped `\|` stays in its cell.
+- **Images:** an image inside a link is added (it failed the whole report). An image written with a size after its
+  address (`![name](address =100%x40%)`, as pasting and the datastore's copy link wrote it) is an image: a datastore
+  image of the report's own case is added at its natural size, capped at the page width (the next entry lists what
+  is left out); inside code the size stays text.
+- **Each template keeps its own styles:** a report could take styles from another template rendered before it.
+
+The pages that show server-rendered Markdown (the Alerts queue, the Overview queue, war rooms, the correlation
+workspace) follow the same table, address and emphasis rules, and every page draws a sized image at its usual size.
+Markdown and HTML report templates are not rendered by this engine.
+
 ### A user can no longer create a war room, or a Settings page is refused, after IRIS-NG-v2.39.0
 
 Since `IRIS-NG-v2.39.0` creating a war room needs the `war_rooms_create` permission, and the mail, clustering
@@ -95,9 +124,10 @@ left out, and a one-line note takes its place:
   fail.
 
 **The fix** is to upload the image to the case's datastore and name it by its link. The app's log has a `Report image
-not included` line for each image left out, with its address. The datastore's *Markdown link* puts a size after the
-address (`=60%x40%`), which the report's Markdown does not read as an image - the line shows as text: leave the size out
-for an image the report must carry. **Generate in Safe Mode** leaves every image out; before 2.37.3 the button sent a
+not included` line for each image left out, with its address. Before `IRIS-NG-v2.42.0` the datastore's *Markdown link*
+put a size after the address (`=60%x40%`), which the report's Markdown did not read as an image - the line showed as
+text; since 2.42.0 the size is read (the image is added at its natural size, capped at the page width) and the link
+writes none. **Generate in Safe Mode** leaves every image out; before 2.37.3 the button sent a
 parameter the report routes do not read, so it generated the same report as **Generate**.
 
 **An invisible character before a `{`.** Since 2.37.3 a report prints case content as text: a zero-width space (U+200B)
@@ -1170,8 +1200,8 @@ shows its text and nothing else.
   excerpts in the correlation workspace, the update banner's release notes) keeps `http`,
   `https` and `mailto` links and links with no scheme (a relative path, a `?query` or a
   `#fragment`). A link with any other scheme - `ftp:`, `file:`, `tel:`, an application's own
-  scheme - shows as text. The scheme is read after HTML entities are decoded, so
-  `&#104;ttps://...` is still an `https` link.
+  scheme - shows as text. The scheme is read after character references are decoded (since
+  `IRIS-NG-v2.42.0` as CommonMark reads them: each ends with `;`), so `&#104;ttps://...` is still an `https` link.
 
 There is nothing to configure: copy such an address from the text.
 

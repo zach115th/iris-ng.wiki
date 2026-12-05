@@ -15,7 +15,7 @@ being closed, this is the page.
 | **Python** | 3.14 | A new minor version is an interpreter upgrade; the development container moves with the app image (3.14 since `IRIS-NG-v2.36.0`) |
 | **marshmallow** | 4.x | A major is a migration of every schema, not an update (4.x took one, `IRIS-NG-v2.17.0`) |
 | **python-docx / docxtpl** | 1.x / 0.x | The report engine writes .docx reports with them: a minor or patch moves with a comparison of rendered reports, a major is a migration (1.2.0 / 0.20.2 since `IRIS-NG-v2.38.0`) |
-| **mistletoe** | 0.7.2 | Both Markdown renderers - the report's and the server-rendered HTML - are written for 0.7; 0.9 and 1.x change their tokens, so they move together |
+| **mistletoe** | 1.x | Both Markdown renderers - the report's and the server-rendered HTML - are written for its tokens, so they move together: a minor or patch with a comparison of rendered pages and reports, a major is a migration (1.6.0 since `IRIS-NG-v2.42.0`, 0.7.2 before) |
 | **graphql-core** | 3.2.x | graphene 3.4.3 requires `graphql-core<3.3`; `/graphql` runs on it directly |
 | **python-dateutil** | 2.x | graphene, behind `/graphql`, requires `python-dateutil<3` and celery 5.7.0 pins 2.9.0.post0 — 3.0 cannot install yet; pymisp 3 waits on it |
 | **pymisp** | 2.5.x | pymisp 3 requires python-dateutil 3, which cannot install yet |
@@ -79,7 +79,8 @@ by page, element by element.
 
 ### Node
 
-The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.13.1-alpine3.24`, named by
+The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.14.0-alpine3.24` since
+`IRIS-NG-v2.42.0` (26.13.1 before), named by
 its **patch release** on a named Alpine, as the Python stages are - a floating tag such as `node:26-alpine` drifts
 (a build keeps whatever it pulled first). Minor and patch releases still arrive as updates; a major is moved by
 hand, together with the development compose's `new-ui` service, the end-to-end CI job's `node-version` and the
@@ -88,7 +89,8 @@ end-to-end tests' `@types/node`.
 Node is **build-time only** here: it compiles the UI bundle, and the runtime image contains no Node binary. Moving
 from 24 to 26 produced a byte-identical bundle - the same 689 files on Node 24.22.3, 24.23.0 and 26.13.1, and for
 arm64 on 24.23.0 and 26.13.1 - so tracking Current buys nothing. The project moves to the next LTS line
-deliberately.
+deliberately. A minor or patch release is checked like any update: 26.13.1 -> 26.14.0 (`IRIS-NG-v2.42.0`) built the same
+interface, file for file, for amd64 and arm64.
 
 Odd-numbered majors up to 25 were "Current" for about six months and reached end of life without ever becoming
 LTS - Node 25 was already past end of life when an automated bump first proposed it. Node's release schedule gives
@@ -151,12 +153,24 @@ docxcompose and mistletoe - where Dependabot sees them. Moving python-docx or do
 the reports it writes, so they move only with a comparison of rendered reports: for 1.2.0 and
 0.20.2 the bundled templates, two customised ones and templates embedding a document rendered
 identical, part for part. Dependabot proposes their minor and patch releases; a major is held.
-mistletoe stays at 0.7.2 (see the table). The wheel's pin on `docxcompose` (1.1.2) was relaxed
+mistletoe moved to 1.6.0 in `IRIS-NG-v2.42.0`, the report's renderer with the pages' ([mistletoe](#mistletoe)). The wheel's pin on `docxcompose` (1.1.2) was relaxed
 in `IRIS-NG-v2.14.1`: docxcompose is pinned in `requirements.txt` (2.2.0, which brings Babel
 for document date properties) and kept current. It is used when a report template embeds another document, and before 2.2.0
 was adopted the reports were compared part by part: the bundled templates, a customised one,
 and templates embedding documents with their own styles, numbering, tables, pictures and
 sections rendered the same.
+
+### mistletoe
+
+mistletoe renders the Markdown the server draws into pages (`render_markdown_safe()`) and the Markdown a .docx report
+prints (the report engine's renderer). Both are written for its tokens, so they move together. 1.6.0
+(`IRIS-NG-v2.42.0`, from 0.7.2) changed those tokens and both renderers were rewritten for it. The move was proven
+by rendering every stored Markdown field of a test database and written samples - 16,653 texts - as pages and as
+report text on both versions: every render that differs is a difference the CHANGELOG lists, and no render that
+worked fails now. A whole case report was compared too, every changed character accounted for (most were the word
+"None" the old renderer printed for a style the template lacks). Dependabot proposes mistletoe's minor and patch
+releases; a major is held. Its token types are shared by every renderer in the process - see the
+[Development Guide](Development-Guide#mistletoes-token-types-are-shared-by-every-renderer-in-the-process).
 
 ### python-dateutil
 
@@ -268,7 +282,9 @@ bootstrap-select 1.13.18 and ajax-bootstrap-select 1.4.5 from npm and a vendored
 and jQuery UI 1.14, of which the build joins only the modules IRIS calls into `js/plugin/jquery-ui/jquery-ui.js`
 ([Development Guide](Development-Guide#jquery-ui-is-iriss-build-of-the-widgets-it-calls)). The PNG export (*Export page as PNG*) uses
 html2canvas-pro 2 (`js/plugin/html2canvas-pro/html2canvas-pro.min.js`, loaded on its first click), a fork of
-html2canvas 1.4.1 that defines the same `html2canvas()`. As with Chart.js, a release that stops shipping a copied path
+html2canvas 1.4.1 that defines the same `html2canvas()`; 2.6.6 (`IRIS-NG-v2.42.0`) draws a centred field's text in
+its middle and a right-aligned field's text inside the field, measured in Chrome with IRIS's options, while text, a
+left-aligned field and a table give the same pixels. As with Chart.js, a release that stops shipping a copied path
 would drop it from the bundle without failing the build: check `dist` after an update. A jQuery UI release that
 moves or removes one of the joined modules stops the build instead.
 
@@ -405,7 +421,9 @@ versions silently used its first 72: until `IRIS-NG-v2.13.3`, setting a longer p
 logging in with one hashed before, failed with an error. bcrypt is now a direct requirement, and
 IRIS cuts the password to its first 72 bytes before hashing and before checking, exactly as
 bcrypt 4 did, so every stored hash still verifies. A transitive package's new major version is a
-change like any other: read its release notes.
+change like any other: read its release notes. A bcrypt move is checked by hashing with fixed salts on both
+versions - published test vectors, the 2a / 2b / 2y formats at costs 4 to 12, passwords of 1 to 72 bytes, the refusals and IRIS's
+own hasher: 5.0.0 -> 5.1.0 (`IRIS-NG-v2.42.0`), a packaging release, gave the same hashes and checks.
 
 **Pin base images to a version, never `latest`.** `docker compose up --build` reuses a cached
 `latest` image instead of downloading the current one, so a Dockerfile that starts from
@@ -577,7 +595,10 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   4.4 s and 1 ms, 5 000 lines alternating between indented and quoted indented code 1.9 s and 18 ms); four of
   marked's six new fixtures change (the other two already passed), 18.2.1 against itself still gives zero
   differences, and of 57 note shapes one renders differently: a closing fence followed by a tab now ends its code
-  block. The sanitiser's output over 46 payloads is the same under both versions.
+  block. The sanitiser's output over 46 payloads is the same under both versions. 18.4.0 (`IRIS-NG-v2.42.0`) is a
+  bug-fix release: a numbered item quoted inside a list item, followed by a continuation line, made 18.3.0 throw, so
+  the Markdown failed to render. Of marked's 15 new fixtures 12 differ under 18.3.0 (one of them throws) and all 15 match
+  under 18.4.0, and 16,773 note texts render the same under both versions.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace

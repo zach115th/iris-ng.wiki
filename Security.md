@@ -84,6 +84,8 @@ could merge a file from the server's disk into the report, run a loop or make th
 prints now has an invisible zero-width space after the `{` of anything that looks like a tag. An image the case's
 Markdown names is added only when it is stored in the report's own case's datastore: for it the report fetches no
 web address and reads no other file ([Troubleshooting](Troubleshooting#a-report-leaves-an-image-out-or-copied-text-holds-an-invisible-character-after-iris-ng-v2373)).
+Since `IRIS-NG-v2.42.0` every text the report prints from Markdown is escaped, a link's text included - before, a
+link's text could carry Word markup into the document.
 
 **Mail servers are checked** (the IMAP poller since `IRIS-NG-v2.37.2`). With SSL on, the mail poller and **Test
 IMAP** verify the mail server's certificate and host name before the mailbox password is sent, as outgoing mail
@@ -300,6 +302,7 @@ external scan.
 | 2026-12 | Found while surveying the report generator's dependencies: in server-rendered Markdown an image's address was written as typed, so a double quote in it ended the `src` attribute and could add an event handler, which ran on the pages that show that Markdown (shown in a browser on the alert detail pane and the Overview queue); an alert's description can come from an email, through a mail rule. `scripts/scan_markdown_images.py` lists stored Markdown that holds such an image | `IRIS-NG-v2.37.1` |
 | 2026-12 | Found while moving to Python 3.14: the IMAP mail poller and **Test IMAP** connected over SSL without checking the mail server's certificate or host name, so the mailbox user name and password reached whoever answered on the server's address (outgoing mail was checked) | `IRIS-NG-v2.37.2` |
 | 2026-12 | Found when starting to move the report generator into the tree: a `.docx` report's second rendering pass ran the case content the first pass had printed as template code - a tag in a case field printed its result, merged a `.docx` file from the server's disk into the report, ran a loop or made the report fail, and an email reaches a case through a mail rule and an escalation; a report's Markdown images were fetched from any web address, read from any path on the server or copied from any case's datastore; the case page's Safe Mode buttons sent a parameter the report routes do not read | `IRIS-NG-v2.37.3` |
+| 2026-12 | Found while moving the report's Markdown renderer to mistletoe 1.6.0: it wrote a link's text into the .docx document without escaping it, so a link's text in case content could carry Word markup into a report; an `&` or a `<` in a link's text also broke the document and lost characters elsewhere in it | `IRIS-NG-v2.42.0` |
 | 2026-11 | Found while replacing bootstrap-notify: the error toast of the Processing pipelines dialog inserted the server's message and the reply's details as HTML, so markup in them ran; they are shown as text | `IRIS-NG-v2.31.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x

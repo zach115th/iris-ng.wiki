@@ -323,7 +323,7 @@ replacement string of `String.replace`, double its `$` as well (`.replace(/\$/g,
 ### A Markdown renderer subclass is safe only for what it overrides
 
 `render_markdown_safe()` (`iris_engine/safe_markdown.py`) renders server-side Markdown through `SafeHTMLRenderer`, a
-subclass of mistletoe's `HTMLRenderer` that shows raw HTML as text and drops unsafe link targets. Until
+subclass of mistletoe's `HtmlRenderer` that shows raw HTML as text and drops unsafe link targets. Until
 `IRIS-NG-v2.37.1` it did not override images, and mistletoe 0.7.2 writes an image's address into `src` as typed:
 `![x](a"onerror="...)` became an event handler on every page that inserts the HTML. Since then every attribute the
 renderer writes is escaped - an image's `src` (as mistletoe 1.6.0 escapes it: entities decoded, the address
@@ -331,6 +331,17 @@ percent-encoded outside RFC 3986's reserved characters and `%`, then HTML-escape
 `title`, a code fence's language - or is a number or a fixed word (an ordered list's `start`, a table cell's
 alignment). A new override, or a new mistletoe version, gets the same check: put a double quote into every attribute
 it writes and parse the output, rather than reading the template.
+
+### mistletoe's token types are shared by every renderer in the process
+
+mistletoe keeps the token types it parses in module-level lists, and a renderer adds its own types to them while it
+is open - `HtmlRenderer` adds two HTML tokens unless it is created with `process_html_tokens=False`. Every renderer in
+the process parses with the same lists, so until `IRIS-NG-v2.42.0` a page rendered while a .docx report was rendering
+could hand the report's renderer an HTML token it has no method for, and the report failed. Neither adds a type now:
+`SafeHTMLRenderer` forces `process_html_tokens=False` (raw HTML is text, escaped as text) and the report's
+`DocxRenderer` is a `BaseRenderer`, which adds none. A new renderer adds none either. The ` =WxH` size the browser
+editor once wrote after an image's address is removed before parsing by `strip_image_sizes()` (`safe_markdown.py`),
+never inside code, for the pages and for the report's `markdown` filter.
 
 ### A `.docx` report is rendered again: case content is printed as text
 
@@ -358,6 +369,10 @@ overrides `_set_jinja2_custom_environment` (keep that method's name and argument
 `ImageHandler` patches `PictureGlobals.__init__`. Since a template's sub-document can now call `addPicture` in the
 second pass, the `finalize` above is what keeps case content from calling it. A change to the engine, or a move
 of python-docx or docxtpl, is checked by rendering reports before and after and comparing them part for part.
+Since `IRIS-NG-v2.42.0` the engine's Markdown renderer (`adapters/mistletoe/DocxRenderer.py`, on mistletoe 1.6.0's
+tokens) writes every text through one escaped `make_run` (`adapters/docx/docx_adapter.py`), a link's text included -
+before, a link's text reached the document unescaped. A new token's render method writes its text the same way,
+never as XML built from the text.
 
 ### A standard-library TLS client checks only what its context asks
 
@@ -1567,6 +1582,8 @@ what to change before exposing an instance, and the review history.
 | A `.docx` report prints case values through `IrisDocxGenerator`'s `finalize`; a value is never rendered as a template | `report_render.py` |
 | The report engine is `source/docx_generator/`; it, python-docx and docxtpl move only with a part-for-part comparison of rendered reports | `requirements.txt` |
 | A report image comes only from the report's own case's datastore | `ImageHandler.py` |
+| A .docx report's Markdown renderer writes every text through the one escaped `make_run` | `DocxRenderer.py`, `docx_adapter.py` |
+| A mistletoe renderer adds no token types (`process_html_tokens=False`, or a `BaseRenderer`): every renderer in the process shares them | `safe_markdown.py` |
 | Every nginx `add_header` ends with `always` | `nginx.conf`, `nginx-newui.conf` |
 | Use `validate_on_submit()` — never hand-roll `is_submitted()` + `validate()` | `login_routes.py` |
 | Check sign-in before anything reads the request body | `access_controls.py` |
