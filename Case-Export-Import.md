@@ -26,6 +26,12 @@ The export round-trips the case's structured data: metadata, notes, IOCs, assets
 timeline events, tasks, and the lookup values needed to re-resolve them by name on
 the receiving side.
 
+Since `IRIS-NG-v2.41.0` it carries the [case graph](Knowledge-Map)'s stored relations (ends by an IOC's value and
+an asset's name, the type by its name; since `IRIS-NG-v2.41.1` their supporting events), and since
+`IRIS-NG-v2.43.0` its free nodes (by kind and name) and a relation's free-node end. An import leaves out a free node
+of an unknown kind, with no name or with one too long, with a warning, and links a repeat to the first; an older
+import ignores both lists. Saved views are not exported.
+
 **Not included** (by design): evidence binaries, working-timeline rows, comments,
 the AI artifact cache, and per-object modification history. The receiving instance
 resolves lookup IDs (customer, severity, classification, IOC/asset types) **by name**,

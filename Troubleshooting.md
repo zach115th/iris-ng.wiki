@@ -1966,7 +1966,9 @@ timeline event *included in the graph*) or a data layer's line - or once you add
 canvas** (the button with their count). Up to `IRIS-NG-v2.40.1` every object on an event included in the graph was
 drawn; since 2.41.0 one alone on its events is not. View -> *Show assets / IOCs without relations* draws every one. An object
 you hid (**Hide**) stays off until you add it again or **Expand** one related to it (the view is remembered per case
-in the browser: View -> *Reset the view*). See [Knowledge Map](Knowledge-Map#objects-on-the-canvas).
+in the browser: View -> *Reset the view*). A [time window](Knowledge-Map#the-time-window) hides what falls outside
+it (the clock button; **Clear** ends it), and a saved view - the case's default included - opens with its own
+objects. See [Knowledge Map](Knowledge-Map#objects-on-the-canvas).
 
 ### Adding a relation answers "This relation exists already"
 
@@ -1997,6 +1999,28 @@ The server has no IOC type for that kind of indicator: choose one in its row, or
 `ip-dst`, `ip-any` and `ip-src` for an IP address, `url` and `uri` for a URL, `email`, `email-src` and `email-dst` for
 an e-mail address, `domain` and `hostname` for a domain, and `md5`, `sha1`, `sha256` and `sha512` for a hash (the IOC
 types of Settings -> Case objects). See [Knowledge Map](Knowledge-Map#paste-indicators).
+
+### An undo says "Someone changed it since: that step was dropped"
+
+Someone else changed that relation or free node after your step (409 `changed`), or deleted it: the step is dropped
+so their change is not written over, and nothing else is undone. Reload the tab to see the change. A deleted relation
+or free node comes back only within 12 hours of its delete (409 `restore_expired`), and the history is the page's: a
+reload empties it. See [Knowledge Map](Knowledge-Map#undo-and-redo).
+
+### Suggest relations answers "No new suggestion"
+
+The AI proposed nothing new: every suggestion repeated a stored relation - a rejected one included, so it is not
+suggested again - or another of the same reply, or named an object or a type the case does not have; the message
+counts what was left out. A large case is read in part (the 400 objects the newest events name, the newest 300
+events), and the message then says how many objects were not shown to the AI. A reply that is not the expected
+format is an error, never "no suggestion": check the backend (Settings -> AI backends) and the prompt *Relation
+suggester (Graph tab)* in Settings -> AI prompts. See [AI Features](AI-Features#relation-suggester-graph-tab).
+
+### Making a view the default is refused
+
+Choosing the case's default view needs full access to the case (403 `default_needs_full_access`); a reader saves and
+opens views but is not offered the choice. A view is updated, renamed or deleted by the one who saved it, or by
+anyone with full access (403 `not_yours`). See [Knowledge Map](Knowledge-Map#saved-views).
 
 ### The Alerts layer is unavailable
 

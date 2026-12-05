@@ -43,7 +43,8 @@ the review-question builder of the [executive summary](#executive-case-summary),
 backend can check the writer's work — and the tab gains a **Verify executive summaries** checkbox
 (on by default; off keeps the deterministic checks and drops the model verdicts). Since `IRIS-NG-v2.40.0` the
 table has a **Prompts** column - *Default*, or how many of the feature's prompts are customized, linking to them in
-[Custom prompts](#custom-prompts) - and a row for the [IOC deduplication pass](#ioc-deduplication-pass).
+[Custom prompts](#custom-prompts) - and a row for the [IOC deduplication pass](#ioc-deduplication-pass). Since
+`IRIS-NG-v2.43.0` it has a *Relation suggester (Graph tab)* row.
 
 **API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
@@ -166,7 +167,8 @@ When adding a new "reason then compose" feature, add the pairing there.
 features send, grouped like the per-feature backend table: the [executive summary](#executive-case-summary)'s five
 specialists and its writer, the verifier's claim and document passes and the review questions, the
 [chat assistant](#case-scoped-chat-assistant)'s prompt per tab and the follow-up block added to each, and one prompt
-for every other surface - 35 in all. A customized prompt is kept in the database and used from the surface's next
+for every other surface - 36 in all (35 before `IRIS-NG-v2.43.0` added the
+[relation suggester](#relation-suggester-graph-tab)). A customized prompt is kept in the database and used from the surface's next
 run, in the app and in the AI worker alike; the shipped prompts stay in the image, so changing one needs no rebuild.
 
 Pick a prompt to edit it. **Compare with the default** shows the shipped text beside the editor (**Copy into the
@@ -664,6 +666,18 @@ reply that is not the expected JSON is an error and is never stored, so a refusa
 read as "nothing to do". The panel, the assignee rule, the cache and the API are on
 [AI Task Suggester](AI-Task-Suggester).
 
+### Relation suggester (Graph tab)
+
+*(Since `IRIS-NG-v2.43.0`.)* **Suggest relations** in the Graph tab's Insights panel sends the case's assets and
+IOCs (at most 400, those the newest events name first) and its newest 300 timeline events, and asks for relations of
+the server's types between them, each with a confidence, a reason and its supporting events. It is advisory: at most
+25 a run are stored as relations to review, origin AI, the reason as the note, and nothing is accepted without an
+analyst. A suggestion that names an unknown object or type, joins an object to itself, or repeats a stored relation
+(a rejected one included) or another of the same reply is dropped and counted; a reply that is not the expected JSON
+is an error and stores nothing. It runs on the AI queue (feature `graph_suggester`, a budget of 12 000 tokens); its
+prompt is *Relation suggester (Graph tab)* in [Custom prompts](#custom-prompts), and the per-feature table pins it to
+a backend. See [Knowledge Map](Knowledge-Map#insights).
+
 ### War-room operational summary
 
 *(Since `IRIS-NG-v2.4.0`.)* The war room's Summary tab holds an ongoing summary
@@ -882,6 +896,7 @@ cached on either failure. Budgets per surface:
 |---|---|---|
 | War-room operational summary, ICS AI pass | 12 000 | `IRIS-NG-v2.5.2` (were 6 000) |
 | Task suggester | 12 000 | `IRIS-NG-v2.5.1` (was 6 000) |
+| Relation suggester (Graph tab) | 12 000 | `IRIS-NG-v2.43.0` |
 | SitRep AI draft | 8 000 | `IRIS-NG-v2.5.2` (was 2 500) |
 | Tag suggester, case chat | 6 000 | `IRIS-NG-v2.3.0` / `IRIS-NG-v2.2.1` |
 | Alert-cluster triage | 6 000 | `IRIS-NG-v2.5.2` (was 1 500) |

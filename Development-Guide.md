@@ -512,6 +512,17 @@ sends event ids and one `events` map the page reads titles and dates from. Paste
 (`business/indicator_paste.py`) creates each IOC through `iocs_create()` - the IOC page's path, with its validation
 and hooks - and commits item by item, so one refused leaves the others in place.
 
+Since `IRIS-NG-v2.43.0` an end can also be a free node (`source_node_id` / `target_node_id`, `ON DELETE CASCADE`):
+the CHECK and the unique index count three kinds of end. Every write the page can undo checks what it changes: a
+stored relation and a free node carry a `stamp` (when they last changed), and a `PUT` with `expect` or a `DELETE`
+with `?expect=` answers 409 `changed` instead of writing over someone else's change. An undone delete comes back from
+the snapshot the delete answered (`?restore=true`): signed with `SECRET_KEY` (`URLSafeTimedSerializer`), bound to its
+case and kept 12 hours - the server never takes a client's copy of a deleted row (`case_graph_undo.py`).
+
+A rule that refuses a key by its presence refuses the page's own defaults: while the saved views were written, the
+route refused any `is_default` without full access, and the page always sent `is_default: false`, so no reader could
+save a view. Refuse a change, not a key - a value that changes nothing is anyone's (`case_graph_views.py`).
+
 A delegated click handler that looks for the nearest `[data-x]` finds the container when the container carries the
 attribute too: Settings -> Graph relations' list carries `data-gr="list"`, so on 2.41.0 a click on a row reached the
 list, was taken for an action button and selected nothing (fixed in 2.41.1 by looking for `button[data-gr]`). Name

@@ -62,6 +62,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.43.0
+
+Migration `c3f8a1d6e9b2` (the tables `case_graph_node` and `case_graph_view`; `case_graph_relation` gains
+`source_node_id` and `target_node_id`). Every existing call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Free nodes | A relation end may be `{"kind": "node", "id": <id>}` besides an asset or an IOC. `POST /api/v2/cases/<cid>/graph/nodes` `{kind, label, note}` (full access; 201), `GET` / `PUT` / `DELETE .../graph/nodes/<nid>` (read access to read, full access to change; deleting one deletes its relations); 409 `duplicate_node`. In `GET .../graph` the objects include the free nodes (`kind: "node"`, `node_kind`) and the reply gains `node_kinds`; `GET /api/v2/manage/graph-relations/vocab` gains `node_kinds` and `node_label_max`. | [Knowledge Map](Knowledge-Map#free-nodes) |
+| Saved views | `GET` / `POST .../graph/views`, `GET` / `PUT` / `DELETE .../graph/views/<vid>` (read access; 403 `not_yours`, 403 `default_needs_full_access`, 409 `duplicate_view`). `GET .../graph` gains `views` and `default_view`. | [Knowledge Map](Knowledge-Map#saved-views) |
+| Changed since | A stored relation and a free node carry a `stamp`; a `PUT` with `expect` in its body, or a `DELETE` with `?expect=`, answers 409 `changed` (with the current `stamp`) when it changed since. | [Knowledge Map](Knowledge-Map#undo-and-redo) |
+| The undo of a delete | A `DELETE` of a relation or a free node with `?restore=true` answers `{restore: <a signed snapshot>}`; `POST .../graph/restore` `{restore}` (full access) brings it back as new rows within 12 hours (400 `bad_restore`, 409 `restore_expired`). | [Knowledge Map](Knowledge-Map#undo-and-redo) |
+| Insights | `GET .../graph/gaps` (read access); `POST .../graph/ai/suggestions` (full access; 202 and a `task_id` to poll at `GET /api/v2/ai/jobs/<task_id>`, `?sync=true` inline). | [Knowledge Map](Knowledge-Map#insights) |
+| Case export | The `.iris-case` payload gains `graph_nodes`, and a relation's end may name a free node (by its kind and label); an older import ignores them. | [Case Export / Import](Case-Export-Import) |
+
 ## Added in IRIS-NG-v2.41.1
 
 Migration `e9c4b2a7d5f1` (the table `case_graph_relation_event`: a stored relation's supporting timeline events).

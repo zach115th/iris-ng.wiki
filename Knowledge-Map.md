@@ -1,28 +1,58 @@
 # Knowledge Map
 
-The **Graph** tab of a case is a workspace of the case's assets and IOCs and the **relations** between them: typed
-relations an analyst draws (*Executed on*, *Lateral movement*, *Resolves to*...), the IOC-asset links made on the IOC
-and Assets pages, and what the timeline says - two objects on the same event are *Seen together*. Data layers add the
-timeline events, evidence, notes, alerts, other cases and vulnerabilities around them.
+The **Graph** tab of a case is a workspace of the case's assets, IOCs and [free nodes](#free-nodes) and the
+**relations** between them: typed relations an analyst draws (*Executed on*, *Lateral movement*, *Resolves to*...),
+the IOC-asset links made on the IOC and Assets pages, and what the timeline says - two objects on the same event are
+*Seen together*. Data layers add the timeline events, evidence, notes, alerts, other cases and vulnerabilities around
+them.
 
 Since `IRIS-NG-v2.41.0` the tab is drawn with [Cytoscape.js](https://js.cytoscape.org/) (MIT). Before, it drew a
 vis-network map of the objects on timeline events with layer toggles; [Before 2.41.0](#before-2410) says what moved.
 `IRIS-NG-v2.41.1` added [selection](#selection) and the panels' actions, the
 [timeline events behind a relation](#supporting-events), [Materialise](#materialise) and
 [Paste indicators](#paste-indicators).
+`IRIS-NG-v2.43.0` added [free nodes](#free-nodes), [saved views](#saved-views), the [Table view](#the-table-view), the
+[time window](#the-time-window), [undo and redo](#undo-and-redo) and [Insights](#insights).
 
 ## Objects on the canvas
 
-Every asset and IOC of the case can be on the graph. One is **on the canvas** when a line touches it - a relation, a
+Every asset, IOC and free node of the case can be on the graph. One is **on the canvas** when a line touches it - a relation, a
 link, *Seen together*, or a line to a data layer's node - or when you added it; the others wait in **Off the canvas**
-(the panel button with their count): filter them, pick *All*, *Assets* or *IOCs*, click one to add it, or add every
-one listed. **Hide** (an object's details, its right-click menu, or several [selected](#selection)) takes objects
+(the panel button with their count): filter them, pick *All*, *Assets*, *IOCs* or *Nodes*, click one to add it, or add
+every one listed. **Hide** (an object's details, its right-click menu, or several [selected](#selection)) takes objects
 off; **Expand** (an object's details or right-click menu) brings back the objects related to it that were hidden, and
-unfolds its IOCs. View -> *Show assets / IOCs without relations* draws them all, except the ones hidden by hand.
+unfolds its IOCs. View -> *Show assets / IOCs without relations* draws them all, except the ones hidden by hand. A
+[time window](#the-time-window) hides what falls outside it.
 
 A node is a circle with an icon for its type (a server, a workstation, a firewall... for an asset; a link, a globe, a
-hash, a mail... for an IOC); a data layer's node is a rounded square. What a node shows depends on the
-[View overlays](#view).
+hash, a mail... for an IOC); a free node is a hexagon with an icon for its kind; a data layer's node is a rounded
+square. What a node shows depends on the [View overlays](#view).
+
+## Free nodes
+
+*(Since `IRIS-NG-v2.43.0`.)* A free node holds what the case does not record as an asset or an IOC: a threat actor,
+attacker infrastructure, an account, a person, an organisation, a location, malware or a tool. **Add -> Free node
+(actor, account, place...)...** (full access) asks for its **kind**, a **name** (at most 128 characters) and an
+optional **note**, and can relate it at once to the selected object. Its details offer **Edit** and **Delete**, its
+right-click menu **Edit the free node...** and **Delete the free node...**.
+
+| Kind | Name in the API |
+|---|---|
+| Threat actor | `threat_actor` |
+| Attacker infrastructure | `infrastructure` |
+| Account | `account` |
+| Person | `person` |
+| Organisation | `organisation` |
+| Location | `location` |
+| Malware / tool | `malware` |
+| Other | `other` |
+
+A case holds each name once per kind, ignoring upper and lower case (a second *Threat actor* of the same name answers
+409 `duplicate_node`), and at most 1,000 free nodes. Relations to and from a free node are drawn, stored, reviewed and
+undone like any other; deleting it deletes its relations (in the database itself). A free node is listed under
+**Nodes** off the canvas, found by `kind:node` (and by its kind with `type:`) and listed in the
+[Table view](#the-table-view). It has no timeline event of its own, so no first or last seen and never a *Seen
+together* line; it carries no TLP and never leaves in the [STIX export](#stix).
 
 ## Relations
 
@@ -44,13 +74,14 @@ undirected type is stored once, whichever way it was drawn; the same type is not
 or retyped as *Seen together*. Reading the graph needs read access to the case; creating, changing and deleting a
 relation needs full access.
 
-**What happens around them:** deleting the asset, the IOC or the case deletes its relations (in the database itself);
+**What happens around them:** deleting the asset, the IOC, the free node or the case deletes its relations (in the
+database itself);
 merging two IOCs ([IOC deduplication](IOC-Deduplication)) moves the merged IOC's relations to the one
 kept, dropping one that would repeat a relation or join the IOC to itself (since `IRIS-NG-v2.41.1` a dropped
 repeat's [supporting events](#supporting-events) go to the relation it repeats); the
 [case export and import](Case-Export-Import) carry them (ends by an IOC's value and an asset's name, the type by its
-name, since 2.41.1 the supporting events by their place in the exported timeline); every create, change and delete is
-a line in the case's activity log.
+name, since 2.41.1 the supporting events by their place in the exported timeline, since 2.43.0 a free node by its kind
+and name); every create, change and delete is a line in the case's activity log.
 
 ### Relation types
 
@@ -128,8 +159,8 @@ many objects off the canvas match.
 | Term | Matches |
 |---|---|
 | a word | the name, type, description, IP or domain |
-| `kind:` | `asset`, `ioc`, `event`, `evidence`, `note`, `alert`, `case`, `vulnerability` (plurals and `cve` work too) |
-| `type:` | the asset or IOC type (part of it: `type:server`) |
+| `kind:` | `asset`, `ioc`, `node` (a free node), `event`, `evidence`, `note`, `alert`, `case`, `vulnerability` (plurals and `cve` work too) |
+| `type:` | the asset or IOC type, or a free node's kind (part of it: `type:server`, `type:actor`) |
 | `tag:` | a tag |
 | `flag:` | an asset flag (part of its name: `flag:isolated`) |
 | `tlp:` | an IOC's TLP (`tlp:amber`) |
@@ -173,16 +204,19 @@ position; **Pin** (an object's details or right-click menu) keeps one object whe
 - **Objects:** *Show assets / IOCs without relations*; **Fold IOC fan-outs above** a number (default 8): an object
   joined to more IOCs than that, each touching nothing else, shows them as one node with their count - click it to
   unfold.
-- *Minimap*, and **Reset the view** (back to the defaults).
+- *Minimap*, and **Reset the view** (back to the defaults) - **Reset to the case's default view** when the case has a
+  [default view](#saved-views).
 
-The layers, the layout, the overlays and toggles, the objects added or removed and the pinned positions are remembered
-per case in the browser (`localStorage`, key `irisCaseGraph:<case id>`).
+The layers, the layout, the overlays and toggles, the objects added or removed, the pinned positions and, since
+2.43.0, the time window and Canvas or Table are remembered per case in the browser (`localStorage`, key
+`irisCaseGraph:<case id>`); the search is not (a [saved view](#saved-views) keeps it). A browser that remembers
+nothing of the case opens the case's default view.
 
 ### Add
 
-**Existing asset / IOC...** opens the list off the canvas. With full access: **New asset...** (name, type, compromise
-status, IP, description) and **New IOC...** (value, type, TLP, description) - each can be related at once to the
-selected object - and **Relation...**.
+**Existing asset / IOC / node...** opens the list off the canvas. With full access: **New asset...** (name, type,
+compromise status, IP, description), **New IOC...** (value, type, TLP, description) and **Free node (actor, account,
+place...)...** ([above](#free-nodes)) - each can be related at once to the selected object - and **Relation...**.
 
 ### Export
 
@@ -200,7 +234,8 @@ elements.
   a link to its page; **Focus** (everything but it and what touches it dimmed, a bar to clear it - Escape clears it
   too), **Expand**, **Pin** / **Unpin**, **Hide**, **Paths** (the path finder from it), and with full access
   **Connect**, **Relation** and, on an asset, [**Paste indicators linked to it**](#paste-indicators); then the
-  timeline events naming it and its relations.
+  timeline events naming it and its relations. A [free node](#free-nodes) shows its kind, its note and who added it,
+  with **Edit** and **Delete** (full access) in place of Paste indicators.
 - **One line:** a card for each relation it stands for - the two ends, the type, a status where someone reviews it (a
   stored relation), where it comes from, who added and reviewed it and when, first and last seen, the note, its
   actions and its [events](#supporting-events).
@@ -237,6 +272,87 @@ before you check the list.
    result counts the IOCs created, the ones newly related and the ones related already; an indicator refused is
    listed with the reason while the others still land. Pasting the same text again creates and relates nothing more.
 
+## Saved views
+
+*(Since `IRIS-NG-v2.43.0`.)* A view keeps how the graph is shown: the data layers, the layout and the grouping, the
+overlays and display switches, the search, the [time window](#the-time-window), Canvas or Table, the objects added or
+hidden by hand and the pinned positions. **Views** in the toolbar lists the case's views (click one to open it),
+**Save the current view...** and, once there is one, **Manage the views...**: **Open**, **Update** (what the graph
+shows now replaces it), **Rename**, **Delete**, and **Make it the default** / **Not the default**.
+
+Views are shared with the case: everyone who can read it lists, opens and saves them; the one who saved a view, or
+anyone with full access to the case, updates, renames or deletes it. One view can be the case's **default**, marked
+with a star: choosing it needs full access. A browser that remembers nothing of the case opens the default view, and
+View -> *Reset to the case's default view* returns to it. A case holds at most 100 views, each name once, ignoring
+upper and lower case (409 `duplicate_view`); a name is at most 80 characters. Opening a view can be
+[undone](#undo-and-redo).
+
+## The Table view
+
+*(Since `IRIS-NG-v2.43.0`.)* **Canvas | Table** in the toolbar switches between the graph drawn and two tables of the
+same graph, filtered by the search and the time window:
+
+- **Objects** - the case's assets, IOCs and free nodes, on the canvas or off it: kind, name, type, relations, events,
+  first and last seen, and whether it is on the canvas;
+- **Relations** - as the View menu shows them: the relation, from, to, status, origin, events, first and last seen.
+
+A click on a heading sorts by it. A click on a row selects it as on the canvas and opens its
+[details](#selection); the row boxes select several, for the actions on a selection. At most 2,000 rows are listed:
+narrow the search for more.
+
+## The time window
+
+*(Since `IRIS-NG-v2.43.0`.)* The clock button (**Time filter**) opens a bar over the canvas: two sliders over the
+case's first to last date, and **From** and **To** fields in UTC - a date, or a date and time (a **To** date alone
+covers the whole day). An object or a relation is hidden when every timeline event it has falls outside the window,
+and kept when one falls inside. Objects and relations with no dated event stay unless **Hide undated** is ticked; an
+undated object also stays when a relation inside the window touches it (a free node has no event of its own). The
+window applies to the canvas, the data layers and the Table view, and the list off the canvas marks what lies
+outside it. **Clear**, or closing the bar, ends it.
+
+## Undo and redo
+
+*(Since `IRIS-NG-v2.43.0`.)* **Ctrl / Cmd + Z** undoes, **Ctrl / Cmd + Shift + Z** or **Ctrl / Cmd + Y** redoes (not
+while typing or in a dialog), as do the two arrow buttons of the toolbar. The history lives in the page - 50 steps,
+gone on a reload - and covers:
+
+- the canvas: moving, pinning, hiding, adding and expanding objects, a layout or a grouping, a reset, opening a view;
+- the graph's writes: a relation added, edited, reversed, accepted, rejected or reopened, deleted or materialised; a
+  free node added, edited or deleted.
+
+A write is undone by the opposite request. A step whose relation or free node someone else has changed since is
+dropped, never overwritten (*Someone changed it since: that step was dropped*); one deleted since is dropped too. A
+deleted relation or free node comes back, for 12 hours, as new rows - with its type, ends, note, status, origin,
+confidence, review and events, a free node with its relations; an end, a type or an event deleted since is left out
+and named. New assets and IOCs, tasks, tags, flags and pasted indicators are not undone here.
+
+## Insights
+
+*(Since `IRIS-NG-v2.43.0`.)* The light-bulb button opens **Insights**: what the graph may be missing.
+
+**Gaps** are counted by IRIS, not by the AI; **Refresh** counts them again.
+
+| Gap | What it lists, and what to do |
+|---|---|
+| Compromised assets with no relation | assets marked compromised that no relation joins to anything: click one to show it, **Relate** to draw a relation from it |
+| IOCs on no event and linked to no asset | IOCs the timeline never names and no asset carries: the same |
+| Seen together often, with no typed relation | two objects on 3 timeline events or more that no typed relation joins (a stored *Seen together*, or a rejected relation, does not count): **Show**, or **Relate** with the pair's shared events ticked |
+| Relations with no supporting event | stored relations no timeline event supports: **Edit** adds some |
+| Suggestions to review | the relations an AI run, a module or an import suggested, the most confident first, with their origin, confidence and reason: **Accept**, **Reject** or **Edit** |
+
+The panel lists the first 50 of each (the API at most 200); the count is complete.
+
+**Suggest relations** (full access) sends the case's assets and IOCs - at most 400, those the newest events name
+first - and its newest 300 timeline events to the configured AI backend, which proposes relations of this server's
+[types](#relation-types) between them, each with a confidence, a reason (kept as the relation's note) and its
+supporting events. It runs as one job on the AI queue: the panel shows its place in the queue, then *The AI is
+reading the case...*, then what was stored. At most 25 a run are stored *to review*, origin AI, for an analyst to
+accept or reject - nothing is accepted without one. A suggestion that repeats a stored relation (a rejected one
+included) or another of the same reply, or names an unknown object or type, is dropped and counted; two types for
+the same pair are two relations. A reply that is not the expected format is an error and stores nothing. Its system
+prompt, *Relation suggester (Graph tab)*, is editable in [Settings -> AI prompts](AI-Features#custom-prompts), and
+the feature can be pinned to a backend like the others ([AI Features](AI-Features#relation-suggester-graph-tab)).
+
 ## Panels
 
 - **Details** - what is [selected](#selection): one object with its actions, events and relations, a card for each
@@ -244,6 +360,7 @@ before you check the list.
 - **Paths** - the path finder: the chains of lines between two objects on the canvas, shortest first (at most 20, at
   most the hops set, 8 by default); *Follow directions* walks a directed relation only from its source to its target
   (undirected relations and *Seen together* go both ways). Click a path to highlight it.
+- **Insights** - the gaps and the AI's suggestions ([above](#insights)).
 - **Legend** - the kinds of line, the types in use and the overlays.
 - **Minimap** - the whole graph with the visible part framed; click or drag in it to move there.
 - **Full screen** - the workspace alone. The chip at the bottom left counts the objects and relations drawn.
@@ -286,31 +403,40 @@ The layers show what the case already records:
 
 **Export -> STIX 2.1 bundle** (`GET /api/v2/cases/<cid>/graph/stix`) holds the IOCs whose TLP allows sharing - GREEN
 and CLEAR - as indicators, and the **accepted** relations (stored, links, *Seen together*) between two of them, each
-with its type's STIX relationship. Every indicator and relationship is marked TLP:GREEN. Assets carry no TLP and stay out, with every
-relation touching one; relations to review and rejected ones are never exported. The reply says what was left out:
+with its type's STIX relationship. Every indicator and relationship is marked TLP:GREEN. Assets and free nodes carry no TLP and stay out, with
+every relation touching one; relations to review and rejected ones are never exported. The reply says what was left out:
 `X-IRIS-TLP-Withheld` counts the IOCs, `X-IRIS-Relations-Withheld` the relations.
 
 ## API
 
 | Request | Answer |
 |---|---|
-| `GET /api/v2/cases/<cid>/graph[?layers=events,evidence,notes,alerts,cases,vulnerabilities]` | `objects` (every asset and IOC with what the canvas draws, and its `first_seen`, `last_seen`, `events` count and `event_ids`), `relations` (`kind` `stored` / `link` / `derived`; a stored or derived one with its `events` count, `event_ids`, `first_seen` and `last_seen`; a materialised pair only as its stored relation), `events` (the events those name: id -> `title`, `date`, `tz`, `category`), `layers` (the ones asked for: `nodes`, `edges`, `truncated`, or `unavailable`), `types`, `can_edit`, `limits`. Read access |
-| `POST /api/v2/cases/<cid>/graph/relations` | `{type, source: {kind, id}, target: {kind, id}, note?, status?, origin?, confidence?, events?}` - `type` by name or id; `status` `accepted` (default) or `pending`; `origin` `analyst` (default), `module` or `import`; `events` the case's timeline event ids (at most 100). 201 with the relation. Full access |
-| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/relations/<id>` | read; change `type`, `note`, `status`, `confidence`, `events` (replaces them; `[]` clears them), or `swap: true`; delete (204) |
+| `GET /api/v2/cases/<cid>/graph[?layers=events,evidence,notes,alerts,cases,vulnerabilities]` | `objects` (every asset, IOC and free node - `kind: "node"`, `node_kind`, `note` - with what the canvas draws, and its `first_seen`, `last_seen`, `events` count and `event_ids`), `relations` (`kind` `stored` / `link` / `derived`; a stored or derived one with its `events` count, `event_ids`, `first_seen` and `last_seen`; a materialised pair only as its stored relation), `events` (the events those name: id -> `title`, `date`, `tz`, `category`), `layers` (the ones asked for: `nodes`, `edges`, `truncated`, or `unavailable`), `types`, `can_edit`, `limits`, `node_kinds`, `views` (the case's saved views, without their settings) and `default_view` (with them, or null); a stored relation and a free node carry a `stamp`. Read access |
+| `POST /api/v2/cases/<cid>/graph/relations` | `{type, source: {kind, id}, target: {kind, id}, note?, status?, origin?, confidence?, events?}` - `type` by name or id; an end's `kind` `asset`, `ioc` or `node`; `status` `accepted` (default) or `pending`; `origin` `analyst` (default), `module` or `import`; `events` the case's timeline event ids (at most 100). 201 with the relation. Full access |
+| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/relations/<id>` | read; change `type`, `note`, `status`, `confidence`, `events` (replaces them; `[]` clears them), or `swap: true`; delete (204). A `PUT` with `expect` (a `stamp`) in its body, or a `DELETE` with `?expect=`, answers 409 `changed` with the current `stamp` when the relation changed since; `DELETE ?restore=true` answers `{restore}`, the snapshot an [undo](#undo-and-redo) sends back |
 | `GET /api/v2/cases/<cid>/graph/events?q=` | `{events: [{id, title, date, tz, category}], truncated}`: the case's timeline events whose title holds every word (ignoring case), or `#<id>`; newest first, at most 25. Read access |
 | `POST /api/v2/cases/<cid>/graph/relations/materialise` | `{source, target, note?}`: the *Seen together* pair stored with its events; 201 with the relation. Full access |
 | `POST /api/v2/cases/<cid>/graph/tags` | `{objects: ["asset:<id>", "ioc:<id>", ...], tag}` (at most 500 objects): `{tag, changed, unchanged}` - `changed` the objects that got it. Full access |
 | `POST /api/v2/cases/<cid>/graph/paste-indicators` | `{asset: "asset:<id>", text, dry_run: true}`: `{asset, items: [{kind, value, type_id, type_name, existing_ioc_id, linked}], found, truncated}`, nothing written. `{asset, items: [{value, type_id}], tlp_id, relation_type?, direction?}` (`related_to` by default; `direction` `from_asset` or `to_asset`; at most 200 items): `{asset, relation_type, results: [{value, type_id, ioc_id, created, link, error}], created, linked, failed}`, `link` `new`, `exists` or null. Full access |
 | `GET /api/v2/cases/<cid>/graph/stix` | the STIX bundle, with the two withheld counts as headers |
-| `GET /api/v2/manage/graph-relations` (`?counts=true`), `GET .../vocab` | the types in order (with `in_use_count` for those who manage them); the vocabulary (colours, line styles, statuses, layers) |
+| `POST /api/v2/cases/<cid>/graph/nodes` | `{kind, label, note?}`: 201 with the free node (`id` `node:<id>`, `ref_id`, `node_kind`, `label`, `note`, `stamp`). Full access |
+| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/nodes/<nid>` | read (read access); change `kind`, `label`, `note` (`expect` as for a relation); delete it and its relations (204; with `?restore=true` `{restore, relations_deleted}`). Full access to change |
+| `GET` / `POST /api/v2/cases/<cid>/graph/views` | the saved views (`id`, `name`, `is_default`, who saved and changed them, `can_edit`); save one `{name, view, is_default?}` (201). Read access; `is_default: true` needs full access |
+| `GET` / `PUT` / `DELETE /api/v2/cases/<cid>/graph/views/<vid>` | read one with its `view`; change `name`, `view`, `is_default`; delete (204). Its author or full access; changing which view is the default needs full access |
+| `POST /api/v2/cases/<cid>/graph/restore` | `{restore}`: what a delete answered comes back as new rows, `{relations: [{old, new, row}], skipped: [{old, reason}], node, node_row, events_dropped}`. Full access; within 12 hours |
+| `GET /api/v2/cases/<cid>/graph/gaps` | `{generated_at, gaps: [{key, label, count, items, truncated}]}` - `compromised_unrelated`, `ioc_orphans`, `untyped_pairs`, `relations_without_events`, `to_review`, at most 200 items each. Read access |
+| `POST /api/v2/cases/<cid>/graph/ai/suggestions` | 202 `{task_id, state, feature}`: poll `GET /api/v2/ai/jobs/<task_id>`; `?sync=true` answers inline. The result: `{stored, relation_ids, received, dropped, objects_left_out, model, prompt_id, artifact_id}` (`dropped` counted by reason). Full access |
+| `GET /api/v2/manage/graph-relations` (`?counts=true`), `GET .../vocab` | the types in order (with `in_use_count` for those who manage them); the vocabulary (colours, line styles, statuses, layers; since 2.43.0 `node_kinds` and `node_label_max`) |
 | `POST /api/v2/manage/graph-relations`, `PUT` / `DELETE .../<id>`, `POST .../reorder {ids}` | change the types: `graph_relations_manage` or Server administrator |
 
 A refused change answers 400, 404 or 409 with `{message, data: {code}}`: `not_in_case`, `same_object`,
 `derived_type`, `unknown_type`, `duplicate` (with the existing `relation_id`), `undirected`, `event_not_in_case`,
-`not_derived` (Materialise: the timeline draws no such pair); on the types `label_taken`, `name_taken`, `bad_name`,
+`not_derived` (Materialise: the timeline draws no such pair); since 2.43.0 `changed` (409, with the current `stamp`),
+`bad_kind`, `no_label`, `duplicate_node` (409, the existing node in `data.node`), `no_name`, `duplicate_view` (409),
+`not_yours` and `default_needs_full_access` (403), `bad_restore` (400) and `restore_expired` (409); on the types `label_taken`, `name_taken`, `bad_name`,
 `bad_stix`, `builtin_name`, `builtin`, `in_use` (with `in_use_count`). A user without access to the case gets 403, an
 unknown case 404. Since `IRIS-NG-v2.41.0`; the events, Materialise, the tags and Paste indicators since
-`IRIS-NG-v2.41.1`.
+`IRIS-NG-v2.41.1`; free nodes, views, the undo of a delete, the gaps and the AI suggestions since `IRIS-NG-v2.43.0`.
 
 ### The legacy endpoint
 
@@ -345,13 +471,17 @@ with `\n` for a line break (since `IRIS-NG-v2.21.0`): show it as text.
 | Concern | Location |
 |---|---|
 | Vocabulary (built-ins, colours, statuses, layers) | `source/app/models/graph_relation_vocab.py` |
-| Tables | `GraphRelationType`, `CaseGraphRelation`, `CaseGraphRelationEvent` in `source/app/models/models.py`; migrations `a4d8e2f6c9b1`, `e9c4b2a7d5f1` |
+| Tables | `GraphRelationType`, `CaseGraphRelation`, `CaseGraphRelationEvent`, `CaseGraphNode`, `CaseGraphView` in `source/app/models/models.py`; migrations `a4d8e2f6c9b1`, `e9c4b2a7d5f1`, `c3f8a1d6e9b2` |
 | Relation types | `source/app/business/graph_relation_types.py` |
 | Relations, the graph payload, STIX, Materialise, tags, the event search | `source/app/business/case_graph.py`, `source/app/datamgmt/case/case_graph_relations_db.py` |
 | Paste indicators | `source/app/business/indicator_paste.py` |
+| Free nodes, saved views | `source/app/business/case_graph_nodes.py`, `source/app/business/case_graph_views.py` |
+| The undo of a delete (the signed snapshot) | `source/app/business/case_graph_undo.py` |
+| Gaps | `source/app/business/case_graph_insights.py` |
+| AI suggestions | `source/app/iris_engine/ai/graph_suggester.py`, its prompt `source/app/resources/ai_prompts/graph_suggester.md` |
 | REST | `source/app/blueprints/rest/v2/case_graph/__init__.py` |
 | The page | `source/app/blueprints/pages/case/templates/case_graph.html`, `ui/public/assets/js/iris/case.graph.js`, `ui/public/assets/css/case_graph.css` |
-| The page's logic without a page (search, bundling, folding, paths, layouts) | `ui/public/assets/js/iris/graph_core.js` |
+| The page's logic without a page (search, bundling, folding, paths, layouts, the time window, the Table view's sorting, the undo history) | `ui/public/assets/js/iris/graph_core.js` |
 | Settings -> Graph relations | `manage_graph_relations.html`, `ui/public/assets/js/iris/graph_relations_admin.js` |
 | Legacy `getdata` | `source/app/blueprints/rest/case/case_graphs_routes.py`, `source/app/datamgmt/case/case_graph_db.py` |
 
