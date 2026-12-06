@@ -1,12 +1,18 @@
 # Scripts Reference
 
-All scripts live in `scripts/` and are mounted read-only into the `app` and `worker`
-containers at `/iriswebapp/scripts/`. No `docker cp` needed.
-
-Run scripts via:
+All scripts live in `scripts/`. An install built from source (`docker-compose.dev.yml`, which
+`scripts/update.sh` uses too) mounts them read-only into the `app`, `worker` and `ai_worker` containers at
+`/iriswebapp/scripts/`, so no `docker cp` is needed:
 
 ```powershell
 docker exec iriswebapp_app python /iriswebapp/scripts/<script.py> [args]
+```
+
+The published images (`docker-compose.yml`) carry no `scripts/` and mount none. A script that needs no other file of
+`scripts/` can be read from standard input instead, which needs no mount; the two scans below are run that way:
+
+```bash
+docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app python - [args] < scripts/<script.py>
 ```
 
 ---
@@ -62,6 +68,69 @@ are listed as IOCs without an attribute, which `--apply --sync-missing` adds.
 
 Exit status 0 when nothing is damaged or everything requested was repaired, 1 on an error.
 Details and the upgrade order: [MISP Integration → Repairing overwritten attributes](MISP-Integration#repairing-overwritten-attributes).
+
+---
+
+## `scan_markdown_images.py`
+
+From `IRIS-NG-v2.37.1`. Lists stored Markdown whose image address holds a double quote - what 2.37.1's fix to
+server-rendered Markdown stops ([Security](Security#security-review-history)) - and the addresses 2.37.1 writes
+percent-encoded. It reads the fields the server renders as Markdown (an alert's description and note, a case's
+description and closing note, case notes, war-room notes, SitReps, a decision's rationale, Board notes, the AI
+artifacts), every string inside a JSON value too. It only reads: its database transaction is read-only. Since
+`IRIS-NG-v2.43.1` it also reads an image in a table's header row, counts an image inside a JSON value once (each
+address once a row), and is run from standard input:
+
+```bash
+docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python - [--examples N] < scripts/scan_markdown_images.py
+```
+
+```
+--examples N   How many percent-encoded addresses to show (default 10)
+```
+
+FLAG lines name the table, the row and the start of an address holding a quote; INFO lines show an address written
+percent-encoded since 2.37.1. Exit status 0 when nothing is flagged, 1 when an address holds a quote, 2 when the scan
+could not run.
+
+---
+
+## `scan_report_links.py`
+
+From `IRIS-NG-v2.43.1`. Lists stored case content whose link text a `.docx` report printed wrongly before
+`IRIS-NG-v2.42.0`, which fixed the report: a link's text could carry Word markup into the document, and an `&` in it
+could cost characters elsewhere in the report ([Security](Security#security-review-history)). Run it to see whether
+anything relied on it and which cases' reports to look at again
+([Troubleshooting](Troubleshooting#a-report-from-a-template-of-your-own-looks-different-after-iris-ng-v2420)). It
+reads every text field the .docx reports draw on - a case's own fields, its protagonists, customer and tags, timeline
+events, IOCs, assets, tasks, notes, comments, evidence, the activity log, the executive summary and user names (login,
+name and email; never a secret-named field) - and every string inside a JSON field. It only reads: its database
+transaction is read-only.
+
+```bash
+docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python - [--examples N] < scripts/scan_report_links.py
+```
+
+```
+--examples N   How many link texts with an '&' to show (default 10)
+```
+
+It reads the same on a release before 2.42.0 and after. On an install not yet updated, read it from the tag without
+changing the checkout:
+
+```bash
+git fetch origin --tags
+git show IRIS-NG-v2.43.1:scripts/scan_report_links.py | \
+    docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app python -
+```
+
+FLAG lines name the field, the row, its case and each link text holding a `<` (IRIS's own link icon aside); INFO
+lines name link texts holding an `&` that is not a character reference. A link a report before 2.42.0 could not print
+at all (formatting, code or an image in its text) failed the whole report then: it is counted as "not printable",
+never flagged. Per field it prints the rows parsed and the counts. Exit status 0 when nothing is flagged, 1 when a
+link text holds a `<`, 2 when the scan could not run or a text could not be read as Markdown.
 
 ---
 

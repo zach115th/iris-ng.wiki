@@ -82,7 +82,9 @@ compare it with one generated before. What changes:
 - **Links:** a link with bold or code in its text is printed whole (it made the whole report fail); an `&` or a `<`
   in a link's text prints, where it broke the document and lost characters elsewhere; an autolink
   (`<https://example.org>`) shows and links its address, and an e-mail address links as `mailto:`; `%20` in an
-  address stays `%20` (it was written `%2520`).
+  address stays `%20` (it was written `%2520`). `scripts/scan_report_links.py` (since `IRIS-NG-v2.43.1`)
+  lists the stored link texts that printed wrongly before, with their cases
+  ([Scripts Reference](Scripts-Reference#scan_report_linkspy)).
 - **Text:** entities (`&amp;`, `&copy;`) print their character; a carriage return stored with the text (Windows line
   ends) reads as a line end.
 - **Blocks:** every paragraph of a quote is printed (only the first was), a list inside a quote too, and an empty
