@@ -69,6 +69,14 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### An alert condition with `like` on an ID matches more alerts after IRIS-NG-v2.43.2
+
+Since `IRIS-NG-v2.43.2` a custom condition `like` on a field that does not hold text - an alert ID, a date, JSON,
+`owner.id` - compares the field's text, where it was refused (`400`, *Filtering error*). `like` matches a field
+that contains the value, so `alert_id like 12` matches alerts 12, 112 and 120: a saved filter or a workflow of your
+own that sends `like` with one ID now gets every alert whose ID holds those digits. Send `eq` for one ID, or `in`
+for a list ([Alerts](Alerts#the-filter-panel)).
+
 ### A report from a template of your own looks different after IRIS-NG-v2.42.0
 
 Since `IRIS-NG-v2.42.0` the .docx reports read the case's Markdown with mistletoe 1.6.0, as CommonMark reads it, and

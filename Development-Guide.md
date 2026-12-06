@@ -1259,6 +1259,30 @@ from app.blueprints.responses import response
 return response(409, data={'message': '...', 'data': {'reason': 'manual_edit_present'}})
 ```
 
+### A number too large for its column is a 404: let it through a catch-all
+
+PostgreSQL refuses a value past its column - over 2,147,483,647 for an integer, over 9,223,372,036,854,775,807
+for a bigint - with SQLSTATE `22003` (numeric_value_out_of_range), which psycopg 3 raises as a `DataError`. An id
+in a URL is such a value as soon as a client sends one: `<int:...>` accepts any number of digits. Since
+`IRIS-NG-v2.43.2` `@app.errorhandler(DataError)` in `app/blueprints/responses.py` rolls the session back and answers
+it as a missing object - an empty `404` under `/api/v2/`, `response_error("Resource not found", status=404)` for a
+view under `app.blueprints.rest.`, the 404 page otherwise - and raises any other `DataError` again (a `500`). A code
+path that catches every exception never lets it reach the handler, and one that answers `str(e)` sends the
+database's message, statement included, to the caller. Let the refusal through first:
+
+```python
+from app.iris_engine.utils.db_errors import is_number_out_of_range
+
+    except Exception as e:
+        if is_number_out_of_range(e):
+            raise
+        ...
+```
+
+`db_errors.py` imports only SQLAlchemy, so the business layer uses it too (`business/notes.py`). A lookup that
+returns `None` for an id that names nothing is checked before use and answered with the reply the object's other
+routes give: eight `GET` routes answered `500` there before 2.43.2.
+
 ### Celery stores task results as JSON
 
 Since `IRIS-NG-v2.18.0` (celery 5.7) the database result backend encodes each task's result with
@@ -1711,7 +1735,9 @@ columns, so every condition is a yes / no question about the joined row. Since `
 also limits the cases to the caller's effective access (`UserCaseEffectiveAccess`, deny-all excluded), and `owner.*`
 takes only `OWNER_CONDITION_FIELDS` (`id`, `user`, `name`, `email` - what `AlertSchema` dumps of the owner). A list of
 fields to refuse misses every column added later: `hourly_rate` and the MFA counters were not on
-`RESTRICTED_USER_FIELDS`.
+`RESTRICTED_USER_FIELDS`. `build_condition()` compares `like` as text: PostgreSQL has no `ILIKE` for
+an integer, a date or JSON, so such a column is cast first (`cast(column, Text)`, since
+`IRIS-NG-v2.43.2`); the other operators keep the column's type.
 
 ### A yes / no in a reply is a read
 

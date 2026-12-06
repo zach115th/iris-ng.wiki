@@ -90,8 +90,11 @@ A date range needs both of its dates.
 [{"field": "severity.severity_name", "operator": "like", "value": "Critical"}]
 ```
 
-The operators are `eq`, `not`, `in`, `not_in` and `like`. Conditions that cannot be applied are
-reported above the list.
+The operators are `eq`, `not`, `in`, `not_in` and `like`. `like` matches a field that contains the
+value, ignoring case; on a field that does not hold text - an ID, a date, JSON - it compares the
+field's text, so `alert_id like 12` matches alerts 12, 112 and 120 (since `IRIS-NG-v2.43.2`; such a
+condition was refused before). Use `eq` for one ID. Conditions that cannot be applied are reported
+above the list.
 
 A condition on an alert's linked case (`cases.<field>`) matches only cases you can open, and one on the alert's owner
 takes only `owner.id`, `owner.user`, `owner.name` and `owner.email` - what the alert shows; any other owner field is

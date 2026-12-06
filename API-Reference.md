@@ -62,6 +62,19 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.43.2
+
+No migration. Requests that answered `500` give the reply of a missing object, and the alert lists' `like`
+conditions work on every column. Every other call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| A number too large for its column | A value PostgreSQL cannot store in its column - past 2,147,483,647 on an integer column, past 9,223,372,036,854,775,807 on a bigint one - in the path, in `?cid=` or in a JSON body answers `404`, as an id that names nothing does: an empty `404` under `/api/v2/`, `404` with `{"status": "error", "message": "Resource not found"}` on the other JSON routes, the 404 page for a page. It answered `500`; a note's creation, update and revisions (list, read, delete), a saved filter's read, update and delete (`/filters/...`), `POST /manage/customers/update/<id>` and `POST /manage/modules/remove/<id>` answered `400` with the database's error message, which quoted the SQL statement. A route that answers such a value with a message of its own keeps it (`/api/v2/alert-queue`'s custom conditions: `400`); any other database error answers as before | - |
+| An id that names nothing | These answer `400` with a message where they answered `500`: `GET /case/details/<id>` and `GET /manage/cases/details/<id>` (*Unknown case*), `GET /global/tasks/update/<id>/modal` (*Invalid global task ID*), `GET /manage/access-control/recompute-effective-user-ac/<id>` and `GET /manage/access-control/reset-mfa/<id>` (*User with id N is not found*; refused before anything is recomputed), `GET /manage/customers/<id>` (*Invalid Customer ID N*), `GET /manage/modules/export-config/<id>`, `GET /manage/modules/update/<id>/modal` and `POST /manage/modules/import-config/<id>` (*Module ID N not found*), `GET /manage/modules/get-parameter/<name>` and `POST /manage/modules/set-parameter/<name>` for a module or a parameter that does not exist (*Invalid parameter*). A global task whose last editor is not recorded opens, the editor shown as *unknown* | - |
+| Custom conditions | `custom_conditions` (`/alerts/filter`, `/api/v2/alerts`, `/api/v2/alert-queue`): `like` on a column that does not hold text - an id, a date, JSON, `owner.id` - compares the column's text (`alert_id like 12` matches 12, 112 and 120); it answered `400` (*Filtering error*; the queue: *The custom conditions cannot be applied to these values.*). The other operators still refuse a value the column cannot hold | [Alerts](Alerts#the-filter-panel) |
+| Dates | A 10- or 13-character date written with words, such as `05 March 2026`, is read as a date: `creation_start_date`, `creation_end_date`, `source_start_date` and `source_end_date` of `/alerts/filter` and `/api/v2/alerts` (`/alerts/filter` answered `400`, *invalid literal for int()*), `startDate` / `endDate` in the `q` of `GET /case/timeline/advanced-filter` (the date was ignored) and `POST /case/timeline/events/convert-date` `{"date_value"}` (it answered `500`). Only digits are read as a Unix timestamp; a text no format matches, such as `1 Jan 2026`, reads as no date (`convert-date`: `400` *Unable to find a matching date format*) | - |
+| List order | `GET /manage/cases/list` by open date, then case id; `GET /manage/users/list` and `GET /manage/users/restricted/list` by user id; a group's case access (`GET /manage/groups/<id>`) and a user's (`GET /manage/users/<id>`) by case id. They came in the table's order, which changes as rows are updated | - |
+
 ## Added in IRIS-NG-v2.43.0
 
 Migration `c3f8a1d6e9b2` (the tables `case_graph_node` and `case_graph_view`; `case_graph_relation` gains
@@ -465,7 +478,7 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | `POST` | `/alerts/add` | Creates an alert (alerts write; the customer must be one of yours). IOCs and assets come as `alert_iocs` / `alert_assets`. Since `IRIS-NG-v2.16.9` a body naming a related record - `customer`, `owner`, `severity`, `status`, `classification`, `resolution_status`, `iocs`, `assets`, `cases`, `comments` - is refused with `400` (such an object created the record): send the `*_id` fields |
 | `POST` | `/alerts/update/<alert_id>` | Changes an alert's fields (alerts write; the alert's customer one of yours). Since `IRIS-NG-v2.16.9` an `alert_customer_id` must name a customer that exists (`400` *Customer #N not found*) and that you can access (`403`), the related-record keys above answer `400`, and an `alert_id` other than the URL's answers `400` |
 | `POST` | `/alerts/batch/update` | `{"alert_ids": [...], "updates": {...}}` - the same rules for `updates`, checked once before any alert changes; `updates` take no `alert_id` |
-| `GET` | `/alerts/filter`, `/api/v2/alerts`, `/api/v2/alert-queue` | Take `custom_conditions`, a JSON list of `{"field", "operator", "value"}`. Since `IRIS-NG-v2.16.9` a `cases.<field>` condition matches only cases you can read, and an `owner.<field>` condition other than `id`, `user`, `name` or `email` is skipped |
+| `GET` | `/alerts/filter`, `/api/v2/alerts`, `/api/v2/alert-queue` | Take `custom_conditions`, a JSON list of `{"field", "operator", "value"}`. Since `IRIS-NG-v2.16.9` a `cases.<field>` condition matches only cases you can read, and an `owner.<field>` condition other than `id`, `user`, `name` or `email` is skipped. Since `IRIS-NG-v2.43.2` `like` on a column that does not hold text (an id, a date, JSON) compares the column's text; it answered `400` |
 
 **The Relationships graph** (since `IRIS-NG-v2.16.2`): `GET /alerts/similarities/<alert_id>` lists only
 the cases the caller can open (read-only access is enough), with their edges; before, it listed every
@@ -577,7 +590,7 @@ Key endpoints used by n8n workflows and the upstream documentation:
 
 | Path | Notes |
 |---|---|
-| `GET /manage/cases/list` | Case list (used by n8n) |
+| `GET /manage/cases/list` | Case list (used by n8n); ordered by open date, then case id *(since `IRIS-NG-v2.43.2`)* |
 | `GET /case/export?cid=<id>` | Full case JSON export (LLM input) |
 | `POST /case/summary/update?cid=<id>` | Update case summary (JSON body `{"case_description": "..."}`; returns the CRC32 of the stored text). Fires `on_postload_case_update` when the text changed *(since `IRIS-NG-v2.4.1`)*; an unchanged save fires nothing |
 | `GET /case/timeline/advanced-filter?cid=<id>` | Master timeline list (feeds `current_timeline` in the UI) |
