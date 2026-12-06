@@ -69,6 +69,16 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### "Invalid case ID" on a page left open on a deleted case, after IRIS-NG-v2.43.3
+
+Since `IRIS-NG-v2.43.3` a request that names a case that does not exist - `?cid=` or a JSON body's `cid` - answers
+`404` with *Invalid case ID*. A case page left open while someone deleted its case shows that error when it loads
+or saves something. Before, an administrator's page was answered from the default case instead, and what it saved
+went there: a task added to a deleted case landed in the default case. Open the case from the case list again. If
+an administrator worked in such a page before the upgrade, look in their default case for tasks, notes or IOCs that
+belong to another case. Other users were refused (`403`), as they still are ([API
+Reference](API-Reference#changed-in-iris-ng-v2433)).
+
 ### An alert condition with `like` on an ID matches more alerts after IRIS-NG-v2.43.2
 
 Since `IRIS-NG-v2.43.2` a custom condition `like` on a field that does not hold text - an alert ID, a date, JSON,
@@ -229,9 +239,11 @@ certificate (one certificate and no authority, as `openssl req -x509` makes it) 
 sign-in is not affected: IRIS gives ldap3 a TLS version, and ldap3 then builds its own check.
 
 **Where the reason shows.** **Server settings → Mail → Test SMTP** prints it (**Test IMAP** too, since
-`IRIS-NG-v2.37.2`). A refused OpenID Connect sign-in is
-logged as `OIDC sign-in refused: discovery failed: SSLError`, without the reason. The app container makes the
-connections, so ask from there - with the address of the server in question:
+`IRIS-NG-v2.37.2`). A refused OpenID Connect sign-in was
+logged as `OIDC sign-in refused: discovery failed: SSLError`, without the reason, up to `IRIS-NG-v2.43.2`; since
+`IRIS-NG-v2.43.3` the line carries the error's text too, at most 240 characters of it - its start, which names the
+server, and its end, which names the reason. The app container makes the connections, so ask from there - with the
+address of the server in question:
 
 ```bash
 docker exec iriswebapp_app python -c "import requests; requests.get('https://idp.example.org/')"
@@ -1435,7 +1447,8 @@ Since `IRIS-NG-v2.27.0` IRIS reads the provider's discovery document
 (`<OIDC_ISSUER_URL>/.well-known/openid-configuration`) at the first sign-in, and again at each
 sign-in until it has read it. The message means the app could not read it, or that it names an
 issuer other than `OIDC_ISSUER_URL`. The app's log says which, as `OIDC sign-in refused:
-discovery failed: <error>` or `OIDC sign-in refused: discovery names the issuer '...', not '...'`:
+discovery failed: <error>` (since `IRIS-NG-v2.43.3` the error's text as well as its class) or `OIDC sign-in
+refused: discovery names the issuer '...', not '...'`:
 
 ```bash
 docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"
@@ -1514,8 +1527,9 @@ workaround, you can revoke it after upgrading.
 The page was opened with `?cid=N` (a link someone shared, a bookmark) for a case you cannot
 open. Since `IRIS-NG-v2.15.5` the header then says `Access denied to #N` instead of showing
 the case's name, and nothing about the case is stored in your session. Open the page without
-`?cid=`, or ask a case owner or an administrator for access to the case. An id that does not
-exist still takes you to your default case.
+`?cid=`, or ask a case owner or an administrator for access to the case. A page opened with an
+id that does not exist still takes you to your default case (a request to the API naming one answers `404` since
+`IRIS-NG-v2.43.3`).
 
 ### There is no MFA enrolment QR code on "My settings"
 

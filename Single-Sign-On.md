@@ -196,7 +196,8 @@ Since `IRIS-NG-v2.27.0` (Authlib; oic before it):
   a signature (`alg: none`) was accepted and its nonce was not compared.
 - **A refused sign-in** comes back to the sign-in page with a message, with the local fallback off
   too since `IRIS-NG-v2.27.1` (see [Troubleshooting](#troubleshooting)), and the reason is in the
-  app's log:
+  app's log (with the error's text since `IRIS-NG-v2.43.3`; a failed discovery logged only the error's class
+  before):
   `docker logs iriswebapp_app 2>&1 | grep "OIDC sign-in refused"`.
 - **Logout** sends the browser to the provider's end-session endpoint (the discovery document's
   `end_session_endpoint`, else `OIDC_END_SESSION_ENDPOINT`) with the session's ID token as

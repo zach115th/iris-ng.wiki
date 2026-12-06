@@ -655,6 +655,13 @@ element by element on every page against the build before each move.
   `.form-control` a right padding of its own needs a line beside them, such as
   `.my-field.form-control.is-invalid, .my-field.form-control.is-valid { padding-right: 2rem !important; }`, or the
   field takes its kind's padding while it is marked.
+- **A marked checkbox, switch, radio or file field is drawn as before 5.3 too** (since `IRIS-NG-v2.43.3`).
+  `propagate_form_api_errors()` puts the message (`.invalid-feedback`) right after the field, so in an `.iris-check`
+  it stands before the label, where 5.3 would leave the box above the message: the compat sheet lays such an
+  `.iris-check` out in rows (message, label) with the box on the label's row - the input must be followed directly by
+  its message for that. It fills a marked unchecked box light red or green with a ring of the same colour, colours a
+  switch's border, keeps an inline radio's message unindented, and leaves a `.form-control` file field's button the
+  browser's own.
 - **What IRIS does not use draws as Bootstrap 5.3 documents it** (`.btn-close`, `.form-floating`, `.form-range`,
   ...); restyle it in a stylesheet of your own, loaded after `bootstrap_compat.css`.
 
@@ -693,6 +700,10 @@ Since `IRIS-NG-v2.31.0` the toasts - the notices at a corner of the page that cl
   bottom left, 16 s for an error, 7.5 s for a success. For anything else, `IrisToast.show({type, title, message,
   icon, placement, offset, spacing, zIndex, duration, dismiss, animate})` returns `{el, close(), update()}`;
   `duration: 0` keeps the toast until it is closed.
+- **`notify_error()` takes a text, a list or an object.** A list is joined by spaces. Since `IRIS-NG-v2.43.3` an
+  object - an XHR, an API reply - shows its `message`, else its reply's (`responseJSON.message`), else *Request
+  failed (status N)* for an XHR (*Request failed (no answer from the server)* for status 0); before, its field names
+  were shown run together. `ajax_notify_error(xhr, url)` remains the call for a failed request.
 - **Text only.** A title and a message are set as text, so never build HTML for a toast. A message sits in a `<p>`
   unless `paragraph: false`.
 - **The countdown stops** while the pointer is over a toast or focus is inside it, and goes on when they leave.
@@ -1696,6 +1707,17 @@ and `ac_requires_case_identifier` check sign-in first. Read a guard at the **rou
 outer decorator runs first, and on most legacy case routes that is
 `ac_requires_case_identifier`, not `ac_api_requires`. A new decorator that reads the body
 checks sign-in before it.
+
+### A case the request names must exist
+
+`ac_requires_case_identifier` takes the case from `?cid=`, else from a JSON body's `cid`, else from the session's
+current case. An administrator's access check passes for any id, so up to `IRIS-NG-v2.43.2` an administrator's
+request naming a deleted case was answered from the default case - and a write landed there. Since
+`IRIS-NG-v2.43.3` a case the request itself names that does not exist answers `404` *Invalid case ID*
+(`_case_named_by_request()` in `app/blueprints/access_controls.py`); only the session's current case, which can name
+a case deleted since, still falls back to the user's default case. A route behind the decorator gets this as it is;
+code that takes a case id another way checks that the case exists before any access check, which passes for an
+administrator whatever the id.
 
 ### A route that takes files or a whole import belongs in `UPLOAD_RULES`
 

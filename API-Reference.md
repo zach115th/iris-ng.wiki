@@ -62,6 +62,18 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.43.3
+
+No migration. A case id that names no case is an error, and three legacy routes answer where they failed. Every
+other call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| A case that does not exist | A legacy route that takes a case, given `?cid=` or a JSON body's `cid` that names no case - a deleted case, an id never used - answers `404` with `{"status": "error", "message": "Invalid case ID"}`. Before, an administrator's session was answered from the default case, and a write landed there (`POST /case/tasks/add?cid=<id>` naming a deleted case added the task to the default case). A user without access to the id still gets `403`, and so does an administrator's API key; a request that names no case still uses the session's current case, then the default case; a page still redirects | [Troubleshooting](Troubleshooting#invalid-case-id-on-a-page-left-open-on-a-deleted-case-after-iris-ng-v2433) |
+| Timeline lists | `GET /case/timeline/events/list?cid=<id>` and `GET /case/timeline/advanced-filter?cid=<id>` answer every event, a missing date as `null` (`event_date` and `event_date_wtz`; the advanced filter's `event_added` too); one event without a date answered `500` for the whole case | - |
+| Modules | `POST /manage/modules/remove/<id>` for an id that names no module answers `400` *Invalid module ID*, as `POST /manage/modules/enable/<id>` does; it answered `200` *Deleted* | - |
+| Datastore | `POST /datastore/file/add/<id>?cid=<id>` saves a file's row once the file is stored: no file, or a file without a name, answers `400` (a file without a name answered `500`) and leaves no row, and a store that fails leaves none either. A store that fails in `POST /datastore/file/update/<id>?cid=<id>` leaves the file's details as they were | - |
+
 ## Changed in IRIS-NG-v2.43.2
 
 No migration. Requests that answered `500` give the reply of a missing object, and the alert lists' `like`

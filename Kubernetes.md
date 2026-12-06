@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.43.2`, appVersion `IRIS-NG-v2.43.2`).
+(chart `1.43.3`, appVersion `IRIS-NG-v2.43.3`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.43.2
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.43.2
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.43.3
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.43.3
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.43.2/iris-web-1.43.2.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.43.3/iris-web-1.43.3.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -377,6 +377,16 @@ migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migratio
 app pod starts, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before
 `helm upgrade` ([Changelog](Changelog)).
 
+**Chart `1.43.3`** passes `irisapp.IRIS_ANALYTICS_SCRIPT_URL` and `irisapp.IRIS_ANALYTICS_SITE_ID` to the app when
+they are set; no earlier chart rendered them (set them through `irisapp.extraEnv` there, and set each in one place:
+drop it from `extraEnv` when you set the value). `irisworker.NUMBER_OF_CHILD`, the worker's process count, is listed
+in `values.yaml` and rendered only when it is set (empty = one per CPU, as before), and `DOCKERIZED`, which nothing
+reads, is no longer rendered for the worker and the AI worker. The image carries small fixes (a case id that names
+no case answers `404`, the legacy timeline lists, a module's removal, the datastore, error messages, the OpenID
+Connect log line, marked checkboxes). Nothing else in your values changes, and there is no migration. An upgrade
+from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the app pod starts, and from chart
+`1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before `helm upgrade` ([Changelog](Changelog)).
+
 **From chart `1.13.3` or earlier,** the Ingress changed:
 
 - The old path `/(.*)` was an ingress-nginx regular expression; other controllers read it
@@ -573,8 +583,6 @@ exactly the parts a single-node test cannot exercise.
   defaults** — `resources: {}` means pods are BestEffort until you set them.
 - **Postgres is a Deployment, not a StatefulSet**, with `replicaCount` exposed;
   running more than one replica against one RWO volume will not work.
-- **`irisapp.IRIS_ANALYTICS_SCRIPT_URL` and `IRIS_ANALYTICS_SITE_ID` are not passed to the app** - no template
-  renders them; since chart `1.38.0` set them in `irisapp.extraEnv`.
 
 Reports from a real install are welcome — see
 [CONTRIBUTING.md](https://github.com/zach115th/iris-ng/blob/main/CONTRIBUTING.md).
