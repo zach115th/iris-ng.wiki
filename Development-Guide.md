@@ -1133,6 +1133,19 @@ report the counts. Only then delete. One definition of "the same indicator" live
 (the ingestion guard), business (the scanner) and the AI layer (the validator) all need it
 and datamgmt cannot import business.
 
+### Deleting IOC, asset and comment rows: `app/datamgmt/object_cleanup.py`
+
+Several tables name an IOC, an asset or a comment through a foreign key that does not cascade - the six comment link
+tables, `ioc_asset_link`, `case_events_ioc` / `case_events_assets`, `alert_similarity`, `misp_attribute_link` and the
+legacy `ioc_link` - so a bulk delete of the row fails on them. Since `IRIS-NG-v2.44.0`, `delete_ioc_rows()`,
+`delete_asset_rows()` and `delete_comments()` delete those rows first, then the rows asked for, inside the caller's
+transaction: they never commit. `unheld_ioc_ids()` / `unheld_asset_ids()` pick, among given ids, the rows no case and
+no alert holds, and `comment_ids_of_case()` the comments written in a case, by `comment_case_id` and by the links to its
+objects (a comment may carry no case id). `delete_case()` and `delete_alerts()` are one transaction each - a helper that
+commits on the way turns a later failure into a half-deleted case - and `delete_case()` removes datastore files from
+the disk only after its commit. An `exists()` that names the deleted table a second time through `aliased()` is not
+correlated with the row being deleted: up to 2.43.3 that kept every asset of a case once any alert held an asset.
+
 ### Seed rows inside the caller's transaction
 
 A helper that seeds rows on creation (default war-room teams, ICS forms) should only add

@@ -189,4 +189,8 @@ without write access sees no New alert, Select, Escalate, status or Assign contr
 An alert moves to another customer only when you can see that customer too, and a request naming a related record - a
 customer, a severity, a status, IOCs, assets - instead of its `*_id` field is refused (since `IRIS-NG-v2.16.9`).
 
+Deleting an alert also deletes its IOCs and assets that no case and no other alert holds, with their links and
+comments (since `IRIS-NG-v2.44.0`; before, they stayed, reached by no page); one a case holds - an escalated
+alert's - stays in the case, and one another alert holds stays with that alert.
+
 The routes are in the [API Reference](API-Reference#added-in-iris-ng-v2110).

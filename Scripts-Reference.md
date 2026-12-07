@@ -9,7 +9,7 @@ docker exec iriswebapp_app python /iriswebapp/scripts/<script.py> [args]
 ```
 
 The published images (`docker-compose.yml`) carry no `scripts/` and mount none. A script that needs no other file of
-`scripts/` can be read from standard input instead, which needs no mount; the two scans below are run that way:
+`scripts/` can be read from standard input instead, which needs no mount; the three scans below are run that way:
 
 ```bash
 docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app python - [args] < scripts/<script.py>
@@ -131,6 +131,50 @@ lines name link texts holding an `&` that is not a character reference. A link a
 at all (formatting, code or an image in its text) failed the whole report then: it is counted as "not printable",
 never flagged. Per field it prints the rows parsed and the counts. Exit status 0 when nothing is flagged, 1 when a
 link text holds a `<`, 2 when the scan could not run or a text could not be read as Markdown.
+
+---
+
+## `scan_orphaned_rows.py`
+
+From `IRIS-NG-v2.44.0`. Lists the asset and IOC rows that no case and no alert holds - what deleting a case or an
+alert left behind before 2.44.0: once any alert held an asset, deleting a case kept every asset of the case, cleared
+of its case; deleting an alert kept its IOCs, and the single-alert delete its assets too. Nothing reaches such a row -
+no page, search, report or export shows it - but it keeps the deleted case's or alert's asset names, addresses,
+descriptions and IOC values, and an asset or IOC type cannot be deleted while one uses it
+([Troubleshooting](Troubleshooting#cannot-delete-a-referenced-asset-type-or-ioc-type-though-no-case-uses-it)).
+
+```bash
+docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app \
+    python - [--examples N] [--show-values] [--delete] [--only asset:ID,ioc:ID,...] < scripts/scan_orphaned_rows.py
+```
+
+```
+--examples N     How many rows of each kind to list, newest first (default 10)
+--show-values    Also print each listed row's name or value (left out by default)
+--delete         Delete the rows found, KEPT rows aside, in one transaction (2.44.0 or later)
+--only ...       Only these rows: asset:ID and ioc:ID, comma-separated
+```
+
+Without `--delete` it only reads - its database transaction is read-only - and it reads the same on a release before
+2.44.0. On an install not yet updated, read it from the tag without changing the checkout:
+
+```bash
+git fetch origin --tags
+git show IRIS-NG-v2.44.0:scripts/scan_orphaned_rows.py | \
+    docker exec -i -w /iriswebapp -e PYTHONPATH=/iriswebapp iriswebapp_app python -
+```
+
+Per kind it prints how many rows no case and no alert holds, the tables that still name them (read from the
+database's foreign keys, with each one's delete rule) and the newest of them: the id, the type and, for an asset, the
+day it was added. A row a comment still names is KEPT, by `--delete` too: a comment carries the id of the case it was
+written in, so the KEPT line names that case and whether it still exists - such a row is what a case delete that
+failed before 2.44.0 left of a case. `--delete` deletes the other rows with every row naming them - comments, IOC-asset
+links, event links, alert-similarity rows, MISP attribute links (the attributes in MISP are not touched) - through
+IRIS's own delete functions, so it needs 2.44.0 (before, it stops with exit status 2 and deletes nothing). Take a
+database dump first: `scripts/update.sh` keeps one in `backups/` at every update. A row `--only` names that the scan
+does not find - no such row, or a case or an alert holds it - is reported NOT FOUND and left as it is. Exit status 0
+when no such row is left among those looked at, 1 when one is (a scan without `--delete`, or a KEPT row), 2 when the
+scan or the delete could not run; a delete that fails is rolled back whole.
 
 ---
 

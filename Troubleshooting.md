@@ -69,6 +69,15 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### An alert's IOCs and assets are deleted with it, after IRIS-NG-v2.44.0
+
+Since `IRIS-NG-v2.44.0`, deleting an alert - from the Alerts page, `POST /alerts/delete/<id>` or
+`POST /alerts/batch/delete` - also deletes its IOCs and assets that no case and no other alert holds, with their links
+and comments. Before, they stayed in the database, reached by no page. An IOC or an asset a case holds (an escalated
+alert's) stays in the case, and one another alert holds stays with that alert. An integration that read such a row by
+its id after deleting the alert finds nothing now: read it before the delete. The rows earlier deletes left are listed
+by `scripts/scan_orphaned_rows.py` ([Scripts Reference](Scripts-Reference#scan_orphaned_rowspy)).
+
 ### "Invalid case ID" on a page left open on a deleted case, after IRIS-NG-v2.43.3
 
 Since `IRIS-NG-v2.43.3` a request that names a case that does not exist - `?cid=` or a JSON body's `cid` - answers
@@ -1163,9 +1172,25 @@ notification also went by e-mail depends on the Mention event's channels —
 
 ### Deleting a case fails with `violates foreign key constraint "ioc_comments_comment_ioc_id_fkey"`
 
-The case holds an indicator that carries a comment, and the case-delete path removes
-indicators without clearing their comment links first. Known gap, not yet fixed. Workaround:
-delete the commented indicator (or its comments) from the IOC page, then delete the case.
+Before `IRIS-NG-v2.44.0`, deleting a case deleted none of its comments, and the database refuses to delete what a
+comment names: the delete answered *Cannot delete the case*, and the app's log named the constraint - this one for a
+comment on an indicator, another `*_comments_*` one for a comment on anything else of the case, such as
+`task_comments_comment_task_id_fkey` for a task's. Depending on what the comment was written on, the delete stopped
+before changing anything, or after it had already removed the case's IOCs and datastore files - and, later still, its
+assets. Since 2.44.0 every comment written in the case is deleted with it, and
+the delete is one transaction: one that fails leaves the case whole. Update, then delete the case again.
+
+What a failed delete left - IOCs or assets in no case - is listed by `scripts/scan_orphaned_rows.py`; a row a comment
+of that case still names is reported KEPT ([Scripts Reference](Scripts-Reference#scan_orphaned_rowspy)).
+
+### `Cannot delete a referenced asset type` (or IOC type) though no case uses it
+
+Settings > Case objects refuses to delete an asset type while any asset row uses it - *Cannot delete a referenced
+asset type. Please delete any assets of this type first.* - and an IOC type while any IOC row does (*Cannot delete a
+referenced ioc type*), rows no page shows included. Before `IRIS-NG-v2.44.0`, deleting a case kept its assets once
+any alert held an asset, and deleting an alert kept its IOCs (the single delete its assets too), each in no case and
+no alert. `scripts/scan_orphaned_rows.py` lists them; with `--delete` (2.44.0 or later) it removes them with every row
+naming them ([Scripts Reference](Scripts-Reference#scan_orphaned_rowspy)). Take a database dump first.
 
 ### An IOC's linked assets, or an asset's linked IOCs, are gone
 

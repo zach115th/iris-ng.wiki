@@ -62,6 +62,16 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.44.0
+
+No migration. Deleting a case or an alert deletes what it holds, in one transaction. Every other call answers as
+before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Deleting a case | `DELETE /api/v2/cases/<id>` and `POST /manage/cases/delete/<id>` delete the case's IOCs and assets, each with its links and comments, except an IOC or an asset an alert holds, which goes back to that alert (its `case_id` cleared); every comment written in the case goes too. Before, once any alert held an asset, every asset of the case was kept with its `case_id` cleared, and a case with a comment answered `400` (*Cannot delete the case*). A delete that fails changes nothing; the case's datastore files leave the disk once it has committed | [Troubleshooting](Troubleshooting#deleting-a-case-fails-with-violates-foreign-key-constraint-ioc_comments_comment_ioc_id_fkey) |
+| Deleting an alert | `POST /alerts/delete/<id>` and `POST /alerts/batch/delete` delete, with the alerts, their IOCs and assets that no case and no other alert holds, with their links, comments and MISP attribute links. Before, the single delete kept them, in no case and no alert, and the batch delete kept the IOCs and deleted an asset in no case that another alert still held. `POST /alerts/delete/<id>` answers `400` as before when the delete fails, and changes nothing now | [Troubleshooting](Troubleshooting#an-alerts-iocs-and-assets-are-deleted-with-it-after-iris-ng-v2440) |
+
 ## Changed in IRIS-NG-v2.43.3
 
 No migration. A case id that names no case is an error, and three legacy routes answer where they failed. Every

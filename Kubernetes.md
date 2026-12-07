@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.43.3`, appVersion `IRIS-NG-v2.43.3`).
+(chart `1.44.0`, appVersion `IRIS-NG-v2.44.0`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.43.3
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.43.3
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.44.0
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.44.0
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.43.3/iris-web-1.43.3.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.44.0/iris-web-1.44.0.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -376,6 +376,11 @@ dates such as `05 March 2026`, four lists in one order); nothing in your values 
 migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the
 app pod starts, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before
 `helm upgrade` ([Changelog](Changelog)).
+
+**Chart `1.44.0`** changes nothing in the templates or in your values. Its image deletes what a case or an alert
+holds when it is deleted, in one transaction ([Changelog](Changelog)), and there is no migration. An upgrade from
+chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the app pod starts, and from chart
+`1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before `helm upgrade` ([Changelog](Changelog)).
 
 **Chart `1.43.3`** passes `irisapp.IRIS_ANALYTICS_SCRIPT_URL` and `irisapp.IRIS_ANALYTICS_SITE_ID` to the app when
 they are set; no earlier chart rendered them (set them through `irisapp.extraEnv` there, and set each in one place:
