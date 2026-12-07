@@ -46,13 +46,21 @@ table has a **Prompts** column - *Default*, or how many of the feature's prompts
 [Custom prompts](#custom-prompts) - and a row for the [IOC deduplication pass](#ioc-deduplication-pass). Since
 `IRIS-NG-v2.43.0` it has a *Relation suggester (Graph tab)* row.
 
+**Confidence threshold** (since `IRIS-NG-v2.44.3`; before, the field changed nothing): the lowest confidence at which
+an IOC a model found is added without anyone reviewing it first - the IOCs
+[mail triage](Mail-Rules#ai-triage-optional) adds to an alert, and those extracted when a working-timeline event is
+[promoted](Dual-Timeline#promoting-events). From 0 to 1; empty, or a value outside that range, means 0.70, the fixed
+floor until then. IOCs [extracted from notes](#ioc-extraction-from-notes) keep their own 0.5 floor, because an
+analyst accepts each one.
+
 **API keys are write-only** (since `IRIS-NG-v2.5.0`): a stored key is never returned by the
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
 the field blank on *Save backend* keeps it. To replace a key, type the new one. A stored key
 cannot be cleared to empty from the page — delete the backend or disable the AI features
 instead. The **Pinecone API key** (*Vector Database (Pinecone)* on the same tab: optional grounding of the ATT&CK
-suggester, the case-template suggester and IOC extraction in Sigma rules and ATT&CK techniques) is write-only the same
-way since `IRIS-NG-v2.44.1`; to stop using it, turn *Enable RAG grounding* off. Before, the settings API returned it
+suggester, the case-template suggester and IOC extraction in Sigma rules and the ATT&CK techniques they carry - only
+the Sigma index is queried, and the ATT&CK and Atomic index fields say *not used yet* since `IRIS-NG-v2.44.3`) is
+write-only the same way since `IRIS-NG-v2.44.1`; to stop using it, turn *Enable RAG grounding* off. Before, the settings API returned it
 and a key saved went into the activity log - see
 [Troubleshooting](Troubleshooting#a-pinecone-api-key-saved-before-iris-ng-v2441-is-in-the-activity-log).
 
@@ -435,7 +443,7 @@ Right slide-in opened by clicking a timeline card body.
 ### Running master-timeline analysis panel
 
 **Endpoint:** `POST /api/v2/cases/<id>/ai/timeline-analysis`  
-**Prompt file:** `case_timeline_analysis.md` (prompt id `TimelineNarrativeSystemPrompt-v4`)  
+**Prompt file:** `timeline_analysis.md` (prompt id `TimelineNarrativeSystemPrompt-v5`)  
 **Cache kind:** `timeline_analysis`
 
 Three sections (prose only, 250-450 words):
@@ -447,6 +455,11 @@ Flag-aware: `is_flagged: false` events contribute with HIGH confidence (reviewed
 `is_flagged: true` events contribute with MEDIUM confidence (provisional).
 
 The panel header shows `model · prompt_id · age` from the cached artifact.
+
+**When it re-runs** (since `IRIS-NG-v2.44.3`): once the server has accepted a change to the timeline - an event
+added, edited, duplicated, flagged or deleted, a verdict set or a delete on several events, a CSV import. Before, it
+re-ran as an edit or a delete started (before the server answered, and for a cancelled delete too) and never after
+an event was added.
 
 ### MITRE ATT&CK + Unified Kill Chain suggestion
 

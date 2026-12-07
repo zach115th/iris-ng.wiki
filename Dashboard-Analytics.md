@@ -53,7 +53,8 @@ Sectors follow a multi-taxonomy model:
   line in the create-case modal to add another sector)
 
 New cases **inherit sector from the customer** if the create payload doesn't include
-one. Missing sector tags are logged as warnings (soft enforcement, not a hard reject).
+one - an escalated alert's or cluster's case too since `IRIS-NG-v2.44.3` (before, it took none). Missing sector
+tags are logged as warnings (soft enforcement, not a hard reject).
 
 ### Case tagging card
 
@@ -180,7 +181,9 @@ The **✨ Suggest** pill in the case-info modal runs a **greedy set-cover** algo
 1. Auto-derives required skills from the case classification + MISP tags (rule-based,
    no LLM)
 2. Scores each unassigned analyst by how many uncovered required skills they hold
-3. Returns the top candidates, excluding the owner, reviewer, and anyone already assigned
+3. Returns the top candidates, excluding the owner, reviewer, and anyone already assigned -
+   and, since `IRIS-NG-v2.44.3`, inactive and service accounts. A candidate who cannot open the case is marked
+   **no access**: assigning a case gives no access to it, so grant access first.
 
 ### Setting up the team
 
@@ -197,7 +200,7 @@ In the case-info modal → Team section:
 | `PUT` | `/api/v2/cases/<cid>/team` | Set assigned analysts |
 | `GET` | `/api/v2/cases/<cid>/team/skills` | Get required skills for this case |
 | `PUT` | `/api/v2/cases/<cid>/team/skills` | Set required skills manually |
-| `GET` | `/api/v2/cases/<cid>/team/suggest` | Greedy suggest (excludes owner + reviewer + already assigned) |
+| `GET` | `/api/v2/cases/<cid>/team/suggest` | Greedy suggest (excludes owner + reviewer + already assigned, and inactive and service accounts since `IRIS-NG-v2.44.3`; each suggestion's `has_access`) |
 | `GET` | `/api/v2/cases/<cid>/team/skills/derive` | Auto-derive skills from classification + tags |
 
 ---
@@ -222,5 +225,7 @@ New cases must carry a DHS CIIP (or other configured) sector tag. Enforcement is
 the create-case modal blocks submission if no sector is selected (client-side), but the
 API only logs a warning and does not reject (to avoid breaking existing automation).
 
-To flip to hard enforcement, replace the warning block in `business/cases.py::cases_create`
-with `raise BusinessProcessingError(...)`.
+To flip to hard enforcement, replace the warning block in `business/cases.py::apply_creation_tags`
+(`cases_create` until `IRIS-NG-v2.44.3`) with `raise BusinessProcessingError(...)`. Every path that makes a case
+calls it - the form, the API and the three escalations - after the case is saved, so a raise there refuses the
+request but leaves the case: to make no case, check the request's tags before the case is created.

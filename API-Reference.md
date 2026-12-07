@@ -62,6 +62,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.44.3
+
+No migration. Nine calls answer differently - the three escalations among them - and one route is gone. Every other
+call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Escalation | `POST /alerts/escalate/<id>`, `POST /alerts/batch/escalate` and `POST /api/v2/alert-clusters/<id>/escalate`: `case_tags`, `iocs_import_list` and `assets_import_list` may be left out (`case_tags` may also be a list); a `case_template_id` that names no template answers `400` *Invalid case template ID* before anything changes (before: the case was made, then the call failed; an id that is not a number answered the database's error text); a batch holding an alert of a customer the caller cannot reach changes nothing (before: the alerts ahead of it were left *Merged*); an alert's status changes only once its case exists. The case takes the customer's sector tags when it has none, the CERT-XLM tag of its classification and the missing-sector activity line, and the case template's classification when the alert has none | [Alerts](Alerts#escalating-to-a-case) |
+| Working timeline | `GET /api/v2/cases/<id>/working-timeline/events`: `offset` and `order` (`asc`, the default, or `desc`; by event date, then id) are read, and the reply adds `total` (the count of the filtered list), `offset` and `order`; a `limit` below 1 reads as 500 | [Dual Timeline](Dual-Timeline#reviewing-events) |
+| EZ Tools import | `POST /api/v2/cases/<id>/working-timeline/import/eztools`: the date window is applied before the 25,000-event cap (before: after the file's first 25,000 rows); the reply adds `truncated`, `cap` and `rows_read` | [Dual Timeline](Dual-Timeline#ez-tools--kape-csv-11-sub-formats) |
+| Team suggestions | `GET /api/v2/cases/<id>/team/suggest`: inactive and service accounts are left out; each suggestion adds `has_access` (whether that person can open the case); a `max` that is not a number reads as 5 (before: it answered `500`), and `max` is kept from 1 to 20 | [Analyst Skills and Teams](Analyst-Skills-and-Teams#suggest-greedy-set-cover) |
+| Report templates | `POST /manage/templates/add`: a `.doc` file is refused - *File is invalid: a report template must be a .docx, .md or .html file* (before: stored). `GET /case/report/generate-investigation/<id>` and `GET /case/report/generate-activities/<id>` answer `400` for a `.doc` template uploaded before: *This report template is a .doc file, which IRIS-NG cannot fill: re-save it as .docx in Word and upload it again (Manage > Templates).* (before: *Report error Unknown report format.*) | [Troubleshooting](Troubleshooting#a-doc-report-template-says-to-re-save-it-as-docx) |
+| Server updates | `GET /manage/server/check-updates/modal` is gone (`404`); the daily release check and `GET /api/v2/updates/latest` stay | - |
+
 ## Changed in IRIS-NG-v2.44.2
 
 No migration. Two STIX exports redact entity names and report it in three new headers, and eight calls answer
@@ -484,9 +498,9 @@ whoever last edited them, so the value is not retroactively correct; see
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/v2/cases/<cid>/working-timeline/import/hayabusa` | Import a Hayabusa CSV timeline (`levels` filter; 25,000-event cap) |
-| `POST` | `/api/v2/cases/<cid>/working-timeline/import/eztools` | Import EZ Tools/KAPE CSV |
+| `POST` | `/api/v2/cases/<cid>/working-timeline/import/eztools` | Import EZ Tools/KAPE CSV (window, then the 25,000-event cap; `truncated` / `cap` / `rows_read`) |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/import/master-csv` | Import master-timeline CSV |
-| `GET` | `/api/v2/cases/<cid>/working-timeline/events` | List working events |
+| `GET` | `/api/v2/cases/<cid>/working-timeline/events` | List working events (`limit`, `offset`, `order=asc\|desc`; `total`) |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/promote` | Promote to master timeline |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/reject` | Reject event |
 | `POST` | `/api/v2/cases/<cid>/working-timeline/events/<eid>/reset` | Reset to pending |
@@ -518,7 +532,7 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | `PUT` | `/api/v2/cases/<cid>/team` | Set assigned analysts |
 | `GET` | `/api/v2/cases/<cid>/team/skills` | Get required skills for the case |
 | `PUT` | `/api/v2/cases/<cid>/team/skills` | Set required skills |
-| `GET` | `/api/v2/cases/<cid>/team/suggest` | Greedy set-cover analyst suggestion |
+| `GET` | `/api/v2/cases/<cid>/team/suggest` | Greedy set-cover analyst suggestion (active people only; `has_access`) |
 | `GET` | `/api/v2/cases/<cid>/team/skills/derive` | Auto-derive required skills from classification + tags |
 
 ---

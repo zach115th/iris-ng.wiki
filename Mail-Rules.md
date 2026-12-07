@@ -66,7 +66,8 @@ an ignore rule, matched nothing, was a duplicate, or errored — with the rule t
 matched and, where AI triage ran, what the model suggested. The log is how you tune
 rules against real traffic: run **Poll now**, read what happened, adjust, repeat. The result
 is shown beside the button - the queued task, the server's message, or that no answer came
-(since `IRIS-NG-v2.44.2`; before, the page showed nothing).
+(since `IRIS-NG-v2.44.2`; before, the page showed nothing). An entry's alert number opens the alert
+queue filtered to that alert (since `IRIS-NG-v2.44.3`; before, the whole queue).
 
 ## AI triage (optional)
 
@@ -77,7 +78,9 @@ through AI triage before the alert is written — one switch for all rules. Tria
 - refine the rule's default **severity** and **classification** — validated by name
   against your live catalogs, so the model cannot invent a category; and
 - **extract indicators** from the body, at a stricter confidence bar than the
-  note-extraction flow, since no analyst reviews them before they land on the alert.
+  note-extraction flow, since no analyst reviews them before they land on the alert: Settings → AI's *Confidence
+  threshold*, 0.70 when it is empty (since `IRIS-NG-v2.44.3`; a fixed 0.70 before - see
+  [AI Features](AI-Features#admin-ui)).
 
 It is strictly advisory. If the backend is down, slow, or unsure, the rule's own
 defaults apply and the alert is created regardless — mail flow never depends on a model.

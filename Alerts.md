@@ -130,6 +130,24 @@ cluster and shows there only to those who see that customer.
 Changing an alert that nobody owns assigns it to whoever made the change. The one exception is
 dragging a card on the Unassigned board.
 
+## Escalating to a case
+
+**Escalate to case** in the detail pane's header makes a new case from the alert - with the case template, the tags
+and the indicators and assets you choose - and marks the alert *Escalated*, linked to the case. **Merge / escalate**
+does the same for several selected alerts, each marked *Merged*, and *merge into a case* in the **More** menu adds
+the alert to a case that exists. A [cluster](Alert-Clusters#escalate-or-merge) escalates the same way.
+
+Since `IRIS-NG-v2.44.3`:
+
+- the case takes the steps a case made from the form takes: the customer's sector tags when you chose none, the
+  CERT-XLM tag of its classification, and a line in its activity when the customer has no sector (see
+  [Dashboard Analytics](Dashboard-Analytics#sector-enforcement));
+- it keeps the alert's classification, and takes the case template's when the alert has none;
+- an escalation checks before it changes anything: a case template that no longer exists answers *Invalid case
+  template ID*, and a selection holding an alert of a customer you cannot reach changes nothing. An alert's status
+  changes only once its case exists. Before, an escalation could stop half-way and leave an alert *Escalated* or
+  *Merged* with no case.
+
 ## Selecting several alerts
 
 **Select** adds a checkbox to every row. The bar that appears offers **Select page**, **Clear**,

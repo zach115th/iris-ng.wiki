@@ -137,6 +137,12 @@ keyed on `LastRun`, with previous run timestamps listed in the body. This avoids
 the panel with 9 events per prefetch entry. Use `prefetch-timeline` if you want one event
 per run.
 
+**The 25,000-event cap** (since `IRIS-NG-v2.44.3`): the date window is applied first and the cap counts the events
+kept, as for Hayabusa; the reply carries `truncated` (the cap stopped the import), `cap` and `rows_read`, and the
+modal says so. EZ Tools rows are read in the file's order, which is not time order, so there is no *reached* time:
+narrow the window and import again for the rest. Before, the import read the file's first 25,000 rows, then applied
+the window - a window past them imported nothing - and never said it had stopped.
+
 ### Master-timeline CSV → working timeline
 
 The "Upload CSV of events" modal now offers a **Master timeline / Working timeline** radio.
@@ -235,6 +241,11 @@ Each working-timeline card shows:
 The list endpoint bulk-joins cached explanations so they remain visible after
 promote/reject without N+1 follow-up GETs.
 
+**How many** (since `IRIS-NG-v2.44.3`): the panel loads 500 events at a time and says *Showing N of M events*;
+**Load 500 more** (fewer at the end) adds the next ones, the day groups continuing across them. A promote, reject,
+reset or delete reloads as many events as were shown. Before, the panel showed the first 500 events of the chosen
+status with no total.
+
 ## Promoting events
 
 `POST /api/v2/cases/<cid>/working-timeline/events/<eid>/promote`
@@ -246,8 +257,9 @@ At promote time (not import time):
    - Windows Computer/Server/DC heuristic by hostname
    - Windows Account AD/Local heuristic by domain presence
    - `asset_domain` populated from FQDN (bare hostnames and IPv4-prefixed strings → None)
-2. **AI IOC extraction** — `ioc_resolver.py` calls the IOC extractor (confidence ≥ 0.70,
-   noise-flagged candidates dropped), find-or-creates on `(case_id, type_id, value)`
+2. **AI IOC extraction** — `ioc_resolver.py` calls the IOC extractor (confidence at least
+   Settings → AI's *Confidence threshold* - 0.70 when it is empty, and before `IRIS-NG-v2.44.3`; noise-flagged
+   candidates dropped), find-or-creates on `(case_id, type_id, value)`
 3. **Cross-links** — `update_event_assets(..., sync_iocs_assets=True)` creates
    `case_events_assets` and `IocAssetLink` rows
 
@@ -326,8 +338,9 @@ its content; hovering a highlight shows the IOC's description. The compact view 
 ## Date sort toggle
 
 Both timelines have a **violet sort pill** that toggles between newest-first and
-oldest-first display. The sort is client-side only — the list endpoint always returns
-events in database order; the UI re-renders on click.
+oldest-first display. The master timeline sorts in the page; the working timeline asks the server (`order=desc`)
+since `IRIS-NG-v2.44.3`, so *Newest first* starts at the newest event of the whole list - before, it re-sorted the
+500 events loaded.
 
 ### Master timeline
 
@@ -345,7 +358,7 @@ Each date group row in the working timeline panel shows:
 - **Right** — grey date badge
 
 Clicking the pill calls `irisWorkingTimeline.toggleSort()`, which reverses
-`_wt_sort_dir` and re-renders the panel via `irisWorkingTimeline.refresh()`.
+`_wt_sort_dir` and reloads the panel via `irisWorkingTimeline.refresh()` - the first page in the new order.
 
 Both sort toggles start **oldest-first** (`▲`); the master timeline remembers your last
 choice in this browser.
@@ -385,7 +398,9 @@ Behaviour worth knowing:
    - Read the upload through `upload_stream.open_upload(request.files['file'].stream)`
      so a gzip-compressed file works, and hand the parser that stream rather than
      `.read()` bytes; answer `UploadDecodeError` with a 400
-   - Reuse `_read_date_window` / `_filter_rows_by_window` for the date and time window
+   - Reuse `_read_date_window` for the date and time window, and apply it inside the parser, before the
+     25,000-event cap, as `parse_hayabusa_csv_ex` and `parse_eztools_csv_ex` do (reporting `truncated` / `cap`);
+     `_filter_rows_by_window` after the parse is the master-CSV path's
    - Set `working_event.source` to a descriptive discriminator string
 
 The `case_working_event.source` column already carries the discriminator for

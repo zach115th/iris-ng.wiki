@@ -48,6 +48,10 @@ are set, it falls back to ranking by skill count.
 The suggestion pool **excludes the case owner, the reviewer, and anyone already
 assigned**, so suggestions are always genuinely unassigned candidates.
 
+Since `IRIS-NG-v2.44.3` it also leaves out inactive accounts and service accounts, and marks a candidate who cannot
+open the case **no access** (`has_access: false` in the API): assigning a case to someone gives them no access to
+it, so grant access first.
+
 ### Skills also drive task-assignee proposals
 
 *(Since `IRIS-NG-v2.2.1`.)* The [AI task suggester](AI-Task-Suggester) tags each
@@ -74,7 +78,7 @@ A coverage page with two sections:
 |---|---|---|
 | `GET` / `PUT` | `/api/v2/cases/<cid>/team` | Current assignments / replace team |
 | `GET` / `PUT` | `/api/v2/cases/<cid>/team/skills` | Required skills for the case |
-| `GET` | `/api/v2/cases/<cid>/team/suggest` | Skill-coverage-scored suggestions |
+| `GET` | `/api/v2/cases/<cid>/team/suggest` | Skill-coverage-scored suggestions (active people only, with `has_access`, since `IRIS-NG-v2.44.3`) |
 | `GET` | `/api/v2/cases/<cid>/team/skills/derive` | Rule-derived required skills |
 | `GET` | `/api/v2/teams/analyst-skills` | All active analysts + their skill IDs |
 

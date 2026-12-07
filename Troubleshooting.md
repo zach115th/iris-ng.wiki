@@ -69,6 +69,32 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### An escalated case carries sector and CERT-XLM tags after IRIS-NG-v2.44.3
+
+Since `IRIS-NG-v2.44.3` a case made by escalating an alert, several alerts or a cluster takes the steps a case made
+from the form takes: the customer's sector tags when none were given, the CERT-XLM tag of its classification, and a
+line in its activity when the customer has no sector; it also takes the case template's classification when the
+alert has none ([Alerts](Alerts#escalating-to-a-case)). Before, an escalated case had none of these. Expect more
+cases in the Metrics page's sector counts ([Dashboard Analytics](Dashboard-Analytics#sectors-card)), and check
+anything outside IRIS-NG that reads a case's tags or classification - a MISP sync, an n8n workflow - for the new
+tags. Cases escalated before the update keep the tags they have.
+
+### A .doc report template says to re-save it as .docx
+
+IRIS-NG fills `.docx`, Markdown and HTML report templates. Before `IRIS-NG-v2.44.3` a `.doc` file (Word 97-2003)
+could be uploaded under Manage → Templates, and generating a report from it failed with *Report error Unknown report
+format.* Since then the upload is refused, and a `.doc` template uploaded before answers *This report template is a
+.doc file, which IRIS-NG cannot fill: re-save it as .docx in Word and upload it again (Manage > Templates).* Open it
+in Word, save it as a Word Document (`.docx`), upload that and delete the `.doc` one.
+
+### The AI confidence threshold takes effect after IRIS-NG-v2.44.3
+
+Settings → AI's *Confidence threshold* was saved but read by nothing before `IRIS-NG-v2.44.3`: IOCs a model found
+were added without review at a fixed 0.70. Since then it sets that floor for mail triage's IOCs and the IOCs
+extracted when a working-timeline event is promoted ([AI Features](AI-Features#admin-ui)). A value saved there
+before the update now applies: a low one adds more AI-found IOCs without review, a high one fewer. Clear the field
+to keep 0.70.
+
 ### A cluster narrative is made again at the next Analyze cluster after IRIS-NG-v2.44.2
 
 Since `IRIS-NG-v2.44.2` a correlation cluster's narrative is made from each case's classification, severity and
@@ -1190,6 +1216,10 @@ narrow the levels or split the day with the optional From / To times — for exa
 Starting the next window at the reached minute repeats that minute's events; the working
 timeline's duplicate finder (the clone icon on the panel header) folds those exact
 duplicates — see [Dual Timeline → Deduplication](Dual-Timeline#deduplication).
+
+An EZ Tools import says so too since `IRIS-NG-v2.44.3` (before, it stopped without a word, and its window was
+applied after the first 25,000 rows, so a window past them imported nothing). Its rows are read in the file's order,
+which is not time order, so it gives no time reached: narrow the date window, or split it, and import again.
 
 ## Indicators and comments
 

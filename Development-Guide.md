@@ -1650,6 +1650,9 @@ what to change before exposing an instance, and the review history.
 | An auto-generated schema excludes every secret column, for dumps and loads | `marshables.py` |
 | A settings secret is `load_only` with a `*_set` flag, and an update keeps it on a blank value | `marshables.py`, `manage_server_settings_routes.py` |
 | Text that leaves the instance passes the MISP cluster module's redaction (`_outbound_redactor()`); indicator values never | `rest/v2/correlation/__init__.py` |
+| Every path that makes a case calls `apply_creation_tags(case)` once it is saved (sector tags, the CERT-XLM tag, the missing-sector warning) | `business/cases.py`, `alerts_routes.py`, `rest/v2/alert_clusters/__init__.py` |
+| A route changing several rows checks every input and every row before its first write; a status that names an object is set once that object exists | `alerts_routes.py` |
+| The timeline page refreshes what depends on its events from a request's success callback (`tl_data_changed()`), never by wrapping the function that starts the request | `case.timeline.js` |
 | pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
 | OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
 | A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
@@ -1956,6 +1959,32 @@ reason, and a link without `download` opens the refusal as a JSON page. The resp
 what may not be redacted - reach no one either. Since `IRIS-NG-v2.44.2` the STIX exports are fetched, the body saved
 through an object URL, a refusal's message shown on the page and the headers read into a warning. A new download
 that the server can refuse, or that reports in its headers, does the same.
+
+### Every path that makes a case takes the same steps
+
+A case made from the form went through `cases_create`, which gives it the customer's sector tags, the CERT-XLM tag
+of its classification and the missing-sector warning; the escalations of an alert, of several and of a cluster made
+their cases through `create_case_from_alert(s)` and skipped all three. Since `IRIS-NG-v2.44.3` the steps are
+`apply_creation_tags(case)` in `business/cases.py`, called once the case is saved and before
+`on_postload_case_create`. `datamgmt` cannot import `business`, so the escalation routes call it rather than
+`create_case_from_alert(s)`. A new path that makes a case calls it too.
+
+### Check first, then change
+
+An escalation without `case_tags` saved the alert *Escalated* and made the case, then failed on `None.split(',')`:
+an alert linked to no case, a case with no access rows. A batch saved each alert *Merged* before checking the next
+alert's customer, so a refusal stranded the alerts ahead of it. Since `IRIS-NG-v2.44.3` the routes read an absent
+tag or list as empty, check the case template and every alert's customer before the first write, and set an
+alert's status only once its case exists. A route that changes several rows does the same: every check before
+the first commit.
+
+### Refresh from the success callback
+
+The AI timeline panel wrapped `update_event` / `delete_event`, so its refresh ran as a request started - before the
+server answered, and while a delete's confirmation was still open, cancelled or not - and an add, made through
+`event_modal.js`, never refreshed it. Since `IRIS-NG-v2.44.3` the success callbacks in `case.timeline.js` call
+`tl_data_changed()` after `apply_filtering()`, and the add dialog reaches it through `window.iris_event_saved`.
+Hook a view that depends on the events the same way, never by wrapping the function that starts a request.
 
 ### A JSON-contract surface calls `ask_json`, never `client.chat` directly
 

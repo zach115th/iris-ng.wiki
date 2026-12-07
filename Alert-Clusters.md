@@ -88,6 +88,10 @@ same paths as single-alert escalation — the members' indicators and assets are
 and the cluster records which case it became (status *escalated*). Closing the loop from
 "forty alerts" to "one case" is the point of the feature.
 
+Since `IRIS-NG-v2.44.3` a cluster's new case takes the customer's sector tags, the CERT-XLM tag and the case
+template's classification as a single alert's does ([Alerts](Alerts#escalating-to-a-case)); a case template that no
+longer exists is refused before anything changes, and the members are marked *Merged* only once the case exists.
+
 ## Notes
 
 - Alerts that match no clustering rule simply stay unclustered; nothing forces
