@@ -62,6 +62,23 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.44.2
+
+No migration. Two STIX exports redact entity names and report it in three new headers, and eight calls answer
+differently. Every other call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Correlation STIX | `GET /api/v2/correlation/clusters/<id>/stix`: the campaign name and description taken from the cluster's stored narrative are redacted as `POST .../misp-push` redacts them - the IrisMISPCluster module's `misp_cluster_redact_enabled` (on when unset) and `misp_cluster_redact_terms`, over every client name and the names of the cluster's cases, a match becoming `[redacted]`; indicator values are never changed (before: sent as stored). New response headers: `X-IRIS-Redaction` (`on` \| `off`), `X-IRIS-Redactions` (how many texts were changed) and, when some remain, `X-IRIS-Possible-Unredacted` (the names that look like an organisation's and were left, a percent-encoded JSON list of at most 20) | [IOC Correlation](IOC-Correlation#stix-21-export) |
+| War-room STIX | `GET /api/v2/war-rooms/<id>/stix`: the room's name and export description are redacted the same way, over the names of the room's attached cases; the same three headers | [War Rooms](War-Rooms#correlation-in-the-room) |
+| Cluster narrative | `POST /api/v2/correlation/cluster-narrative`: each case's name, customer, dates, classification, severity and tags are read by the server; the body's `case_meta` is still required and no longer read (the payload took the details from it, and the classification, severity and tags were always empty). They are part of the stored narrative's input: a narrative stored before 2.44.2 is not reused, and the call makes a new one (`409` `manual_edit_present` for one corrected by hand, as before) | [Troubleshooting](Troubleshooting#a-cluster-narrative-is-made-again-at-the-next-analyze-cluster-after-iris-ng-v2442) |
+| Timeline filter | `GET /case/timeline/advanced-filter?cid=<id>`: `ioc_id` in `q` keeps the events linked to any of its IOCs, as `ioc` does by value (before: no event was left out, and each event's `iocs` listed only the named ones); `asset_id` and `ioc_id` no longer narrow an event's `assets` / `iocs` lists. An id that is not a number answers `400` *Invalid asset id* / *Invalid IOC id* (before: `500`) | - |
+| Assets CSV import | `POST /case/assets/upload?cid=<id>`: a row naming an asset the case already holds (the same name in any letter case, and the same type), or one an earlier row of the file named, is skipped and listed in the message - *<name> (<type>) already exists in this case for row N* - after *Data is imported but we got errors with the following rows:* (before: added). A row missing columns no longer shifts the numbers of the rows after it | - |
+| Datastore | `POST /datastore/file/add/<id>?cid=<id>` and `POST /datastore/file/update/<id>?cid=<id>` with `file_is_evidence`: the evidence is registered in the request's case when the same file is evidence in another case (before: skipped, silently) | - |
+| Groups | `POST /manage/groups/delete/<id>`: each member's effective case access is recomputed at once (before: kept what the group gave until *Refresh access*) | - |
+| Customers | `GET /manage/customers/<id>/cases`: `average_case_duration` is the average, in days, over the closed cases that carry both dates, to one decimal (before: with no open case, the sum of their durations) | - |
+| Users | `POST /manage/users/delete/<id>`: a delete the database refuses answers *Cannot delete user ID <id>: cases, events or other records still refer to it. Keep the account deactivated instead.*, any other failure *Cannot delete user ID <id>: the deletion failed (see the server log)* (before: *Cannot delete active user*); the activity line says the same | - |
+
 ## Changed in IRIS-NG-v2.44.1
 
 No migration. The Pinecone API key is write-only, and six calls answer differently. Every other call answers as

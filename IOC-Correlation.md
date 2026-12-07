@@ -59,13 +59,17 @@ The restriction applies when indicators *leave* the instance — see
 
 Each cluster card shows:
 - Case list with links
-- Shared IOC chips
+- Shared IOC chips, under the *N shared IOC(s)* count - with **N exportable** beside it when the two differ (since
+  `IRIS-NG-v2.44.2`): the indicators the STIX export and the MISP push carry, those seen in no case outside the
+  cluster with a TLP that permits sharing (GREEN or CLEAR)
 - **Decay pill** (`● Active · 65%`, color-coded green/amber/grey) — see below
 - **IOC confidence pill** (`⬡ 64% conf`) — see below
 - **Tagged** badge (green) if all cases in the cluster already carry the campaign tag
 - **Filter IOCs** button — filters the Shared IOCs table to this cluster
 - **✨ Analyze cluster** button — generates or shows the AI cluster narrative
-- **Export STIX** button — downloads a STIX 2.1 bundle for the cluster
+- **Export STIX** button — downloads a STIX 2.1 bundle for the cluster; when nothing in it may be shared the page
+  shows the server's reason, and after a download a warning says what was held back (see
+  [You are told what was held back](#you-are-told-what-was-held-back))
 - **Push to MISP** button — publishes the cluster to MISP as a campaign event, with entity
   names redacted; see [MISP Cluster Publishing](MISP-Cluster-Publishing)
 
@@ -235,6 +239,13 @@ all cases already carry the `suggested_campaign_tag`.
 The cache invalidates naturally when cluster composition or the active model changes.
 `force: true` bypasses it.
 
+**The cases' details are read by the server** (since `IRIS-NG-v2.44.2`): each case's name,
+customer, dates, classification, severity and tags. The body's `case_meta` is still required
+but no longer read; before, the payload took the details from it, and the classification,
+severity and tags were always empty. They are part of the input, so a narrative is made again
+after a case's classification, severity or tags change (an applied campaign tag included) and,
+once, after the upgrade to 2.44.2.
+
 **Client-side cache** — `CORR._narrativeCache[cluster_id]` for toggle-without-API-call
 within the page session.
 
@@ -319,12 +330,15 @@ A partial export must never be indistinguishable from a complete one:
 
 | Path | Signal |
 |---|---|
-| MISP push | `tlp_withheld_count` in the response body |
-| STIX download | `X-IRIS-TLP-Withheld` response header |
+| MISP push | `tlp_withheld_count` and `possible_unredacted_names` in the response body |
+| STIX download | `X-IRIS-TLP-Withheld` response header; since `IRIS-NG-v2.44.2` also `X-IRIS-Redaction` (`on` / `off`), `X-IRIS-Redactions` (how many texts were changed) and `X-IRIS-Possible-Unredacted` (a percent-encoded JSON list of at most 20 names) |
 
-The header exists because a file download has no body to put a warning in. If every
+The headers exist because a file download has no body to put a warning in. If every
 indicator in a cluster is withheld, the STIX endpoint fails with an explanatory message
 rather than handing back an empty bundle that looks like a cluster with nothing in it.
+Since `IRIS-NG-v2.44.2` the page fetches the bundle before saving it, so that message is
+shown (it was a failed download with no reason), and after a download or a push a warning
+says how many indicators were withheld and which names may not have been redacted.
 
 ### TLP badge
 
@@ -364,10 +378,20 @@ The endpoint falls through silently when no narrative is cached — the bundle i
 generated, enrichment is best-effort.
 
 **Manual edits reach the export.** A hand-corrected narrative is stored with its name and
-text, and both the STIX export and the MISP push send the corrected version. The MISP push
-removes client and case names from the text; the STIX export sends it as written, so keep
-organization and client names out of any narrative you intend to share. See
+text, and both the STIX export and the MISP push send the corrected version. See
 [AI Features → Manual override](AI-Features#manual-override).
+
+**Entity names are redacted, as the MISP push redacts them (since `IRIS-NG-v2.44.2`).** The
+campaign name and description - the narrative's title and text - pass through the
+**IrisMISPCluster** module's redaction: its *Redact entity names* switch (on unless switched off,
+and on when the module is not configured) and its *Additional terms to redact*, over every client
+name and the names of the cluster's cases, each with its significant words; a match becomes
+`[redacted]` ([MISP Cluster Publishing](MISP-Cluster-Publishing#entity-name-redaction)). Indicator
+values are never changed. A war room's export does the same for the room's name and export
+description. The `X-IRIS-Redaction`, `X-IRIS-Redactions` and `X-IRIS-Possible-Unredacted` headers
+say what was done, and the page warns about the names that may remain - term matching cannot find
+a name that is in no customer record and no case title; add it to the module's terms. Before
+2.44.2 the export sent the text as written.
 
 **Export fails with "Site wasn't available" — fixed in `IRIS-NG-v2.4.0`.** Every
 release up to `IRIS-NG-v2.3.0` answers 500 for a cluster whose shared indicators include
@@ -413,7 +437,7 @@ the same indicator ID across exports. `ioc_confidence` (float 0–1) maps to STI
 | `POST` | `/api/v2/correlation/cluster-narrative` | Generate (or return cached) AI narrative for a cluster. Returns **409** if the stored narrative was manually edited — pass `discard_edit: true` to override |
 | `PUT` | `/api/v2/correlation/cluster-narrative/edit` | Save an analyst correction (body: `cluster_id`, `case_ids`, `suggested_name`, `narrative`) |
 | `DELETE` | `/api/v2/correlation/cluster-narrative/edit` | Discard the correction, restore the AI original (body: `cluster_id`, `case_ids`) |
-| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached). Green/clear indicators only; count of omissions in `X-IRIS-TLP-Withheld` |
+| `GET` | `/api/v2/correlation/clusters/<id>/stix` | Download STIX 2.1 bundle for a cluster (enriched with the AI narrative, or your edit, if cached; entity names redacted since `IRIS-NG-v2.44.2`). Green/clear indicators only; count of omissions in `X-IRIS-TLP-Withheld`; the redaction in `X-IRIS-Redaction`, `X-IRIS-Redactions` and `X-IRIS-Possible-Unredacted` |
 | `POST` | `/api/v2/correlation/clusters/<id>/misp-push` | Publish the cluster to MISP as a campaign event. Green/clear indicators only; omissions reported as `tlp_withheld_count`. Returns **409** if already published — pass `force: true` to republish. See [MISP Cluster Publishing](MISP-Cluster-Publishing) |
 
 Query parameters for `report` and `clusters/<id>/stix`:

@@ -1649,6 +1649,7 @@ what to change before exposing an instance, and the review history.
 | A route that takes files or a whole import is listed in `UPLOAD_RULES` | `request_limits.py` |
 | An auto-generated schema excludes every secret column, for dumps and loads | `marshables.py` |
 | A settings secret is `load_only` with a `*_set` flag, and an update keeps it on a blank value | `marshables.py`, `manage_server_settings_routes.py` |
+| Text that leaves the instance passes the MISP cluster module's redaction (`_outbound_redactor()`); indicator values never | `rest/v2/correlation/__init__.py` |
 | pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
 | OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
 | A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
@@ -1937,6 +1938,24 @@ settings it dumped and the request, so a secret the dump carried went into the a
 `activities_read` reads - as well as the reply. The mail passwords were made write-only this way; the Pinecone API key
 followed in `IRIS-NG-v2.44.1`. A new secret column needs all three parts, and a suite that plants a marker value and
 reads the reply, the page and the activity log.
+
+### Outbound text is redacted by one rule
+
+The MISP cluster push and, since `IRIS-NG-v2.44.2`, both STIX exports (a correlation cluster's and a war room's)
+redact the text they send through the IrisMISPCluster module: `_outbound_redactor(case_ids, protected)` in
+`blueprints/rest/v2/correlation/__init__.py` reads the module's switch and terms and returns a `scrub` function and
+its `stats`, with the export's IOC values as `protected` (never redacted). Before, a STIX bundle carried a
+hand-edited narrative or a room's description as written while the push of the same text redacted it. A new
+outbound path - an export, a push, a file sent elsewhere - takes the same function and reports what it did
+(`_redaction_headers()` for a download), rather than a redaction of its own.
+
+### A download the server may refuse is fetched, then saved
+
+Chrome does not save an `<a download>` answered with an error status: the user sees a failed download with no
+reason, and a link without `download` opens the refusal as a JSON page. The response headers - what was withheld,
+what may not be redacted - reach no one either. Since `IRIS-NG-v2.44.2` the STIX exports are fetched, the body saved
+through an object URL, a refusal's message shown on the page and the headers read into a warning. A new download
+that the server can refuse, or that reports in its headers, does the same.
 
 ### A JSON-contract surface calls `ask_json`, never `client.chat` directly
 

@@ -64,7 +64,9 @@ ones, and ignore rules above the create rules they should shield.
 Every polled message gets a log entry regardless of outcome: created an alert, matched
 an ignore rule, matched nothing, was a duplicate, or errored — with the rule that
 matched and, where AI triage ran, what the model suggested. The log is how you tune
-rules against real traffic: run **Poll now**, read what happened, adjust, repeat.
+rules against real traffic: run **Poll now**, read what happened, adjust, repeat. The result
+is shown beside the button - the queued task, the server's message, or that no answer came
+(since `IRIS-NG-v2.44.2`; before, the page showed nothing).
 
 ## AI triage (optional)
 

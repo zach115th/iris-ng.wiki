@@ -86,7 +86,9 @@ dollar amounts and job titles.
 
 All free text is therefore redacted before it leaves: notes, IOC descriptions, the event
 title, the galaxy tag, and the narrative itself as defence in depth (an analyst-edited
-narrative carries no prompt guarantee).
+narrative carries no prompt guarantee). Since `IRIS-NG-v2.44.2` the
+[STIX export](IOC-Correlation#stix-21-export) of a cluster or a war room applies the same
+redaction - this module's switch and terms - to the campaign name and description it carries.
 
 ### Terms are derived on every push
 
@@ -154,7 +156,7 @@ at different instances or organisations.
 | Connection | `misp_cluster_url`, `misp_cluster_api_key`, `misp_cluster_verify_tls`, HTTP/HTTPS proxy |
 | Event defaults | `org_id`, `distribution`, `sharing_group_id`, `threat_level_id`, `analysis`, `attribute_to_ids` |
 | Content | `galaxy_enabled`, `tag_sync_enabled`, `notes_enabled`, `note_max_chars`, `tlp_tag` |
-| Redaction | `redact_enabled`, `redact_terms` |
+| Redaction | `redact_enabled`, `redact_terms` (the STIX exports read them too, since `IRIS-NG-v2.44.2`) |
 
 **Set your own `org_id`** — the default is a placeholder. **Uncheck Verify TLS** for a
 self-signed or private-CA certificate, or every push fails with

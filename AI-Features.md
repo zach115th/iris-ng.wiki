@@ -558,8 +558,10 @@ as truncated rather than as "did not return JSON".
 **Prompt file:** `cluster_narrative.md` (prompt id `ClusterNarrativeSystemPrompt-v2`)  
 **Cache:** `case_ai_artifact` anchored to `min(cluster.case_ids)`, kind `cluster_narrative:<cluster_id>`
 
-Generates a short narrative for a cross-case IOC cluster. Cached server-side;
-`force: true` bypasses cache. Also cached client-side in `CORR._narrativeCache[cluster_id]`
+Generates a short narrative for a cross-case IOC cluster from each case's name, customer,
+dates, classification, severity and tags, read by the server (since `IRIS-NG-v2.44.2`; the last
+three were empty before, and a narrative made before is made again at the next run). Cached
+server-side; `force: true` bypasses cache. Also cached client-side in `CORR._narrativeCache[cluster_id]`
 for toggle-within-session without API calls.
 
 **Entity-name prohibition (v2 prompt, load-bearing for STIX safety):** the prompt
@@ -784,7 +786,10 @@ anything.
 **The cluster narrative feeds the STIX export.** A corrected title becomes
 `campaign.name` and corrected prose becomes `campaign.description`, so partners receive
 the analyst's version. The v2 prompt's entity-name prohibition constrains *model* output;
-text you write by hand is your own responsibility.
+since `IRIS-NG-v2.44.2` the export also removes client and case names from the text as the
+[MISP push](MISP-Cluster-Publishing#entity-name-redaction) does, but a name that is in no
+customer record and no case title passes - text you write by hand is still your own
+responsibility.
 
 ### Endpoints
 

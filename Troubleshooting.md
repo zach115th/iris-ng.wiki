@@ -69,6 +69,29 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A cluster narrative is made again at the next Analyze cluster after IRIS-NG-v2.44.2
+
+Since `IRIS-NG-v2.44.2` a correlation cluster's narrative is made from each case's classification, severity and
+tags as well, read by the server (they were empty). A stored narrative is reused only while its input is the same,
+so the first *Analyze cluster* on a cluster after the upgrade - and after a case's classification, severity or tags
+change, an applied campaign tag included - calls the AI backend for a new one, which may carry another title. A
+narrative corrected by hand still asks before it is replaced (`409` `manual_edit_present` through the API).
+*Export STIX* and *Push to MISP* send the newest stored narrative and make none: run *Analyze cluster* first when
+they should carry the new text ([IOC Correlation](IOC-Correlation#ai-cluster-narrative)).
+
+### A STIX export's campaign name or description reads [redacted] after IRIS-NG-v2.44.2
+
+Since `IRIS-NG-v2.44.2` the STIX export of a correlation cluster and of a war room removes client names and the
+names of the cluster's (or the room's) cases from the campaign name and description, as the MISP push of the same
+text does, writing `[redacted]` in their place; before, the export sent the narrative - or the room's name and
+export description - as written. The rule is the **IrisMISPCluster** module's (`/manage/modules`): *Redact entity
+names*, on unless switched off and on when the module is not configured, and *Additional terms to redact*. Each
+name is matched with its significant words, so `Wayne Enterprises` also removes `WayneTech`
+([MISP Cluster Publishing](MISP-Cluster-Publishing#terms-are-derived-on-every-push)). Indicator values are never
+changed. Switching *Redact entity names* off sends the text as written - from the MISP push too. The download
+reports what was done in `X-IRIS-Redaction`, `X-IRIS-Redactions` and `X-IRIS-Possible-Unredacted`
+([API Reference](API-Reference#changed-in-iris-ng-v2442)).
+
 ### A Pinecone API key saved before IRIS-NG-v2.44.1 is in the activity log
 
 Before `IRIS-NG-v2.44.1`, saving Settings → AI with a Pinecone API key typed in - set for the first time or changed -
@@ -1906,8 +1929,7 @@ problem; re-run the narrative before exporting or pushing a cluster whose panel 
 shown an error.
 
 **If it is genuinely failing now**, the error repeats immediately after a Re-run. Then
-check the backend under **Settings → AI backends**, and — if you use the Claude proxy sidecar —
-that its OAuth credentials are still valid on the host.
+check the backend under **Settings → AI backends**.
 
 ### The panel header shows an old prompt version after an upgrade
 

@@ -313,7 +313,9 @@ publish, ICS note save) as long as nobody has edited it; an edit freezes it unti
 AI*. An amber badge says when the inputs have changed since the text was written. It never
 reads the SitReps, and the SitRep drafter never reads it, so the two cannot feed each other.
 The short export description (the campaign text on STIX export and MISP push) stays a
-separate field under it, edited from the room's *Edit* button. Detail on
+separate field under it, edited from the room's *Edit* button; both exports send it, and the
+room's name, with client and case names redacted by the MISP cluster module's rule (the STIX
+export since `IRIS-NG-v2.44.2`). Detail on
 [AI Features → War-room operational summary](AI-Features#war-room-operational-summary).
 
 ## Situation reports
@@ -565,7 +567,10 @@ The correlation engine and every `/api/v2/correlation/` endpoint are unchanged
   [MISP campaign push](MISP-Cluster-Publishing) over the room's attached cases.
 - Outbound sharing keeps the TLP rules: most-restrictive-wins, unset TLP is not
   shareable, and both exports report how many indicators were withheld — a partial
-  export never looks complete.
+  export never looks complete. Since `IRIS-NG-v2.44.2` the STIX export is fetched before it
+  is saved: when nothing may be shared the pane says why (the link opened the refusal as a
+  JSON page), and after a download or a push it gives the withheld count and the names that
+  may not have been redacted ([IOC Correlation](IOC-Correlation#stix-21-export)).
 
 ## Notifications
 
