@@ -153,8 +153,11 @@ PUT /api/v2/dashboard/inventory/drives/<id>
 }
 ```
 
-Assigning a new `case_id` automatically flips status → `in_use` and stamps `date_assigned`
-(unless an explicit `status` is provided).
+Assigning a different `case_id` flips status → `in_use` and stamps `date_assigned`, unless the same
+request changes the status. `case_id: null` - *none* in the Edit dialog - clears the drive's case and its
+`date_assigned`; the evidence linked to the drive keeps it. A `case_id` that names no case is refused with
+`400` *Invalid case ID*. Before `IRIS-NG-v2.44.1` the Edit dialog, which always sends the drive's status, never set
+a picked case's drive in use, and *none* never cleared the case.
 
 ## Wipe and rotate
 

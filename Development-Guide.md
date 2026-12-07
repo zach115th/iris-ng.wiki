@@ -1648,6 +1648,7 @@ what to change before exposing an instance, and the review history.
 | Check sign-in before anything reads the request body | `access_controls.py` |
 | A route that takes files or a whole import is listed in `UPLOAD_RULES` | `request_limits.py` |
 | An auto-generated schema excludes every secret column, for dumps and loads | `marshables.py` |
+| A settings secret is `load_only` with a `*_set` flag, and an update keeps it on a blank value | `marshables.py`, `manage_server_settings_routes.py` |
 | pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
 | OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
 | A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
@@ -1925,6 +1926,17 @@ API-key columns did not remove them from the payload — the auto-schema generat
 fields for them, and the stored keys were suddenly dumped. The suite caught it; the fix is
 `Meta.exclude` naming every retired column. Rule: a column you stop declaring must be
 excluded by name, and a suite asserts the retired keys are absent from the dump.
+
+### A secret in Server settings is written, never read back
+
+A secret column of `server_settings` is `load_only=True` in `ServerSettingsSchema`, with a `<name>_set` field
+(`fields.Method`, `dump_only`) saying whether one is stored, and `manage_update_settings()` drops it from the request
+when it is empty, null or `********`, so a form saved with the field blank keeps the stored value. The page shows a
+*stored* badge and an empty field, never the value. The route logs its activity line from the difference between the
+settings it dumped and the request, so a secret the dump carried went into the activity log - which every user with
+`activities_read` reads - as well as the reply. The mail passwords were made write-only this way; the Pinecone API key
+followed in `IRIS-NG-v2.44.1`. A new secret column needs all three parts, and a suite that plants a marker value and
+reads the reply, the page and the activity log.
 
 ### A JSON-contract surface calls `ask_json`, never `client.chat` directly
 

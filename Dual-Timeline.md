@@ -167,6 +167,8 @@ downloaded before `IRIS-NG-v2.9.0` put the UTC time next to the original offset,
 events entered with an offset when they are imported.
 
 Assets and IOCs are **not** auto-linked at import — promote individually to trigger resolution.
+A promoted row keeps its `event_source` as the event's Source (since `IRIS-NG-v2.44.1`; it read `master-csv`, and the
+source - *Hayabusa*, *Analyst* - was made a host asset). Rows imported before 2.44.1 promote the same way.
 
 ### Large files
 

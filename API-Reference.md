@@ -62,6 +62,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Changed in IRIS-NG-v2.44.1
+
+No migration. The Pinecone API key is write-only, and six calls answer differently. Every other call answers as
+before.
+
+| Family | Notes | Page |
+|---|---|---|
+| Server settings | `POST /manage/settings/update`'s reply carries `pinecone_api_key_set` (`true` when a key is stored) instead of `pinecone_api_key`, and the Settings page no longer writes the key into its field. An update with `pinecone_api_key` empty, null or `********` keeps the stored key (before: stored as sent); a key is replaced, not removed - turn RAG grounding off to stop using Pinecone. A changed key no longer reaches the activity log | [Troubleshooting](Troubleshooting#a-pinecone-api-key-saved-before-iris-ng-v2441-is-in-the-activity-log) |
+| Search | `POST /search` with `search_type` `ioc` also returns IOCs with no TLP (an API client writes none unless it sends `ioc_tlp_id`), their `tlp_name` and `tlp_bscolor` null; they were in no result | - |
+| War-room polls | A poll carries `mine`: whether the viewer - a user or a guest - started it. Closing a poll stays its creator's or a lead's | [War Rooms](War-Rooms#the-stream) |
+| War-room tasks | `POST /api/v2/war-rooms/<id>/room-tasks` and `PUT /api/v2/war-rooms/<id>/room-tasks/<task_id>` answer `400` *Invalid assignee (not a member of this room)* for an `assignee_id` who is not a member of the room; any active user was accepted, and notified. `assignee_guest_id` still takes an active guest of the room only. An update keeps the task's current assignee even when they are no longer in the room | [Troubleshooting](Troubleshooting#invalid-assignee-not-a-member-of-this-room-after-iris-ng-v2441) |
+| Drives | `PUT /api/v2/dashboard/inventory/drives/<id>`: `case_id` null clears the drive's case and its `date_assigned` (before: ignored); a different case sets the status `in_use` and `date_assigned` unless the request changes the status (before: only when it sent no status); a `case_id` that names no case answers `400` *Invalid case ID* (before: `400` with the database's text). A body without `case_id` keeps the drive's case | [Evidence Inventory](Evidence-Inventory#editing-a-drive) |
+| Working timeline | `POST /api/v2/cases/<cid>/working-timeline/events/<eid>/promote` for a row imported from a master-timeline CSV: the event's `event_source` is the row's `event_source` (before: `master-csv`), and no host asset is made of it - rows staged before 2.44.1 included | [Dual Timeline](Dual-Timeline#master-timeline-csv--working-timeline) |
+
 ## Changed in IRIS-NG-v2.44.0
 
 No migration. Deleting a case or an alert deletes what it holds, in one transaction. Every other call answers as

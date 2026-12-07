@@ -69,6 +69,25 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A Pinecone API key saved before IRIS-NG-v2.44.1 is in the activity log
+
+Before `IRIS-NG-v2.44.1`, saving Settings → AI with a Pinecone API key typed in - set for the first time or changed -
+wrote a *Server settings updated* line into the activity log holding the key and the one it replaced. The Activities
+page shows that line to every user who reads activities (the Analysts group does), and the app's log carries the same
+text. The update's reply and the Settings page carried the key too. Since 2.44.1 the key is
+write-only and a new key no longer reaches the log, but this release does not remove the lines already written. If a
+key was saved before it: create a new key in Pinecone, type it into Settings → AI and save, then delete the old key
+in Pinecone ([AI Features](AI-Features#admin-ui)).
+
+### "Invalid assignee (not a member of this room)" after IRIS-NG-v2.44.1
+
+Since `IRIS-NG-v2.44.1` a room task is assigned only to a member of the room or an active guest of it. Before, any
+active user was accepted and was then notified about a room they could not open. `/task @login ...` and
+`/assign @login ...` answer *@login is not a member or guest of this room*, and an integration that creates or updates
+room tasks with another user's `assignee_id` gets `400` *Invalid assignee (not a member of this room)*: add the user
+to the room first (Members tab), or assign a member. A task assigned before the upgrade keeps its assignee, shown in
+the task form as *Name (not in this room)* ([API Reference](API-Reference#changed-in-iris-ng-v2441)).
+
 ### An alert's IOCs and assets are deleted with it, after IRIS-NG-v2.44.0
 
 Since `IRIS-NG-v2.44.0`, deleting an alert - from the Alerts page, `POST /alerts/delete/<id>` or

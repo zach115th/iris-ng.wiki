@@ -50,7 +50,11 @@ table has a **Prompts** column - *Default*, or how many of the feature's prompts
 settings API or prefilled into the page; a green *stored* badge shows one is set, and leaving
 the field blank on *Save backend* keeps it. To replace a key, type the new one. A stored key
 cannot be cleared to empty from the page — delete the backend or disable the AI features
-instead.
+instead. The **Pinecone API key** (*Vector Database (Pinecone)* on the same tab: optional grounding of the ATT&CK
+suggester, the case-template suggester and IOC extraction in Sigma rules and ATT&CK techniques) is write-only the same
+way since `IRIS-NG-v2.44.1`; to stop using it, turn *Enable RAG grounding* off. Before, the settings API returned it
+and a key saved went into the activity log - see
+[Troubleshooting](Troubleshooting#a-pinecone-api-key-saved-before-iris-ng-v2441-is-in-the-activity-log).
 
 **Upgrading from the two slots** (`IRIS-NG-v2.7.0`'s migration): every slot that held a URL
 or a model becomes a backend card with its label kept (a duplicate label gets a suffix), the

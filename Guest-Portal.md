@@ -54,7 +54,8 @@ each with its name, state, open date and attachment note (never the customer, th
 or task counts, and no link into the case pages); the Timelines tab shows the cases'
 events; the Tasks tab lists the case tasks; the Notes tab lists the case notes and opens
 them; the Stream's Activity panel carries their activity (a guest's Activity settings
-stay in its browser). **Attaching a case to a room with
+stay in its browser); the message box's resource picker offers their events and tasks (since `IRIS-NG-v2.44.1`, not
+IOCs or assets). **Attaching a case to a room with
 guests is the sharing decision** — there is no per-case switch, so a lead attaches a
 case only when its content may reach every guest in the room who reads the attached cases. Since
 `IRIS-NG-v2.39.1` a lead can set a guest to the room's own content only, and to some Stream topics only - see

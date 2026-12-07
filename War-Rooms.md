@@ -199,7 +199,8 @@ In the chat:
   optional anonymity. Anonymous polls withhold voter names **server-side**, not merely
   in the UI. Everyone with room access votes, observers included. Since `IRIS-NG-v2.39.1` a poll belongs to the
   topic it was started in - it shows with that topic and hides with it, and a vote is refused once the topic is
-  archived; a poll from before has no topic and shows in every topic.
+  archived; a poll from before has no topic and shows in every topic. A poll is closed by the member or guest who
+  started it, or by a lead (since `IRIS-NG-v2.44.1` a guest sees *Close poll* only on its own polls).
 - **Slash commands** — 13 of them, with a completion palette: `/task` creates a room
   task, `/decision` proposes a decision (since `IRIS-NG-v2.38.1` it is added to the
   [Decisions](#decisions) tab as it is posted), `/topic` and `/thread` organize, `/summary` asks the AI for a
@@ -210,7 +211,9 @@ In the chat:
   move the highlight, Tab fills in the highlighted command and a space, and Escape closes
   the list. Enter sends what is typed, so a half-typed command answers *Unknown command*.
 - **Resource tokens** insert a case, asset or indicator inline as a linked chip, picked
-  from the linked cases — so "this host again" can be *that host*, clickably.
+  from the linked cases — so "this host again" can be *that host*, clickably. A guest picks from Events and Tasks
+  only (since `IRIS-NG-v2.44.1`; IOCs and Assets read case pages a guest does not reach), and a guest who reads no
+  attached case has no picker.
 
 The stream is REST polled every few seconds by design — no websocket dependency, and it
 survives every proxy that plain HTTPS survives.
@@ -223,7 +226,11 @@ tab the same way. Opening the Stream shows its newest message.
 ## Tasks, timelines, notes
 
 - **Tasks** — room-level tasks (distinct from case tasks) with a list and a kanban
-  board, subtasks, tags, due dates and assignment; re-assignment notifies. Below them,
+  board, subtasks, tags, due dates and assignment; re-assignment notifies. A task is assigned to a member of the
+  room or an active guest of it (since `IRIS-NG-v2.44.1`; any active user was accepted): the task form lists the
+  room's members and guests, and `/task` / `/assign` answer *@login is not a member or guest of this room* for anyone
+  else. A task keeps its assignee when it is edited, even one no longer in the room (*Name (not in this room)*).
+  Below them,
   a read-only aggregation of the linked cases' tasks, per-viewer filtered.
 - **Timelines** — read-only, toggleable views of each linked case's timeline, plus
   **room-level timelines** for coordination annotations (colour-coded rails). Case
