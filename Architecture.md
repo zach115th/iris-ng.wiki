@@ -83,6 +83,7 @@ they detach ORM objects handed in by `task_hook_wrapper`.
 |---|---|
 | `on_postload_case_create` | Case created |
 | `on_postload_case_update` | Case edited (the case-edit modal, `PUT /api/v2/cases/<id>`), closed, reopened — and a Summary edit that changes the stored text *(since `IRIS-NG-v2.4.1`; before that, a summary edit fired nothing, [#128](https://github.com/zach115th/iris-ng/issues/128))*; and a change to the **Executive Case Summary** — an analyst edit, a revert, a completed generation, and since `IRIS-NG-v2.8.0` an applied set of review answers — when the displayed text changed *(since `IRIS-NG-v2.4.6`, [#138](https://github.com/zach115th/iris-ng/issues/138))*. The case payload carries `executive_summary` from the same release, and `summary_status` / `summary_questions_open` since `IRIS-NG-v2.8.0`. A hook fired from a worker (the AI worker finishing a summary) is attributed to `system` |
+| `on_postload_case_time_update` | A time entry of the case added, changed or deleted *(since `IRIS-NG-v2.45.0`, [#221](https://github.com/zach115th/iris-ng/issues/221))*. The data is the case, whose payload carries `total_minutes` from the same release. A hook of its own, so that the MISP sync, which listens to `on_postload_case_update`, is not run for every entry |
 | `on_postload_ioc_create` | IOC created |
 | `on_postload_ioc_update` | IOC updated |
 

@@ -12,7 +12,8 @@ A time entry stores only:
 - analyst
 - minutes
 - date
-- optional task or note reference
+- an optional task of the case
+- an optional note (free text)
 
 The reporting dimensions — **customer, sector, incident type** — are **derived at
 report time** by joining through the case. Analysts never tag them, and reports
@@ -89,6 +90,47 @@ Cost = Σ(analyst_minutes / 60 × rate). It surfaces on the case-edit **Time** t
 analysts count as \$0 but flag the estimate as partial** — the number is never
 silently understated.
 
+## Logged time in webhooks
+
+Since `IRIS-NG-v2.45.0` ([#221](https://github.com/zach115th/iris-ng/issues/221)) adding, changing or deleting a time
+entry fires the module hook **`on_postload_case_time_update`**, with the case as its data. Before, no hook was fired, so
+a sync to another system saw logged time only when something else on the case changed.
+
+- One hook covers the three. It fires after the entry is saved; an edit that changes nothing fires nothing.
+- The case data carries **`total_minutes`**, the minutes logged on the case (0 when none). It is in the body of every
+  case hook, so `on_postload_case_update` carries it too. Hourly rates and costs are not part of it.
+- `on_postload_case_update` itself is **not** fired for time: the [MISP sync](MISP-Integration) listens to it and would
+  refresh the case's MISP event for every entry.
+
+To send it with the IrisWebHooks module (Settings → Modules), name the hook in a webhook's `trigger_on`:
+
+```json
+{
+  "instance_url": "https://iris.example.org",
+  "webhooks": [
+    {
+      "name": "Logged time",
+      "active": true,
+      "trigger_on": ["on_postload_case_time_update"],
+      "request_url": "https://n8n.example.org/webhook/iris-time",
+      "use_rendering": false,
+      "request_rendering": "none",
+      "request_body": {
+        "case_id": "cases.case_id",
+        "total_minutes": "cases.total_minutes",
+        "link": "object_url"
+      }
+    }
+  ]
+}
+```
+
+The body is then, for a case with half an hour logged:
+`{"case_id": 5, "total_minutes": 30, "link": "https://iris.example.org/case?cid=5"}`.
+
+A webhook on `all` or `all_update` gets the hook too, once the module's configuration has been saved again after the
+update: the module registers to hooks when it is saved.
+
 ## REST endpoints
 
 | Method | Path |
@@ -97,10 +139,13 @@ silently understated.
 | `PUT` / `DELETE` | `/api/v2/cases/<cid>/time-entries/<entry_id>` |
 | `GET` | `/api/v2/cases/time-nudge` |
 
+The body of a `POST` or `PUT` takes `minutes`, `activity_date` (`YYYY-MM-DD`; today when a `POST` leaves it out),
+`task_id` and `note`. You can change or delete only your own entries.
+
 ## Key files
 
 - `models.py` — `CaseTimeEntry`
 - `datamgmt/case/case_time_db.py` — `case_time_summary()` (+ cost calc)
-- `business/case_time.py`
+- `business/case_time.py` — the rules and the module hook
 - `business/dashboard_metrics.py::_time_tracking`
 - `blueprints/rest/v2/cases/time.py`

@@ -62,6 +62,16 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.45.0
+
+No migration. Every existing call answers as before, apart from the 404s below.
+
+| Family | Notes | Page |
+|---|---|---|
+| Case details payloads | `total_minutes`, the minutes logged on the case (0 when none), read-only: module hook bodies, `GET /case/meta?cid=`, the case lists, the JSON export and a report template's data (`case.total_minutes`) | [Analyst Time Tracking](Analyst-Time-Tracking#logged-time-in-webhooks) |
+| Module hooks | `on_postload_case_time_update` fires when a time entry is added, changed or deleted; its data is the case | [Analyst Time Tracking](Analyst-Time-Tracking#logged-time-in-webhooks) |
+| Time entries | `PUT` / `DELETE` on an entry that does not exist, and `POST` on a case that does not exist, answer `404` (before: `500`) | [Time tracking](#time-tracking) |
+
 ## Changed in IRIS-NG-v2.44.3
 
 No migration. Nine calls answer differently - the three escalations among them - and one route is gone. Every other
@@ -426,7 +436,8 @@ summary has been manually edited; pass `?discard_edit=true` to regenerate anyway
 Since `IRIS-NG-v2.4.6` every **case details** payload — the body the webhooks module sends on a
 case hook and `GET /case/meta?cid=<id>` — carries a read-only `executive_summary` key: the
 Executive Case Summary as the card displays it (an analyst's correction over the model text),
-`null` when the case never had one. Additive; existing clients are unaffected ([#138](https://github.com/zach115th/iris-ng/issues/138)). Since `IRIS-NG-v2.8.0` the same payloads carry `summary_status` and `summary_questions_open`.
+`null` when the case never had one. Additive; existing clients are unaffected ([#138](https://github.com/zach115th/iris-ng/issues/138)). Since `IRIS-NG-v2.8.0` the same payloads carry `summary_status` and `summary_questions_open`, and since
+`IRIS-NG-v2.45.0` `total_minutes`, the minutes logged on the case.
 
 ### Notifications
 
@@ -519,10 +530,13 @@ gzip-compressed) or a JSON body `{"csv": "<text>"}`, and optional `begin_date` /
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/v2/cases/<cid>/time-entries` | List time entries for a case |
-| `POST` | `/api/v2/cases/<cid>/time-entries` | Log time (body: `minutes` must be multiple of 15, `date`, optional `task_id`/`note_id`) |
-| `PUT` | `/api/v2/cases/<cid>/time-entries/<eid>` | Update entry (case must be open) |
-| `DELETE` | `/api/v2/cases/<cid>/time-entries/<eid>` | Delete entry (case must be open) |
+| `POST` | `/api/v2/cases/<cid>/time-entries` | Log time (body: `minutes`, a multiple of 15; optional `activity_date` (`YYYY-MM-DD`, today when left out), `task_id`, `note`) |
+| `PUT` | `/api/v2/cases/<cid>/time-entries/<eid>` | Update your own entry (the same fields; the case must be open) |
+| `DELETE` | `/api/v2/cases/<cid>/time-entries/<eid>` | Delete your own entry (the case must be open) |
 | `GET` | `/api/v2/cases/time-nudge` | "You haven't logged time" nudge check |
+
+Since `IRIS-NG-v2.45.0` the three writes fire the module hook `on_postload_case_time_update` - see
+[Analyst Time Tracking](Analyst-Time-Tracking#logged-time-in-webhooks).
 
 ### Per-case team
 

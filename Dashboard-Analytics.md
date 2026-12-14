@@ -110,7 +110,7 @@ A clock icon in the case header opens the **Log Time** modal. Entries require:
 - **Minutes** — must be a multiple of 15
 - **Date** — defaults to today
 - **Task** (optional) — links the entry to a specific task
-- **Note** (optional) — links the entry to a specific note
+- **Note** (optional) — free text
 
 Entries are locked when the case is closed (`close_date IS NOT NULL`) and unlocked
 on reopen.
@@ -120,7 +120,7 @@ on reopen.
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/v2/cases/<cid>/time-entries` | List entries for a case |
-| `POST` | `/api/v2/cases/<cid>/time-entries` | Log time (body: `minutes`, `date`, optional `task_id`/`note_id`) |
+| `POST` | `/api/v2/cases/<cid>/time-entries` | Log time (body: `minutes`, optional `activity_date`, `task_id`, `note`) |
 | `PUT` | `/api/v2/cases/<cid>/time-entries/<eid>` | Update (case must be open) |
 | `DELETE` | `/api/v2/cases/<cid>/time-entries/<eid>` | Delete (case must be open) |
 | `GET` | `/api/v2/cases/time-nudge` | Nudge check ("you haven't logged time recently") |

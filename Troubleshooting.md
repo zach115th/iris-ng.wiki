@@ -2207,6 +2207,18 @@ with full access stays, and since `IRIS-NG-v2.16.10` so does a case when you lac
 the case delete routes need; delete it from the case's own menu if you should. See
 [Practice data and clean-up](Tutorials#practice-data-and-clean-up).
 
+### A webhook does not run when time is logged
+
+Up to and including `IRIS-NG-v2.44.4` adding, changing or deleting a time entry fired no hook at all, so a sync saw the
+new total only at the next edit of the case ([#221](https://github.com/zach115th/iris-ng/issues/221)). Since
+`IRIS-NG-v2.45.0` it fires `on_postload_case_time_update`, not `on_postload_case_update`. If a webhook stays silent:
+
+- Its `trigger_on` must name `on_postload_case_time_update`. A webhook on `all` or `all_update` gets it only once the
+  IrisWebHooks configuration has been saved again after the update.
+- Saving an entry without changing it fires nothing.
+
+The total is in the body as `total_minutes` ([Analyst Time Tracking](Analyst-Time-Tracking#logged-time-in-webhooks)).
+
 ### A built-in tutorial is missing from the list
 
 A server administrator saved a version of it and unpublished that version (Settings → Tutorials shows
