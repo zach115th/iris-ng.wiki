@@ -138,7 +138,7 @@ POST /api/v2/dashboard/inventory/drives
   "serial_number": "ST4000LM024-12345",
   "physical_location": "Locker A / Shelf 3",
   "capacity": "4TB",
-  "created_by": "Zachary Carter"
+  "created_by": "Jane Doe"
 }
 ```
 
