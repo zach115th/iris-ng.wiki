@@ -1653,7 +1653,7 @@ what to change before exposing an instance, and the review history.
 | Every path that makes a case calls `apply_creation_tags(case)` once it is saved (sector tags, the CERT-XLM tag, the missing-sector warning) | `business/cases.py`, `alerts_routes.py`, `rest/v2/alert_clusters/__init__.py` |
 | A route changing several rows checks every input and every row before its first write; a status that names an object is set once that object exists | `alerts_routes.py` |
 | The timeline page refreshes what depends on its events from a request's success callback (`tl_data_changed()`), never by wrapping the function that starts the request | `case.timeline.js` |
-| pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 112 bits | `login_routes.py`, `mfa_attempts.py` |
+| pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 80 bits (112 before `IRIS-NG-v2.44.4`) | `login_routes.py`, `mfa_attempts.py` |
 | OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
 | A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
 

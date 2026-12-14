@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.44.3`, appVersion `IRIS-NG-v2.44.3`).
+(chart `1.44.4`, appVersion `IRIS-NG-v2.44.4`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.44.3
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.44.3
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.44.4
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.44.4
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.44.3/iris-web-1.44.3.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.44.4/iris-web-1.44.4.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -375,6 +375,11 @@ earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the app pod starts, a
 dates such as `05 March 2026`, four lists in one order); nothing in your values changes, and there is no
 migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the
 app pod starts, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before
+`helm upgrade` ([Changelog](Changelog)).
+
+**Chart `1.44.4`** changes only the image version (dependency updates); nothing in your values changes, and there is
+no migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the app
+pod starts, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before
 `helm upgrade` ([Changelog](Changelog)).
 
 **Chart `1.44.3`** changes nothing in the templates or in your values. Its image carries small fixes - an

@@ -176,7 +176,7 @@ script keeps the agent rebuilt alongside the rest (see
 ### Keeping cloudflared current
 
 The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
-2026.11.2 since `IRIS-NG-v2.24.0` — and Dependabot proposes newer ones; `scripts/update.sh`
+2026.12.0 since `IRIS-NG-v2.44.4` — and Dependabot proposes newer ones; `scripts/update.sh`
 rebuilds the agent on each update while the portal is enabled. Before 2.8.5 it was
 built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
 image it already has, so an agent kept the cloudflared it was first built with. That matters:
@@ -192,11 +192,19 @@ docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml build --pu
 docker compose -f docker-compose.dev.yml -f docker-compose.portal.yml up -d tunnel
 ```
 
+The build downloads packages from Alpine Linux: from `cdn.alpinelinux.org` since `IRIS-NG-v2.44.4` (Alpine 3.25), from
+`dl-cdn.alpinelinux.org` before. On a host whose outbound traffic is filtered, allow the new name before updating, or the
+agent's build fails at its `apk add` step.
+
 Restarting the container without rebuilding keeps the old binary. The restart drops the tunnel
 for a few seconds; a quick tunnel comes back with a new hostname (so existing invitation links
 stop working), a named tunnel with its own. The agent reaches the portal over plain HTTP on the
 Docker network, so Cloudflare's advice to check HTTPS origin certificates before upgrading does
 not apply to it.
+
+Since cloudflared 2026.12.0 (`IRIS-NG-v2.44.4`) a named tunnel that Cloudflare refuses because it is at its connection
+limit ends cloudflared instead of being retried inside it; the agent starts it again and shows the reason in the tunnel
+status.
 
 A quick tunnel reaches Cloudflare's edge on port 7844 over QUIC (UDP), and falls back to HTTP/2 (TCP) when QUIC
 does not get through, after about two and a half minutes. The cloudflared of 2.16.0 to 2.17.0 (2026.11.0) tried

@@ -1691,7 +1691,7 @@ agree.
 ### "Your MFA setup can no longer be used. Ask an administrator to reset your MFA"
 
 The account's stored secret is one that IRIS-NG's code library refuses since `IRIS-NG-v2.16.0`
-(shorter than 112 bits, or not valid Base32). IRIS has always generated longer secrets, so it
+(shorter than 80 bits - 112 before `IRIS-NG-v2.44.4` -, or not valid Base32). IRIS has always generated longer secrets, so it
 was written some other way. No code can ever match it, and no attempt is counted. An
 administrator's *Reset MFA* clears it; the user then sets up a new authenticator at the next
 sign-in. See [Multi-Factor Authentication](Multi-Factor-Authentication#a-stored-secret-iris-no-longer-accepts).
@@ -1759,7 +1759,7 @@ Cloudflare's edge on port 7844, first over QUIC (UDP) and, when QUIC does not ge
 about two and a half minutes. From `IRIS-NG-v2.16.0` to `IRIS-NG-v2.17.0` the agent's cloudflared (2026.11.0)
 tried QUIC only for a quick tunnel, so a network that drops outbound UDP left the portal unreachable: update to
 `IRIS-NG-v2.17.1` or later with `scripts/update.sh`, which rebuilds the agent with cloudflared 2026.11.1 or later
-(2026.11.2 since `IRIS-NG-v2.24.0`) while the
+(2026.12.0 since `IRIS-NG-v2.44.4`) while the
 portal is enabled, or rebuild the agent alone (see
 [Guest Portal](Guest-Portal#keeping-cloudflared-current)). The tunnel's own log shows each attempt and the switch to
 HTTP/2: `docker exec iriswebapp_tunnel tail -n 40 /tmp/cloudflared.log`. If the HTTP/2 attempts time out as well,

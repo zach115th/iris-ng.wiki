@@ -101,8 +101,8 @@ factor for 15 minutes by entering wrong codes. *Reset MFA*, or the unlock comman
 ### A stored secret IRIS no longer accepts
 
 The library behind the codes (pyotp, since `IRIS-NG-v2.16.0`) refuses a secret shorter than
-112 bits or one that is not valid Base32. IRIS has always generated 160-bit secrets, so this
-only concerns a secret written some other way. Such an account can never pass the second
+80 bits (112 bits from `IRIS-NG-v2.16.0` to `IRIS-NG-v2.44.3`) or one that is not valid Base32. IRIS
+has always generated 160-bit secrets, so this only concerns a secret written some other way. Such an account can never pass the second
 factor: its verification page says *Your MFA setup can no longer be used. Ask an
 administrator to reset your MFA* and counts no attempt. An administrator's *Reset MFA*
 (**Settings → Access control → Users** → the user) clears it, and the user sets up a new
@@ -221,7 +221,7 @@ Worth knowing before you roll this out widely:
 | Changing `IRIS_MFA_ENABLED` in `.env` does nothing | Correct behaviour. It seeds the setting only on first creation; use the GUI checkbox. |
 | Codes are rejected as invalid | TOTP depends on clock agreement. Check time sync on both the server and the phone. Since `IRIS-NG-v2.16.0` a code also works only once: after a setup, or a second attempt within the same 30 seconds, wait for the next one. |
 | *Too many failed attempts. Try again in N minutes.* | Ten wrong codes locked the account's second factor (since `IRIS-NG-v2.16.0`). Wait, or have an administrator click *Reset MFA* or run the unlock command. |
-| *Your MFA setup can no longer be used.* | The stored secret is one pyotp refuses (under 112 bits, or not Base32). An administrator's *Reset MFA* clears it. |
+| *Your MFA setup can no longer be used.* | The stored secret is one pyotp refuses (under 80 bits - 112 before `IRIS-NG-v2.44.4` -, or not Base32). An administrator's *Reset MFA* clears it. |
 | `/auth/mfa-setup` sends you back to the code prompt | The account already has MFA set up and the session has not passed the second factor yet. Sign in with a code first, then use *Reset MFA* on the profile page. |
 | Enforcement toggled in the database but nothing changed | Server settings are cached in the process — restart the app container. |
 

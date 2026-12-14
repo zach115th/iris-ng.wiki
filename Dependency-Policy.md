@@ -402,7 +402,9 @@ makes file identifiers random (the export writes none) and closes five more advi
 version proposed, still lacked one of them, so the update went straight to 7.0.1. The seven forms came
 out the same again, ICS 204 byte for byte. 7.1.1 (`IRIS-NG-v2.16.0`) closes five more, and 7.2.0
 (`IRIS-NG-v2.33.1`) three more; under 7.2.0 the seven forms came out the same, every field value, page
-and widget count, byte size and log line.
+and widget count, byte size and log line. 7.3.1 (`IRIS-NG-v2.44.4`) closes two more, which 7.3.0, the version proposed, still
+had; it draws the fields' text a little differently (the files grow by a few bytes), so the pages were also compared as
+images: all 14 came out the same, pixel for pixel.
 
 **Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
 idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
@@ -432,7 +434,7 @@ cannot propose anything for it. The guest-portal tunnel agent was built that way
 `cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
 2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
 built the agent in September were still running a September cloudflared. It is now pinned
-(2026.11.2 since `IRIS-NG-v2.24.0`), and Dependabot watches that Dockerfile as well (it
+(2026.12.0 since `IRIS-NG-v2.44.4`), and Dependabot watches that Dockerfile as well (it
 promptly proposed the move off Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
 `up --build` download the new image.
 
