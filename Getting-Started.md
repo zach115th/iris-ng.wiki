@@ -110,7 +110,7 @@ checkout's own release, so the compose files and the images always match.
 
 ```bash
 git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
-git checkout IRIS-NG-v2.45.0
+git checkout IRIS-NG-v2.46.2
 bash scripts/generate_dev_certs.sh
 cp .env.model .env    # set the passwords and secrets; leave the *_IMAGE_* lines commented
 docker compose pull && docker compose up -d
@@ -390,11 +390,8 @@ in `task_hook_wrapper` before any module's `hooks_handler` runs.
 4. Open **Settings → AI backends** (`/manage/settings?tab=ai`) → enter your LM Studio (or cloud) backend URL
 5. New to IRIS? **Tutorials** in the user menu walks you through a first investigation, alert triage and more on
    the real pages - see [Tutorials](Tutorials)
-
-**The Settings menu** (since `IRIS-NG-v2.41.0`): the sidebar's **Settings** entry opens the administration pages
-grouped by area - Access, Cases, Alerts, War rooms, Integrations, AI and Platform. It is open on a settings page
-with that page marked, and folded elsewhere; an entry shows to the users who can open its page. Server settings
-is one page with tabs: *Mail server* and *AI backends* open its Mail and AI tabs (`?tab=mail`, `?tab=ai`).
+6. Open **Settings → Server settings** → General and set **IRIS's address** (`https://iris.example.org`): the links in
+   [webhooks](Webhooks) and in notification emails are built from it
 
 **The Settings menu** (since `IRIS-NG-v2.41.0`): the sidebar's **Settings** entry opens the administration pages
 grouped by area - Access, Cases, Alerts, War rooms, Integrations, AI and Platform. It is open on a settings page

@@ -22,6 +22,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Three-layer architecture, APIs, module system | [Architecture](Architecture) |
 | AI surfaces, model routing, async queue | [AI Features](AI-Features) |
 | Native MISP sync, IOC taxonomy | [MISP Integration](MISP-Integration) |
+| IRIS's events sent to other systems - Slack, Teams, Jira, n8n - with a delivery log, retries and signing | [Webhooks](Webhooks) |
 | Version 2 feature tour and status | [Version 2 Preview](Version-2-Preview) |
 | Mailbox → alerts: rules, ingest log, AI triage | [Mail Rules](Mail-Rules) |
 | The Alerts page: views, search language, filters, the board | [Alerts](Alerts) |

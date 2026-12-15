@@ -8,8 +8,9 @@ changed in *this case*", and the two coexist in the header.
 
 ## The event catalog
 
-Fifteen events, each individually configurable (the leadership SitRep event since
-`IRIS-NG-v2.2.1`; war-room decision approvals and thread replies since `IRIS-NG-v2.10.0`):
+Sixteen events, each individually configurable (the leadership SitRep event since
+`IRIS-NG-v2.2.1`; war-room decision approvals and thread replies since `IRIS-NG-v2.10.0`; a failing
+webhook since `IRIS-NG-v2.46.0`):
 
 | Event | Fires when |
 |---|---|
@@ -27,6 +28,7 @@ Fifteen events, each individually configurable (the leadership SitRep event sinc
 | SitRep published (leadership team / room lead) | *(since `IRIS-NG-v2.2.1`)* You are on the room's `@leadership` team — or a room lead when the room has no such team — and a SitRep is published: the **full report**, **in-app and by email by default** |
 | A war-room decision awaits your approval | *(since `IRIS-NG-v2.10.0`)* You are named an approver of a [war-room decision](War-Rooms#decisions), when it is proposed or when you are added; the link opens it on the room's Decisions tab |
 | A reply in a war-room thread you follow | *(since `IRIS-NG-v2.10.0`)* Someone replies in a [war-room thread](War-Rooms#the-stream) you follow — you wrote its first message, replied in it, or chose *Follow* — while you are still a member of the room; the link opens the thread. A guest who follows gets the reply by email |
+| A webhook starts failing or works again | *(since `IRIS-NG-v2.46.0`, server administrators)* One of IRIS's own [webhooks](Webhooks#when-a-webhook-starts-failing) fails three deliveries in a row, or one for good, and again when it works again; **in-app and by email by default** |
 | Module notification | An installed module emits a notification addressed to you |
 
 A few deliberate semantics:
@@ -50,6 +52,8 @@ off*.
 
 - **Your matrix** lives on your profile page under *Notifications*.
 - **Org defaults** live at **Settings → Notifications** (administrators).
+- **Links in notification emails** are full links since `IRIS-NG-v2.46.0`, once a server administrator has set
+  IRIS's address under Server settings → General; until then they carry a path.
 - **Email delivery is off by default** and requires the SMTP settings from
   [Mail Rules](Mail-Rules)' Server settings → Mail tab. Turning email off also stops
   queued-but-unsent messages — the switch is checked at send time, not at queue time.

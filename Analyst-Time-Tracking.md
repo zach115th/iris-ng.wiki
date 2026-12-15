@@ -102,6 +102,10 @@ a sync to another system saw logged time only when something else on the case ch
 - `on_postload_case_update` itself is **not** fired for time: the [MISP sync](MISP-Integration) listens to it and would
   refresh the case's MISP event for every entry.
 
+Since `IRIS-NG-v2.46.0` IRIS's own [webhooks](Webhooks) send it as the event **`case.time_updated`**: choose that
+event on Settings → Webhooks, and the body's `data` is the case, with `total_minutes`. A webhook copied by *Import*
+from a module webhook on `all` or `all_update` has it.
+
 To send it with the IrisWebHooks module (Settings → Modules), name the hook in a webhook's `trigger_on`:
 
 ```json

@@ -1,7 +1,7 @@
 # Kubernetes
 
 IRIS-NG ships a Helm chart at [`deploy/kubernetes/charts`](../tree/main/deploy/kubernetes/charts)
-(chart `1.45.0`, appVersion `IRIS-NG-v2.45.0`).
+(chart `1.46.2`, appVersion `IRIS-NG-v2.46.2`).
 
 > **Status.** The chart tracks the current stack: published images, an AI worker
 > deployment, a normal cluster volume instead of a node-local one, and (since chart
@@ -42,8 +42,8 @@ if you need to (`irisapp.tag`, `irisworker.tag`, `irisaiworker.tag`,
 > v1.0.0. Use `IRIS-NG-v1.0.1` or later.
 
 ```bash
-docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.45.0
-docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.45.0
+docker pull ghcr.io/zach115th/iriswebapp_app:IRIS-NG-v2.46.2
+docker pull ghcr.io/zach115th/iriswebapp_db:IRIS-NG-v2.46.2
 ```
 
 > **The image tag matches the release name** under the current
@@ -84,7 +84,7 @@ helm install iris-ng ./deploy/kubernetes/charts -n iris --create-namespace -f my
 Or install the chart attached to a release, whose image tags always exist:
 
 ```bash
-helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.45.0/iris-web-1.45.0.tgz \
+helm install iris-ng https://github.com/zach115th/iris-ng/releases/download/IRIS-NG-v2.46.2/iris-web-1.46.2.tgz \
   -n iris --create-namespace -f my-values.yaml
 ```
 
@@ -376,6 +376,22 @@ dates such as `05 March 2026`, four lists in one order); nothing in your values 
 migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when the
 app pod starts, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1`: take a database dump before
 `helm upgrade` ([Changelog](Changelog)).
+
+**Chart `1.46.2`** changes only the image version (code scanning alert #59 in the webhooks, Markdown that took
+seconds to render); nothing in your values changes, and there is no migration. An upgrade from chart `1.45.0` or earlier also runs 1.46.0's migration, `d5b9e3f7a1c4`, when the app pod starts,
+from chart `1.42.0` or earlier 1.43.0's, `c3f8a1d6e9b2`, and from chart `1.41.0` or earlier 1.41.1's,
+`e9c4b2a7d5f1`: take a database dump before `helm upgrade` ([Changelog](Changelog)).
+
+**Chart `1.46.1`** changes only the image version (a code scanning fix and a slow search in the webhooks); nothing
+in your values changes, and there is no migration. An upgrade from chart `1.45.0` or earlier also runs 1.46.0's migration, `d5b9e3f7a1c4`, when the app pod starts,
+from chart `1.42.0` or earlier 1.43.0's, `c3f8a1d6e9b2`, and from chart `1.41.0` or earlier 1.41.1's,
+`e9c4b2a7d5f1`: take a database dump before `helm upgrade` ([Changelog](Changelog)).
+
+**Chart `1.46.0`** changes only the image version (IRIS's own [webhooks](Webhooks)); nothing in your values
+changes. **One migration**, `d5b9e3f7a1c4` (the tables `webhook` and `webhook_delivery`, the column
+`server_settings.instance_url`), runs when the app pod starts: take a database dump before `helm upgrade` - going
+back to chart `1.45.0` needs it. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration,
+`c3f8a1d6e9b2`, and from chart `1.41.0` or earlier 1.41.1's, `e9c4b2a7d5f1` ([Changelog](Changelog)).
 
 **Chart `1.45.0`** changes only the image version (logged time reaches webhooks); nothing in your values changes, and
 there is no migration. An upgrade from chart `1.42.0` or earlier also runs 1.43.0's migration, `c3f8a1d6e9b2`, when

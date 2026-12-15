@@ -87,6 +87,16 @@ they detach ORM objects handed in by `task_hook_wrapper`.
 | `on_postload_ioc_create` | IOC created |
 | `on_postload_ioc_update` | IOC updated |
 
+### Webhooks
+
+Since `IRIS-NG-v2.46.0` `call_modules_hook` hands every hook to IRIS's own [webhooks](Webhooks)
+(`iris_engine/webhooks/`) before the modules, so a failing module cannot lose the event. The 100 events of IRIS-NG's
+own features (war rooms, decisions, alert clusters, vulnerabilities, case files, asset flags) are not module hooks:
+a session listener collects their changes when the session flushes and sends them after the outer commit - never for a
+savepoint, never for a rollback. A delivery is a row in `webhook_delivery`, written on its own connection, sent by
+the worker; a task run every minute sends what is due, takes up what a stopped worker left half-sent and deletes what
+is older than 30 days, so retries survive a restart.
+
 ## Database migrations
 
 Alembic manages schema versions. The `begin_transaction()` wrapper in

@@ -40,6 +40,15 @@ swap is logged at WARNING, and existing sessions are invalidated once when it ha
 
 **Session cookies** are `Secure`, `HttpOnly`, `SameSite=Lax`.
 
+**Webhooks send only what a server administrator sets up** (since `IRIS-NG-v2.46.0`). Only server administrators
+see and change [webhooks](Webhooks). Their passwords, tokens, secret headers and signing secrets are stored encrypted
+with a key derived from `SECRET_KEY` and never returned by the API; the preview and the delivery log mask them, and the
+activity log names a webhook, never its address or its settings. A request follows no redirect, and link-local
+addresses, where cloud providers keep their metadata service, are refused. A webhook's body carries what its events
+describe whatever their TLP, as the IrisWebHooks module's did: a condition on `tlp` keeps, for example, IOC events to
+GREEN and CLEAR. Where IRIS generated `SECRET_KEY` itself, the key is in the database too, so a full database dump holds
+the encrypted secrets and their key.
+
 **War-room attachments never run in the page** (since `IRIS-NG-v2.10.0`). A file attached to a
 stream message is shown inline only when its first bytes are a PNG, JPEG, GIF or WebP
 picture — never by its name or the type the browser sent, so an SVG or an HTML file
@@ -129,6 +138,8 @@ Since `IRIS-NG-v2.10.0` a third reaches the internet only when a user asks: *Fil
 *Sync from cve.org* in the [vulnerability catalogue](Vulnerabilities#filling-an-entry-from-cveorg)
 send one GET carrying the CVE id to cve.org's CVE Services API, through the same proxy;
 Server settings → System → *Look up CVEs on cve.org* turns it off.
+[Webhooks](Webhooks) (since `IRIS-NG-v2.46.0`) reach only the addresses a server administrator sets, with the
+events chosen there.
 
 **Passwords** use bcrypt, which generates a per-password salt. As in every bcrypt
 implementation, only the first 72 bytes of a password count (a character outside plain ASCII
@@ -305,6 +316,8 @@ external scan.
 | 2026-12 | Found while moving to Python 3.14: the IMAP mail poller and **Test IMAP** connected over SSL without checking the mail server's certificate or host name, so the mailbox user name and password reached whoever answered on the server's address (outgoing mail was checked) | `IRIS-NG-v2.37.2` |
 | 2026-12 | Found when starting to move the report generator into the tree: a `.docx` report's second rendering pass ran the case content the first pass had printed as template code - a tag in a case field printed its result, merged a `.docx` file from the server's disk into the report, ran a loop or made the report fail, and an email reaches a case through a mail rule and an escalation; a report's Markdown images were fetched from any web address, read from any path on the server or copied from any case's datastore; the case page's Safe Mode buttons sent a parameter the report routes do not read | `IRIS-NG-v2.37.3` |
 | 2026-12 | Found while moving the report's Markdown renderer to mistletoe 1.6.0: it wrote a link's text into the .docx document without escaping it, so a link's text in case content could carry Word markup into a report; an `&` or a `<` in a link's text also broke the document and lost characters elsewhere in it. `scripts/scan_report_links.py` (since `IRIS-NG-v2.43.1`) lists stored case content a report printed that way | `IRIS-NG-v2.42.0` |
+| 2026-12 | Found while building IRIS's own webhooks: the item menus' module entries (`POST /dim/hooks/call`) loaded an IOC or an alert by its number and checked only access to the case named in the request, so full access to one case let a user run a module on another case's IOC, or on an alert they cannot open | `IRIS-NG-v2.46.0` |
+| 2026-12 | Found after a code scanning alert in the webhooks: rendering Markdown on the server took a time growing with the square of the text for a long line of `![` in a text that holds ` =` anywhere (as an image size does) or for many sized images, about 34 seconds for 256 KiB - and an alert's description, which a mail rule fills from an incoming email, is such Markdown | `IRIS-NG-v2.46.2` |
 | 2026-11 | Found while replacing bootstrap-notify: the error toast of the Processing pipelines dialog inserted the server's message and the reply's details as HTML, so markup in them ran; they are shown as text | `IRIS-NG-v2.31.0` |
 
 > **The 2026-08/09 findings are fixed only in `IRIS-NG-v2.0.0` — every released 1.4.x

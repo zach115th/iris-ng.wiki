@@ -62,6 +62,17 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.46.0
+
+One migration, `d5b9e3f7a1c4`. Every existing call answers as before, apart from `POST /dim/hooks/call` below.
+
+| Family | Notes | Page |
+|---|---|---|
+| Webhooks | `/api/v2/manage/webhooks` and the routes under it: webhooks, their deliveries and *Resend*, the preview, *Send test*, *Import* and *Switch over* from the IrisWebHooks module; server administrators only | [Webhooks](Webhooks#api) |
+| Server settings | `instance_url`, IRIS's own address, read and set through `GET` / `PUT /api/v2/manage/webhooks/settings` and Server settings → General | [Webhooks](Webhooks#before-you-start-iriss-address) |
+| `POST /dim/hooks/call` | An IOC or an asset is taken only when it belongs to the request's case (`?cid=`) or to an alert the caller can open, and an alert only when the caller can open it (`alerts_read` and access to its customer); any other item is reported as `Object ID <n> not found` in a `400` reply, beside the items that were queued. A `module_name` of `webhook:<id>` sends the items to that webhook's menu entry | [Webhooks](Webhooks#item-menus) |
+| Module hooks | `on_postload_global_task_delete` carries the deleted task's id (it carried the request's body) | [Architecture](Architecture#module-hooks-fired) |
+
 ## Added in IRIS-NG-v2.45.0
 
 No migration. Every existing call answers as before, apart from the 404s below.

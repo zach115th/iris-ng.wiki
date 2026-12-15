@@ -1503,6 +1503,23 @@ those conditions answered questions about cases and users you cannot see.
 
 ## Modules and webhooks
 
+### A receiver gets every event twice
+
+The IrisWebHooks module (Settings → Modules) and a webhook on Settings → Webhooks both send to it - after *Import* the
+module goes on sending until you switch over, and the webhooks page says so while both are on. *Switch over* turns the
+module off and its copies on in one step; or switch one of the two off ([Webhooks](Webhooks#moving-from-the-iriswebhooks-module)).
+
+### A webhook body's links are null
+
+`url`, `case.url` and `iris.url` are built from IRIS's address, which is empty until a server administrator sets it
+under Settings → Server settings → General. Notification emails carry a path instead of a link for the same reason.
+
+### A webhook asks for its secrets again
+
+Its passwords, tokens, secret headers and signing secret are encrypted with a key derived from `SECRET_KEY`. After
+`SECRET_KEY` changed (set in the configuration, or a database restored on another install) IRIS cannot read them: type
+them again in the webhook's editor ([Webhooks](Webhooks#secrets)).
+
 ### A webhook (or any module) did not run when a case Summary was edited
 
 In every release up to and including `IRIS-NG-v2.4.0` the summary route saves the text and
@@ -2215,6 +2232,7 @@ new total only at the next edit of the case ([#221](https://github.com/zach115th
 
 - Its `trigger_on` must name `on_postload_case_time_update`. A webhook on `all` or `all_update` gets it only once the
   IrisWebHooks configuration has been saved again after the update.
+- On Settings → Webhooks (since `IRIS-NG-v2.46.0`) the event is `case.time_updated`.
 - Saving an entry without changing it fires nothing.
 
 The total is in the body as `total_minutes` ([Analyst Time Tracking](Analyst-Time-Tracking#logged-time-in-webhooks)).
