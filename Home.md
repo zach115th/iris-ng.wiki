@@ -44,6 +44,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Cross-case IOC correlation, cluster narratives | [IOC Correlation](IOC-Correlation) |
 | Per-case graph: typed relations between assets, IOCs and free nodes, data layers, paths, saved views, a Table view, undo, Insights, STIX export | [Knowledge Map](Knowledge-Map) |
 | The Overview page: filters, stages, idle time | [Case Queue](Case-Queue) |
+| The Search page: finding a value across cases, narrowed to the cases you pick | [Search](Search) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |

@@ -62,6 +62,15 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.47.0
+
+No migration. Every existing call answers as before, apart from the refusals below.
+
+| Family | Notes | Page |
+|---|---|---|
+| Search | `POST /search` takes an optional `case_ids`: a list of case numbers, at most 200 (duplicates dropped), that narrows the search to those cases; absent, `null` or `[]` searches every case. A `case_ids` that is not such a list answers `400` with a message, and so does, from an API key, a body that is not a JSON object; no search is logged then. A narrowed search's activity line names its cases | [Search](Search#the-api) |
+| Search | `GET /search/cases?q=`: the cases the Search page's picker offers, under the same permission (`search_across_cases`; legacy envelope) - at most 100 rows of `case_id`, `name`, `customer_name` and `closed`. `q` matches a case's name, SOC ID or customer (`%` and `_` are plain characters there) or its number (`30` or `#30`); that case comes first, then open cases before closed ones, newest first | [Search](Search#the-api) |
+
 ## Added in IRIS-NG-v2.46.0
 
 One migration, `d5b9e3f7a1c4`. Every existing call answers as before, apart from `POST /dim/hooks/call` below.
