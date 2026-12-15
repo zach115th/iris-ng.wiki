@@ -417,16 +417,3 @@ on the old image with stale import caches.
 > **Why pg_dumpall, not pg_upgrade?** `pg_dumpall` produces version-independent
 > SQL — a single dump jumps directly from pg12 to pg17 with no intermediate steps
 > and no need for both pg binaries to be present simultaneously.
-
----
-
-## Private / internal helpers (prefixed `_`)
-
-These are not meant to be run directly — they're imported by other scripts or used for
-one-off debugging:
-
-| Script | Purpose |
-|---|---|
-| `_check_chat_csrf.py` | Verify CSRF token flow for the chat endpoint |
-| `_test_hayabusa_parser.py` | Unit-test the Hayabusa parser against a sample file |
-| `_verify_ai_panel_template.py` | Verify the AI case-summary panel template renders |
