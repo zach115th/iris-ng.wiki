@@ -40,7 +40,7 @@ page:
 | Notifications, preferences, following | `/api/v2/notifications`, `/api/v2/follow` | [Notifications](Notifications) |
 | War rooms (stream, tasks, notes, SitReps, teams, correlation) | `/api/v2/war-rooms` | [War Rooms](War-Rooms) |
 | War-room ICS forms — seed + AI pass (since `IRIS-NG-v2.1.1`); filled FEMA PDF per note (since `IRIS-NG-v2.2.0`) | `/api/v2/war-rooms/<id>/notes/ics`, `/notes/room/<note_id>/ics-pdf` | [ICS Forms](ICS-Forms) |
-| Case header / peek (read-scoped case summaries for the new UI) | `/api/v2/cases/<id>/header`, `/api/v2/cases/<id>/peek` | — |
+| Case header / peek (read-scoped case summaries for the new UI) | `/api/v2/cases/<id>/header`, `/api/v2/cases/<id>/peek`, `/api/v2/cases/<id>/linked-alerts` | [Case Header](Case-Header) |
 
 `/api/v2/correlation/` is **unchanged** — see [IOC Correlation](IOC-Correlation).
 
@@ -61,6 +61,18 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 (and `GET …/cases`) carry a reduced shape — `case_id`, `case_name`, `state_name`, `closed`,
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
+
+## Added in IRIS-NG-v2.48.0
+
+No migration. Every existing call answers as before, apart from the refusals below.
+
+| Family | Notes | Page |
+|---|---|---|
+| Case header | `GET /api/v2/cases/<id>/header` gains `status_id` and `outcome_name` (the case's outcome), `outcomes` (the six as `{id, name}`), `can_edit` (full access to the case), `my_tasks` (`{count, tasks}`: the caller's tasks on the case that are not Done or Canceled, the first 10 as `{id, title}`) and `war_rooms` (`{total, hidden, rooms}`: every room the case is attached to counted, the rooms the caller can open listed as `{id, name, status, severity, archived}`) | [Case Header](Case-Header#the-api) |
+| Case header | `GET /api/v2/cases/<id>/linked-alerts`: read access to the case and the `alerts_read` permission (`403` without it) - `{total, shown_max, visible, hidden, alerts, can_unlink}`, the newest 20 linked alerts of customers the caller can open as `{alert_id, title, source, status, severity, created}`; `can_unlink` = full access to the case and `alerts_write` | [Case Header](Case-Header#the-api) |
+| Search | `GET /search/quick?q=&case_id=`: the top bar's Search box, under `search_across_cases` (legacy envelope). `q` 2 to 200 characters; `case_id` (optional) one case number. `data` = `{q, case_id, per_kind, kinds}`, `kinds` the eight kinds in a fixed order, each `{kind, label, rows, more, failed}` with at most 5 rows of `{id, title, sub, case_id, case_name, href}`; `failed` = that kind ran out of its time. Each call writes an activity line | [Search](Search#the-api) |
+| Cases | A case update (`PUT /api/v2/cases/<id>`, `POST /manage/cases/update/<id>`, the GraphQL case update) refuses a `status_id` (the outcome) that is not one of the six: `400` with a message. Before, any number was stored | [Case Header](Case-Header#outcome) |
+| Access | Now `403` where it was accepted: `PUT /api/v2/cases/<case>/tasks/<task>` with read-only access to the case; `POST /alerts/merge/<id>`, `POST /alerts/unmerge/<id>` and `POST /alerts/batch/merge` without full access to the target case (`POST /api/v2/alert-clusters/<id>/escalate` with `"mode": "merge"` answers `400`, as for its other refusals); and any route that needs full access, for a user whose only access to the case is read-only access to its customer | [Security](Security#security-review-history) |
 
 ## Added in IRIS-NG-v2.47.0
 

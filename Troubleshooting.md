@@ -69,6 +69,19 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### "User not entitled to merge alerts for the case", or a task update answers 403, after IRIS-NG-v2.48.0
+
+Since `IRIS-NG-v2.48.0` merging an alert into a case that exists, unmerging it (the case header's **Unlink**
+included), a batch merge onto an existing case and a cluster's merge need full access to the target case, and
+`PUT /api/v2/cases/<case>/tasks/<task>` needs full access to the task's case ([Security](Security#security-review-history)).
+An account with read-only access to that case, or none, is now refused: `403` with *User not entitled to merge alerts
+for the case*, *User not entitled to unmerge alerts for the case* or *Permission denied*, and `400` with *User not
+entitled to merge into this case* from a cluster. Give the account full access to the case, directly or through its
+group, or have someone who holds it do the merge.
+
+A user whose only access to a case came through its customer, with no access entry of their own for the case, now
+gets what that customer access says: read-only customer access reads the case and no longer changes it.
+
 ### An escalated case carries sector and CERT-XLM tags after IRIS-NG-v2.44.3
 
 Since `IRIS-NG-v2.44.3` a case made by escalating an alert, several alerts or a cluster takes the steps a case made

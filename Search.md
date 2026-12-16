@@ -39,6 +39,22 @@ none picked - the picker reads *All cases* - a search covers every case, as befo
 
 The picker offers the same cases the search covers: every case on the server, as above.
 
+## The Search box in the top bar
+
+*Since `IRIS-NG-v2.48.0`.* Every page's top bar has a **Search** box for those who hold `search_across_cases` (hidden
+on a screen narrower than 992 pixels). **Ctrl + /** (**Cmd + /** on a Mac) jumps to it.
+
+- From two characters it shows up to five matches of each kind - cases, IOCs, assets, timeline events, tasks, notes,
+  evidence and comments - newest first. The arrow keys and Enter open a result.
+- In a case it starts on **In current case**; **Everywhere** covers every case, as this page does - whether or not
+  you can open it.
+- A field matches when it contains the text anywhere, in any letter case; `%` and `_` are plain characters here. A case
+  number (`30` or `#30`) finds that case.
+- **Open in Search** opens this page with the same text, kind and scope (`?q=`, `?kind=`, `?scope=case`), filled in
+  and run.
+- Each search writes one activity line, as this page does. A kind that takes too long to search says so and offers
+  **All results** on this page; the other kinds still show.
+
 ## The API
 
 `POST /search` (legacy envelope; a browser adds `csrf_token` to the body):
@@ -58,4 +74,11 @@ The picker offers the same cases the search covers: every case on the server, as
 at most 100 rows of `case_id`, `name`, `customer_name` and `closed`. `q` matches a case's name, SOC ID or customer (`%`
 and `_` are plain characters here) or its number; without `q`, the cases in the same order.
 
-See also the [API Reference](API-Reference#added-in-iris-ng-v2470).
+`GET /search/quick?q=&case_id=` (since `IRIS-NG-v2.48.0`; the same permission; legacy envelope): the top bar's Search
+box. `q` is 2 to 200 characters; `case_id`, optional, one case number. `data` is `{q, case_id, per_kind, kinds}`:
+`kinds` lists the eight kinds in the order above, each `{kind, label, rows, more, failed}` with at most 5 rows of
+`{id, title, sub, case_id, case_name, href}`; `more` says there are more, `failed` that the kind ran out of its
+time. Each call writes an activity line (*Started a quick search for ...*).
+
+See also the [API Reference](API-Reference#added-in-iris-ng-v2470) and
+[its 2.48.0 rows](API-Reference#added-in-iris-ng-v2480).

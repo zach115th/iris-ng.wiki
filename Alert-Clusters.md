@@ -92,6 +92,9 @@ Since `IRIS-NG-v2.44.3` a cluster's new case takes the customer's sector tags, t
 template's classification as a single alert's does ([Alerts](Alerts#escalating-to-a-case)); a case template that no
 longer exists is refused before anything changes, and the members are marked *Merged* only once the case exists.
 
+Since `IRIS-NG-v2.48.0` a merge into an existing case needs full access to that case; without it the merge is refused
+before anything changes.
+
 ## Notes
 
 - Alerts that match no clustering rule simply stay unclustered; nothing forces

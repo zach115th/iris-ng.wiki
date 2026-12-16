@@ -148,6 +148,12 @@ Since `IRIS-NG-v2.44.3`:
   changes only once its case exists. Before, an escalation could stop half-way and leave an alert *Escalated* or
   *Merged* with no case.
 
+Since `IRIS-NG-v2.48.0` merging an alert into a case that exists - *merge into a case*, **Merge / escalate** onto an
+existing case, a [cluster](Alert-Clusters#escalate-or-merge)'s merge - and unmerging it need full access to that case,
+beside the Alerts write permission and access to the alert's customer. Before, a user denied the case, or allowed
+only to read it, could merge alerts into it. The case's own header lists its linked alerts and unlinks them
+([Case Header](Case-Header#linked-alerts)).
+
 ## Selecting several alerts
 
 **Select** adds a checkbox to every row. The bar that appears offers **Select page**, **Clear**,
