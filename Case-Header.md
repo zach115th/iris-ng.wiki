@@ -2,7 +2,8 @@
 
 The header at the top of every case page carries the case's identity - its name, customer, owner, state and severity.
 Since `IRIS-NG-v2.48.0` it also shows the case's **outcome**, its **linked alerts**, the **war rooms** it is attached to
-and **your open tasks** on it. Each shows only what you may see.
+and **your open tasks** on it, and since `IRIS-NG-v2.49.0` the **suggestions** AI workflows left on it. Each shows
+only what you may see.
 
 ## Outcome
 
@@ -40,9 +41,18 @@ of the case does not learn the name of a room they are not in ([War Rooms](War-R
 *N tasks for you* counts this case's tasks assigned to you that are not Done or Canceled; a task with no status counts.
 Point at it to read the first 10 titles; it opens the Tasks tab.
 
+## Suggestions
+
+*Since `IRIS-NG-v2.49.0`.* **Suggestions · N** counts the open suggestions and questions [AI workflows](AI-Workflows)
+left on the case that you may see - those whose every cited object you can open. It shows while one is open, or while
+AI workflows are switched on with at least one workflow on, and refreshes every minute. It opens the Suggestions panel:
+**Accept**, **Edit and accept** or **Dismiss** a suggestion, answer a question, read the **History**, or **Run
+workflow…** on this case ([AI Workflows](AI-Workflows#suggestions-and-questions)).
+
 ## The API
 
-`GET /api/v2/cases/<id>/header` (read access to the case) carries, since `IRIS-NG-v2.48.0`:
+`GET /api/v2/cases/<id>/header` (read access to the case) carries, since `IRIS-NG-v2.48.0` (the last two since
+`IRIS-NG-v2.49.0`):
 
 | Key | What |
 |---|---|
@@ -51,6 +61,8 @@ Point at it to read the first 10 titles; it opens the Tasks tab.
 | `can_edit` | `true` with full access to the case |
 | `my_tasks` | `{count, tasks}`: your open tasks on the case, the first 10 as `{id, title}` |
 | `war_rooms` | `{total, hidden, rooms}`: the rooms you can open as `{id, name, status, severity, archived}` |
+| `suggestions_open` | The open AI suggestions and questions on the case that you see; `null` when they could not be counted (the chip then stays hidden) |
+| `ai_workflows_active` | `true` while AI workflows are switched on and at least one workflow is on |
 
 `GET /api/v2/cases/<id>/linked-alerts` (read access to the case and the Alerts read permission, `403` without it)
 answers `{total, shown_max, visible, hidden, alerts, can_unlink}`: `alerts` newest first as `{alert_id, title, source,

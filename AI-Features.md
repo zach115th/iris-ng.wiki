@@ -44,7 +44,7 @@ backend can check the writer's work — and the tab gains a **Verify executive s
 (on by default; off keeps the deterministic checks and drops the model verdicts). Since `IRIS-NG-v2.40.0` the
 table has a **Prompts** column - *Default*, or how many of the feature's prompts are customized, linking to them in
 [Custom prompts](#custom-prompts) - and a row for the [IOC deduplication pass](#ioc-deduplication-pass). Since
-`IRIS-NG-v2.43.0` it has a *Relation suggester (Graph tab)* row.
+`IRIS-NG-v2.43.0` it has a *Relation suggester (Graph tab)* row, and since `IRIS-NG-v2.49.0` an *AI workflows (AI steps)* row ([AI workflows](#ai-workflows)).
 
 **Confidence threshold** (since `IRIS-NG-v2.44.3`; before, the field changed nothing): the lowest confidence at which
 an IOC a model found is added without anyone reviewing it first - the IOCs
@@ -179,8 +179,8 @@ When adding a new "reason then compose" feature, add the pairing there.
 features send, grouped like the per-feature backend table: the [executive summary](#executive-case-summary)'s five
 specialists and its writer, the verifier's claim and document passes and the review questions, the
 [chat assistant](#case-scoped-chat-assistant)'s prompt per tab and the follow-up block added to each, and one prompt
-for every other surface - 36 in all (35 before `IRIS-NG-v2.43.0` added the
-[relation suggester](#relation-suggester-graph-tab)). A customized prompt is kept in the database and used from the surface's next
+for every other surface - 37 in all (35 before `IRIS-NG-v2.43.0` added the
+[relation suggester](#relation-suggester-graph-tab), 36 before `IRIS-NG-v2.49.0` added the AI step of [AI workflows](#ai-workflows)). A customized prompt is kept in the database and used from the surface's next
 run, in the app and in the AI worker alike; the shipped prompts stay in the image, so changing one needs no rebuild.
 
 Pick a prompt to edit it. **Compare with the default** shows the shipped text beside the editor (**Copy into the
@@ -721,6 +721,16 @@ server-computed "inputs changed" badge shows in every mode. The budget is 6000 t
 one compact retry when a reasoning model spends it all thinking; a reply that is not the
 contract is an error and is never stored. Endpoints on [API Reference](API-Reference#added-in-iris-ng-v240);
 the generate route carries `/ai/` in its path so nginx applies its ten-minute timeout.
+
+### AI workflows
+
+*(Since `IRIS-NG-v2.49.0`.)* [AI workflows](AI-Workflows) run AI steps of your own. Each sends its instructions and the
+data the workflow read to the backend pinned to *AI workflows (AI steps)* - else the active one - under the system
+prompt *AI step* (`ai_workflow_step`, editable in [Custom prompts](#custom-prompts)), and asks for one JSON reply
+holding the fields the step lists; a reply without them leaves by the step's *error* port and is never used. The data
+goes in marked as untrusted input, so text in an alert or a note that reads like an instruction is not followed. A
+workflow only suggests: what it proposes is done when an analyst accepts it, with that analyst's own access. AI steps
+run on the AI queue at the lowest priority, after analysts' own AI requests, within a token budget per run and per day.
 
 ## Manual override
 

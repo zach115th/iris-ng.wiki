@@ -124,6 +124,10 @@ The tabs are **Overview**, **Investigation** (when an [investigation flow](Inves
 attached), **Assets**, **Cluster**, **IOCs**, **Raw event**, **Timeline**, **Notes**, **Comments** and
 **Graph**. Beside them, Triage, Seen before and Activity summarise the alert.
 
+Since `IRIS-NG-v2.49.0` a **Suggestions** chip and an *AI suggestions* block show the open suggestions and
+questions [AI workflows](AI-Workflows) left on the alert that you may see, and open the same panel as the [case
+header](Case-Header#suggestions)'s. Both show while one is open, or while AI workflows are in use.
+
 The **Cluster** tab lists and counts the cluster's alerts you can see: an alert moved to another customer stays in its
 cluster and shows there only to those who see that customer.
 

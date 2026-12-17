@@ -62,6 +62,20 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.49.0
+
+One migration, `f2c7a9e4b6d1`. New routes and fields only: every existing call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| AI workflows | `GET` / `POST /api/v2/manage/ai-workflows`, `GET` / `PUT` / `DELETE .../<id>`, `PUT .../<id>/switch {is_enabled}`, `GET .../<id>/versions`, `GET .../<id>/versions/<n>`, `POST .../<id>/versions/<n>/restore`, `POST .../<id>/test {entity_type, entity_id, allow_http, allow_notify}`, `GET .../<id>/runs`, `GET .../runs/<run>`, `POST .../runs/<run>/cancel`, `POST .../check {graph, workflow_id}` (the graph's problems, nothing saved), `GET .../vocab`, `GET .../templates`, `GET .../targets`, `GET .../users`, `GET` / `PUT .../settings {enabled, daily_tokens}`: *AI workflows manage* or server administrator (`PUT .../settings` server administrators only) | [AI Workflows](AI-Workflows#the-api) |
+| AI workflows by hand | `GET /api/v2/ai-workflows/manual?entity_type=&entity_id=` (the workflows that run by hand there), `POST /api/v2/ai-workflows/<id>/run {entity_type, entity_id}`: anybody who can open the case or alert | [AI Workflows](AI-Workflows#starting-a-run) |
+| AI suggestions | `GET /api/v2/ai-suggestions?entity_type=&entity_id=&status=&kind=&before=&limit=`, `GET .../count?entity_type=&entity_id=`, `GET .../<id>`, `POST .../<id>/accept {edits}`, `POST .../<id>/dismiss {reason}`, `POST .../<id>/answer {answer}`: anybody signed in, each seeing the suggestions of the cases and alerts they can open; a suggestion decided already answers `409` | [AI Workflows](AI-Workflows#the-api) |
+| Case header | `GET /api/v2/cases/<id>/header` gains `suggestions_open` (the open suggestions and questions the caller sees on the case; `null` when they could not be counted) and `ai_workflows_active` | [Case Header](Case-Header#suggestions) |
+| Conditions | `gt`, `gte`, `lt` and `lte` compare numbers, in cluster rules, investigation flows, webhook conditions and AI workflows | [Webhooks](Webhooks#conditions) |
+| Permissions | A new name in a group's `group_permissions`: `ai_workflows_manage` (`0x8000000`). The Administrators group gets it at the next start; no other group until granted | [AI Workflows](AI-Workflows#before-you-start) |
+| Webhooks | Five events in a new group, AI workflows: `ai_suggestion.created`, `ai_suggestion.accepted`, `ai_suggestion.dismissed`, `ai_suggestion.answered`, `ai_workflow_run.failed`; 161 in all | [Webhooks](Webhooks#events) |
+
 ## Added in IRIS-NG-v2.48.0
 
 No migration. Every existing call answers as before, apart from the refusals below.

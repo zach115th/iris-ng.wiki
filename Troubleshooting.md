@@ -69,6 +69,14 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### AI workflows is not in the Settings menu, or its API answers 403, after IRIS-NG-v2.49.0
+
+[AI workflows](AI-Workflows) (since `IRIS-NG-v2.49.0`) are built by server administrators and the groups given **AI
+workflows manage** (`ai_workflows_manage`). The Administrators group has it; any other group only once you grant it in
+Manage → Groups. Without it Settings → AI has no *AI workflows* entry and `/api/v2/manage/ai-workflows` answers `403`.
+The **AI Suggestions** page and the *Suggestions* chips need no permission: each person sees the suggestions of the
+cases and alerts they can open.
+
 ### "User not entitled to merge alerts for the case", or a task update answers 403, after IRIS-NG-v2.48.0
 
 Since `IRIS-NG-v2.48.0` merging an alert into a case that exists, unmerging it (the case header's **Unlink**
@@ -736,6 +744,11 @@ You are running 1.4.x code against a database that version 2 has already migrate
 v2 migrations are one-way — the choices are completing the upgrade, or restoring the
 pre-upgrade database backup. Full procedure and rollback commands:
 [Upgrading to Version 2](Upgrading-to-Version-2).
+
+The same error appears when a version 2 install goes back to an earlier release after an update that ran a
+migration - for example `IRIS-NG-v2.48.0` on a database that `IRIS-NG-v2.49.0` moved to `f2c7a9e4b6d1`: the earlier
+code does not know the newer revision. Restore the dump taken before the update (`scripts/update.sh` writes one
+into `backups/`) and start the earlier release, or update to the newer release again.
 
 ### `git pull` fails with `Need to specify how to reconcile divergent branches`
 

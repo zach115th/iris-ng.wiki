@@ -35,7 +35,7 @@ delivery and what was delivered and failed in the last 24 hours.
 
 ## Events
 
-156 events in all: the 56 that the module hooks fire, and 100 more for IRIS-NG's own features.
+161 events in all (156 before `IRIS-NG-v2.49.0`): the 56 that the module hooks fire, and 105 more for IRIS-NG's own features.
 
 | Group | Events |
 |---|---|
@@ -50,15 +50,17 @@ delivery and what was delivered and failed in the last 24 hours.
 | Vulnerabilities | `vulnerability.created`, `.updated`, `.deleted`; `vulnerability_finding.created`, `.updated`, `.deleted` |
 | War rooms | 73 events: the room, its members, guests, teams, topics, pinned messages, notes, tasks, timelines, SitReps, attached cases, tracked vulnerabilities, files and chat messages |
 | War-room decisions | `war_room_decision.proposed`, `.edited`, `.voted`, `.approved`, `.rejected`, `.implemented`, `.status_changed`, `.deleted` |
+| AI workflows | `ai_suggestion.created`, `.accepted`, `.dismissed`, `.answered`; `ai_workflow_run.failed` (since `IRIS-NG-v2.49.0`, [AI Workflows](AI-Workflows)) |
 
 The editor lists every event by name with its label. A few rules:
 
 - **An event is sent after its change is saved, once per change.** A change that fails or is rolled back sends nothing.
 - **One action can be two events:** escalating an alert also creates or changes a case. Deleting a case sends one event
   for the case, not one for everything in it.
-- **The 100 new events are not module hooks**: modules do not receive them, and the IrisWebHooks module cannot send
+- **The 105 new events are not module hooks**: modules do not receive them, and the IrisWebHooks module cannot send
   them.
 - **Events added by a later release are never chosen for you**, even on a webhook that has every event of today.
+- **The AI workflows' events never start an [AI workflow](AI-Workflows)**, and a test run's suggestions and failures send none.
 - **`case.time_updated`** is the time entries' event, the hook `on_postload_case_time_update` ([Analyst Time
   Tracking](Analyst-Time-Tracking#logged-time-in-webhooks)).
 
@@ -67,7 +69,7 @@ The editor lists every event by name with its label. A few rules:
 *Only when* narrows the chosen events - only one customer, only high severity, only TLP green. Without conditions every
 chosen event is sent. A condition reads a value of the [event body](#the-event-body) (`customer.name`, `severity`,
 `tlp`, `actor.login`, `case.id`), or with `data.` a field of the object itself; the operators are `eq`, `not`, `in`,
-`not_in`, `like`, `regex` and `exists`, and capitals do not matter to `eq` and `not`. The preview lists every value
+`not_in`, `like`, `regex` and `exists`, and since `IRIS-NG-v2.49.0` `gt`, `gte`, `lt` and `lte`, which compare a number with the value (a text holding a number counts; anything else never matches); capitals do not matter to `eq` and `not`. The preview lists every value
 and says whether the conditions hold.
 
 **A receiver that writes back into IRIS** (an n8n flow updating the case it was told about) makes events of its own.

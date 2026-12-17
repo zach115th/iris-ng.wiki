@@ -45,7 +45,8 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | Per-case graph: typed relations between assets, IOCs and free nodes, data layers, paths, saved views, a Table view, undo, Insights, STIX export | [Knowledge Map](Knowledge-Map) |
 | The Overview page: filters, stages, idle time | [Case Queue](Case-Queue) |
 | The Search page: finding a value across cases, narrowed to the cases you pick | [Search](Search) |
-| The case page's header: outcome, linked alerts, war rooms, your tasks | [Case Header](Case-Header) |
+| The case page's header: outcome, linked alerts, war rooms, your tasks, AI suggestions | [Case Header](Case-Header) |
+| AI workflows: steps that read a case or an alert, ask the AI and leave suggestions an analyst accepts or dismisses | [AI Workflows](AI-Workflows) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |

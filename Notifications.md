@@ -8,9 +8,9 @@ changed in *this case*", and the two coexist in the header.
 
 ## The event catalog
 
-Sixteen events, each individually configurable (the leadership SitRep event since
+Eighteen events, each individually configurable (the leadership SitRep event since
 `IRIS-NG-v2.2.1`; war-room decision approvals and thread replies since `IRIS-NG-v2.10.0`; a failing
-webhook since `IRIS-NG-v2.46.0`):
+webhook since `IRIS-NG-v2.46.0`; the two AI workflow events since `IRIS-NG-v2.49.0`):
 
 | Event | Fires when |
 |---|---|
@@ -29,6 +29,8 @@ webhook since `IRIS-NG-v2.46.0`):
 | A war-room decision awaits your approval | *(since `IRIS-NG-v2.10.0`)* You are named an approver of a [war-room decision](War-Rooms#decisions), when it is proposed or when you are added; the link opens it on the room's Decisions tab |
 | A reply in a war-room thread you follow | *(since `IRIS-NG-v2.10.0`)* Someone replies in a [war-room thread](War-Rooms#the-stream) you follow — you wrote its first message, replied in it, or chose *Follow* — while you are still a member of the room; the link opens the thread. A guest who follows gets the reply by email |
 | A webhook starts failing or works again | *(since `IRIS-NG-v2.46.0`, server administrators)* One of IRIS's own [webhooks](Webhooks#when-a-webhook-starts-failing) fails three deliveries in a row, or one for good, and again when it works again; **in-app and by email by default** |
+| An AI workflow suggests something or asks you | *(since `IRIS-NG-v2.49.0`)* An [AI workflow](AI-Workflows)'s Suggest or Ask an analyst step leaves a suggestion or a question on a case or an alert you can open, and the step is set to tell its owner - you - or its owner and assigned analysts; the link opens the Suggestions panel |
+| A message from an AI workflow | *(since `IRIS-NG-v2.49.0`)* An AI workflow's Notify step names you - as the owner, an assigned analyst or by name - about a case or an alert you can open; it changes no record |
 | Module notification | An installed module emits a notification addressed to you |
 
 A few deliberate semantics:

@@ -90,12 +90,27 @@ they detach ORM objects handed in by `task_hook_wrapper`.
 ### Webhooks
 
 Since `IRIS-NG-v2.46.0` `call_modules_hook` hands every hook to IRIS's own [webhooks](Webhooks)
-(`iris_engine/webhooks/`) before the modules, so a failing module cannot lose the event. The 100 events of IRIS-NG's
-own features (war rooms, decisions, alert clusters, vulnerabilities, case files, asset flags) are not module hooks:
+(`iris_engine/webhooks/`) before the modules, so a failing module cannot lose the event. The 105 events of IRIS-NG's
+own features (war rooms, decisions, alert clusters, vulnerabilities, case files, asset flags, AI workflows) are not module hooks:
 a session listener collects their changes when the session flushes and sends them after the outer commit - never for a
 savepoint, never for a rollback. A delivery is a row in `webhook_delivery`, written on its own connection, sent by
 the worker; a task run every minute sends what is due, takes up what a stopped worker left half-sent and deletes what
 is older than 30 days, so retries survive a restart.
+
+### AI workflows
+
+Since `IRIS-NG-v2.49.0` the same events can start [AI workflows](AI-Workflows) (`iris_engine/ai_workflows/`). Once the
+change is committed, the request that saved it writes the run on a connection of its own, so a run never commits the
+caller's change and a rollback never loses a run for something that was saved; the run is committed without waiting
+for the disk, as alert clustering is, so a database crash can lose the runs of its last moment, never the change
+itself. A start refused by a limit only adds to the workflow's skip counter. A run's state is its row:
+`task_run_workflow` on the `celery` queue steps through the nodes, and an AI step goes to the AI worker's `ai_queue` at
+the lowest priority, after analysts' own AI requests. A task run every minute fires the schedules that are due, wakes
+delays and questions whose time is up, takes up what a stopped worker left - an HTTP request or a notification that
+may have gone out is marked interrupted, never sent twice - and deletes finished runs after 90 days and decided
+suggestions after 365. A workflow writes nothing to a case or an alert: an accepted suggestion runs as the analyst who
+accepts it, through the business functions the pages call (`business/ai_suggestion_actions.py`; the alerts' changes in
+`business/alert_actions.py`, which the alert routes call too).
 
 ## Database migrations
 
