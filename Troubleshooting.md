@@ -69,6 +69,15 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### "give a date as YYYY-MM-DD", or a date filter answers 400, after IRIS-NG-v2.49.1
+
+Python 3.14.11 (`IRIS-NG-v2.49.1`) refuses two date forms that earlier releases read as other dates: eight digits
+followed by more digits (`2026112410`, read as 2026-11-24) and day 0 at 24:00 (`2020-01-00T24:00`). The case
+queue's and a custom dashboard's date filters answer `400` *... give a date as YYYY-MM-DD.*, the alert search `400`
+*A date is YYYY-MM-DD or YYYY-MM-DDTHH:MM (UTC).*, and the API's date and date-time fields refuse them as not
+valid. A saved filter, a link or an API client sending such a date needs it written out (`2026-11-24`); correct
+dates read as before.
+
 ### AI workflows is not in the Settings menu, or its API answers 403, after IRIS-NG-v2.49.0
 
 [AI workflows](AI-Workflows) (since `IRIS-NG-v2.49.0`) are built by server administrators and the groups given **AI

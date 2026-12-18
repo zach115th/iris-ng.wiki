@@ -37,7 +37,9 @@ supported parameter set — **SHA-1, 6 digits, 30-second period**:
 - Authy, 1Password, Bitwarden, KeePassXC, Aegis, and others
 
 Enrolment shows a QR code encoding a standard `otpauth://totp/...` URI, plus the secret
-in text form for apps where you would rather type it in.
+in text form for apps where you would rather type it in. The URI's label is the account's e-mail address; since
+`IRIS-NG-v2.49.1` (pyotp 2.12.5) a `/` in it is written `%2F`, so only an address holding `/` reads differently
+there. The codes are the same.
 
 ---
 

@@ -79,8 +79,8 @@ by page, element by element.
 
 ### Node
 
-The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.14.0-alpine3.24` since
-`IRIS-NG-v2.42.0` (26.13.1 before), named by
+The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.15.0-alpine3.24` since
+`IRIS-NG-v2.49.1` (26.14.0 from `IRIS-NG-v2.42.0`, 26.13.1 before), named by
 its **patch release** on a named Alpine, as the Python stages are - a floating tag such as `node:26-alpine` drifts
 (a build keeps whatever it pulled first). Minor and patch releases still arrive as updates; a major is moved by
 hand, together with the development compose's `new-ui` service, the end-to-end CI job's `node-version` and the
@@ -89,8 +89,9 @@ end-to-end tests' `@types/node`.
 Node is **build-time only** here: it compiles the UI bundle, and the runtime image contains no Node binary. Moving
 from 24 to 26 produced a byte-identical bundle - the same 689 files on Node 24.22.3, 24.23.0 and 26.13.1, and for
 arm64 on 24.23.0 and 26.13.1 - so tracking Current buys nothing. The project moves to the next LTS line
-deliberately. A minor or patch release is checked like any update: 26.13.1 -> 26.14.0 (`IRIS-NG-v2.42.0`) built the same
-interface, file for file, for amd64 and arm64.
+deliberately. A minor or patch release is checked like any update: 26.13.1 -> 26.14.0 (`IRIS-NG-v2.42.0`) and
+26.14.0 -> 26.15.0 (`IRIS-NG-v2.49.1`, a security release) each built the same interface, file for
+file, for amd64 and arm64.
 
 Odd-numbered majors up to 25 were "Current" for about six months and reached end of life without ever becoming
 LTS - Node 25 was already past end of life when an automated bump first proposed it. Node's release schedule gives
@@ -98,11 +99,16 @@ LTS - Node 25 was already past end of life when an automated bump first proposed
 
 ### Python
 
-The app image runs Python 3.14 since `IRIS-NG-v2.36.0` (3.12 before): `python:3.14.10-slim-trixie`, with its
-build stage on `python:3.14.10-trixie`. Both stages name the same **patch release**, so a rebuild gets the same
+The app image runs Python 3.14 since `IRIS-NG-v2.36.0` (3.12 before): `python:3.14.11-slim-trixie` since
+`IRIS-NG-v2.49.1` (3.14.10 before), with its build stage on `python:3.14.11-trixie`. Both stages name the same **patch release**, so a rebuild gets the same
 interpreter - a minor tag such as `python:3.14` drifts (a build keeps whatever it pulled first), and the Python
 environment built in the first stage must run on the interpreter of the second. Patch releases still arrive as
-updates, for both stages at once.
+updates, for both stages at once. 3.14.11 (`IRIS-NG-v2.49.1`) left the installed packages, the application code and
+the static files as they were; a run of 435 standard-library cases inside both images (dates, HTTP framing,
+cookies, the bundled OpenSSL, expat, sqlite and zlib) differed in exactly the 27 its release notes describe, and in
+none between two runs of the same image. Two of its changes reach IRIS: two misread date forms are refused
+([Troubleshooting](Troubleshooting#give-a-date-as-yyyy-mm-dd-or-a-date-filter-answers-400-after-iris-ng-v2491)),
+and a malformed Content-Length from a server IRIS calls fails the request.
 
 A new minor version (3.15, ...) is an interpreter upgrade, not a tag bump: the vendored report generator and
 wheels below are exercised only when the app boots and builds a report, compiled extensions need wheels for the
@@ -404,7 +410,10 @@ out the same again, ICS 204 byte for byte. 7.1.1 (`IRIS-NG-v2.16.0`) closes five
 (`IRIS-NG-v2.33.1`) three more; under 7.2.0 the seven forms came out the same, every field value, page
 and widget count, byte size and log line. 7.3.1 (`IRIS-NG-v2.44.4`) closes two more, which 7.3.0, the version proposed, still
 had; it draws the fields' text a little differently (the files grow by a few bytes), so the pages were also compared as
-images: all 14 came out the same, pixel for pixel.
+images: all 14 came out the same, pixel for pixel. 7.4.1 (`IRIS-NG-v2.49.1`) closes one more
+(memory use while decoding a crafted ASCII85 stream), which 7.4.0, the version proposed, still had; filling the forms
+decodes no ASCII85 or LZW stream and never reaches the changed measuring of multi-line fields, and the seven forms
+came out the same, every field value, page and widget count and byte size.
 
 **Dependency scanners read manifests, not images.** Until `IRIS-NG-v2.8.4` the image carried
 idna 3.3, with two denial-of-service advisories against it, and no alert ever named it: the
@@ -600,7 +609,11 @@ The distinction is not obvious from the advisory, and it cuts both ways:
   block. The sanitiser's output over 46 payloads is the same under both versions. 18.4.0 (`IRIS-NG-v2.42.0`) is a
   bug-fix release: a numbered item quoted inside a list item, followed by a continuation line, made 18.3.0 throw, so
   the Markdown failed to render. Of marked's 15 new fixtures 12 differ under 18.3.0 (one of them throws) and all 15 match
-  under 18.4.0, and 16,773 note texts render the same under both versions.
+  under 18.4.0, and 16,773 note texts render the same under both versions. 18.4.1 (`IRIS-NG-v2.49.1`) is parser fixes: notes shaped as
+IRIS's render the same, and seven edge cases change - an autolink holding Unicode whitespace, a list continued by an
+HTML line, text directly after a letter no longer autolinked, indented text after a link definition, a non-breaking
+space kept in a table cell, a link title with an unescaped `(`, and `#` followed by a non-breaking space no longer a
+heading.
 - `ace-builds` (the editor behind notes, the case summary, descriptions, comments and the
   alert filters) is copied as a whole directory, so one bump changes dozens of shipped files —
   65 in `IRIS-NG-v2.8.3`, six of them new language modes. The control: nothing outside the ace
