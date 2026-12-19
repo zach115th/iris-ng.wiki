@@ -231,19 +231,25 @@ On the page, since `IRIS-NG-v2.50.0`:
 
 - **Tabs:** *To review* (the open suggestions and questions and, for those who build workflows, the dry runs), *Open*,
   *Dry runs* (only for those who build workflows: what test runs left, read-only - a dry run is never accepted and goes
-  with its run), *Accepted*, *Dismissed*, *Expired* and *All*.
-- **Filters:** the workflow, cases or alerts, the severity, and *Addressed to me* (the cases you own or are on the
-  team of, the alerts you own); **Reset** clears them, and a line says how many are shown.
+  with its run), *Accepted*, *Dismissed*, *Expired* and *All*. Since `IRIS-NG-v2.50.1` a builder sees the dry runs of
+  the workflows they may open only ([Who sees one](#who-sees-one)).
+- **Filters:** the workflow (those of the suggestions listed and, for a builder, the workflows they may open - every
+  workflow before `IRIS-NG-v2.50.1`), cases or alerts, the severity, and *Addressed to me* (the cases you own or are
+  on the team of, the alerts you own); **Reset** clears them, and a line says how many are shown.
 - **Rows** unfold into the reason, the actions or the question, and what each action did; those who build workflows
-  get a **Why?** link to the run that made it. A link to one (`/suggestions?suggestion=<id>`) unfolds and outlines it,
-  on any tab.
+  get a **Why?** link to the run that made it when they may open its workflow (since `IRIS-NG-v2.50.1`). A link to
+  one (`/suggestions?suggestion=<id>`) unfolds and outlines it, on any tab.
+- **While AI workflows are switched off** a note at the top says so: nothing new is suggested until a server
+  administrator switches them on again in Server settings → AI ([the switch](#the-switch-and-the-daily-budget); a
+  link for a server administrator since `IRIS-NG-v2.50.1`), and what is listed can still be decided.
 
 ### Who sees one
 
 Anybody who can open its case (read or full access) or its alert (the **Alerts read** permission and the alert's
 customer), and every object it cites - a case, an asset or an IOC through its case, a war room by those who can open it. A cited
 object you cannot open, or one that is gone, hides the suggestion. Guests never see one. A dry run is seen only by
-those who build workflows, when they can open what it is about and everything it cites.
+those who build workflows and may open its workflow ([Who may do what](#who-may-do-what); every builder before
+`IRIS-NG-v2.50.1`), when they can open what it is about and everything it cites.
 
 ### Accepting
 
@@ -328,14 +334,15 @@ Suggestions - anybody signed in, each seeing those of the cases and alerts they 
 
 | Route | What |
 |---|---|
-| `GET /api/v2/ai-suggestions?entity_type=&entity_id=&status=&kind=&about=&workflow_id=&severity=&mine=&before=&limit=` | Newest first, `{suggestions, next_before, manager}` (`manager`: whether you build workflows). `status` is `open` (the default), `decided`, `all`, `review` (the open ones and, for somebody who builds workflows, the dry runs), one status, or several separated by commas - `test` (the dry runs) only for those who build workflows, `403` for others; `kind` is `action` or `question`, `about` `case` or `alert`, `mine=1` your own cases and alerts |
+| `GET /api/v2/ai-suggestions?entity_type=&entity_id=&status=&kind=&about=&workflow_id=&severity=&mine=&before=&limit=` | Newest first, `{suggestions, next_before, manager}` (`manager`: whether you build workflows). `status` is `open` (the default), `decided`, `all`, `review` (the open ones and, for somebody who builds workflows, the dry runs of the workflows they may open), one status, or several separated by commas - `test` (the dry runs of the workflows they may open) only for those who build workflows, `403` for others; `kind` is `action` or `question`, `about` `case` or `alert`, `mine=1` your own cases and alerts |
 | `GET /api/v2/ai-suggestions/count?entity_type=&entity_id=` | The open ones on a case or an alert: `{open, actions, questions, workflows_active}` |
-| `GET /api/v2/ai-suggestions/<id>` | One suggestion (a dry run's to somebody who builds workflows and can open what it is about and cites) |
+| `GET /api/v2/ai-suggestions/<id>` | One suggestion (a dry run's to somebody who builds workflows, may open its workflow and can open what it is about and cites) |
 | `POST .../<id>/accept {edits, skip}` | Does its actions as the caller; `edits` is optional, a list with one entry per action - `null` or the values to change; `skip` the places of the actions to leave out (0 = the first; at least one is left to run) |
 | `POST .../<id>/dismiss {reason}` | Dismisses it |
 | `POST .../<id>/answer {answer}` | Answers a question: `answer` holds a value per form field |
 
-A suggestion decided already answers `409`. `GET /api/v2/cases/<id>/header` carries `suggestions_open` and
+Each suggestion in a reply carries `run_open`: `true` when you may open the run that made it (since
+`IRIS-NG-v2.50.1`). A suggestion decided already answers `409`. `GET /api/v2/cases/<id>/header` carries `suggestions_open` and
 `ai_workflows_active` ([Case Header](Case-Header#the-api)).
 
 ## Troubleshooting
@@ -354,3 +361,7 @@ A suggestion decided already answers `409`. `GET /api/v2/cases/<id>/header` carr
 - **Run offers a test run only:** the dialog says why - workflows are switched off, the workflow is off, or its trigger
   does not let it be run by hand.
 - **Nobody sees a suggestion:** it needs readers of its case or alert who can also open every object it cites.
+- **A dry run, a workflow in the filter or a Why? link is missing on the Suggestions page:** since
+  `IRIS-NG-v2.50.1` a builder sees a dry run and a Why? link only for the workflows they may open, and the filter
+  offers those workflows besides the workflows of the suggestions listed - its owner shares it ([Who may do
+  what](#who-may-do-what)).

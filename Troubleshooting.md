@@ -69,6 +69,17 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### Dry runs or workflows are missing from the Suggestions page after IRIS-NG-v2.50.1
+
+Since `IRIS-NG-v2.50.1` the [Suggestions page](AI-Workflows#suggestions-and-questions) follows workflow sharing:
+somebody who builds workflows sees the dry runs and the **Why?** links of the workflows they may open only - their
+own, those open to every builder and those shared with one of their groups - and the Workflow filter offers them
+those workflows besides the workflows of the suggestions listed. Before, every builder saw all of these for every
+workflow. The workflow's owner or a server administrator shares it
+(**Share** on the Workflows page; [Who may do what](AI-Workflows#who-may-do-what)), and a server administrator sees
+every one. Open suggestions are unchanged, their workflow's name included. Through the API such a dry run answers
+`404`.
+
 ### A workflow can no longer be switched, filed or deleted, or answers 403 or 404, after IRIS-NG-v2.50.0
 
 Since `IRIS-NG-v2.50.0` every [AI workflow](AI-Workflows#who-may-do-what) has an owner. The update made each

@@ -62,6 +62,14 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.50.1
+
+No migration. One new field; the row marked **Changed** lists what answers differently.
+
+| Family | Notes | Page |
+|---|---|---|
+| AI suggestions | Every suggestion in the replies of `GET /api/v2/ai-suggestions`, `GET .../<id>` and `POST .../<id>/accept`, `.../dismiss` and `.../answer` carries `run_open`: `true` when the caller may open the run that made it (they build workflows and may open its workflow). **Changed:** for somebody who is not a server administrator, `status=test` and `status=review` leave out the dry runs of workflows they may not open (they may open their own, those open to every builder and those shared with one of their groups), and `GET .../<id>` and `POST .../<id>/answer` answer `404` for such a dry run | [AI Workflows](AI-Workflows#the-api) |
+
 ## Added in IRIS-NG-v2.50.0
 
 One migration, `a6d3f9c2e7b5`. New routes and fields; the two rows marked **Changed** list what answers differently.
