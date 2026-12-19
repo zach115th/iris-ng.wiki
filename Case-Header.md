@@ -47,7 +47,9 @@ Point at it to read the first 10 titles; it opens the Tasks tab.
 left on the case that you may see - those whose every cited object you can open. It shows while one is open, or while
 AI workflows are switched on with at least one workflow on, and refreshes every minute. It opens the Suggestions panel:
 **Accept**, **Edit and accept** or **Dismiss** a suggestion, answer a question, read the **History**, or **Run
-workflow…** on this case ([AI Workflows](AI-Workflows#suggestions-and-questions)).
+workflow…** on this case ([AI Workflows](AI-Workflows#suggestions-and-questions)). Since `IRIS-NG-v2.50.0`
+**Accept** asks first, listing what will run with a tick box for each action of a bundle, and **Dismiss** asks for
+an optional reason.
 
 ## The API
 

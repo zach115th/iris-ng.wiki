@@ -110,7 +110,7 @@ checkout's own release, so the compose files and the images always match.
 
 ```bash
 git clone https://github.com/zach115th/iris-ng.git && cd iris-ng
-git checkout IRIS-NG-v2.49.1
+git checkout IRIS-NG-v2.50.0
 bash scripts/generate_dev_certs.sh
 cp .env.model .env    # set the passwords and secrets; leave the *_IMAGE_* lines commented
 docker compose pull && docker compose up -d

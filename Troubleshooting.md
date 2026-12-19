@@ -69,6 +69,18 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### A workflow can no longer be switched, filed or deleted, or answers 403 or 404, after IRIS-NG-v2.50.0
+
+Since `IRIS-NG-v2.50.0` every [AI workflow](AI-Workflows#who-may-do-what) has an owner. The update made each
+workflow's maker its owner and left it open to every builder to view, test and edit as before; switching it on or
+off, filing it under a category, changing its limits, sharing, publishing and deleting it are now its owner's or a
+server administrator's (a server administrator's alone when its maker's account is gone). For anybody else the page
+offers none of these, and the API answers `403` naming what only the owner changes. The owner shares a workflow with
+every builder or with groups, to view or to edit, and a server administrator can hand it to another builder
+(**Share**). A workflow made since is its owner's alone: another builder does not see it, and the API answers `404`
+for it, until it is shared. The switch for every workflow and the daily AI token budget are no longer on the
+Workflows page: they are the *Workflows* card of **Settings → AI backends**.
+
 ### "give a date as YYYY-MM-DD", or a date filter answers 400, after IRIS-NG-v2.49.1
 
 Python 3.14.11 (`IRIS-NG-v2.49.1`) refuses two date forms that earlier releases read as other dates: eight digits
@@ -82,9 +94,9 @@ dates read as before.
 
 [AI workflows](AI-Workflows) (since `IRIS-NG-v2.49.0`) are built by server administrators and the groups given **AI
 workflows manage** (`ai_workflows_manage`). The Administrators group has it; any other group only once you grant it in
-Manage → Groups. Without it Settings → AI has no *AI workflows* entry and `/api/v2/manage/ai-workflows` answers `403`.
-The **AI Suggestions** page and the *Suggestions* chips need no permission: each person sees the suggestions of the
-cases and alerts they can open.
+Manage → Groups. Without it Settings → AI has no *AI workflows* entry (*Workflows* since `IRIS-NG-v2.50.0`) and
+`/api/v2/manage/ai-workflows` answers `403`. The **AI Suggestions** page (*Suggestions* since `IRIS-NG-v2.50.0`) and
+the *Suggestions* chips need no permission: each person sees the suggestions of the cases and alerts they can open.
 
 ### "User not entitled to merge alerts for the case", or a task update answers 403, after IRIS-NG-v2.48.0
 

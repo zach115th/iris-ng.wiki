@@ -62,6 +62,19 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.50.0
+
+One migration, `a6d3f9c2e7b5`. New routes and fields; the two rows marked **Changed** list what answers differently.
+
+| Family | Notes | Page |
+|---|---|---|
+| AI workflows: runs | `GET /api/v2/manage/ai-workflows/runs?workflow_id=&status=&entity_type=&entity_id=&before=&limit=`: every run of the workflows the caller may open, newest first | [AI Workflows](AI-Workflows#runs) |
+| AI workflows: sharing | `GET` / `PUT /api/v2/manage/ai-workflows/<id>/sharing {owner_id, builders, groups}` - `builders` is `none`, `view` or `edit`, `groups` at most 50 `{id, can_edit}`, `owner_id` a server administrator's to change, to an active user who builds workflows: the workflow's owner or a server administrator | [AI Workflows](AI-Workflows#who-may-do-what) |
+| AI workflows: categories | `GET` / `POST .../categories {name}`, `PUT` / `DELETE .../categories/<id>`: any builder; `PUT .../<id>/category {category_id}` (`null` = uncategorised): the owner or a server administrator | [AI Workflows](AI-Workflows#categories) |
+| AI workflows: the library | `GET .../library`, `GET .../library/<id>` (an entry's file, without HTTP secrets): any builder; `POST .../<id>/publish {name, description, category}` (`201`, or `200` when it replaces the workflow's entry): the owner or a server administrator; `DELETE .../library/<id>`: the entry's publisher or a server administrator | [AI Workflows](AI-Workflows#the-library) |
+| AI workflows: fields and access | A workflow in a reply carries `owner_id`, `owner`, `builders_access`, `shares`, `category_id`, `published_id` and the caller's `access` (`view`, `edit` or `manage`); `GET /api/v2/manage/ai-workflows` also carries `categories`. **Changed:** for somebody who is not a server administrator, a workflow they may not open is left out of the lists and answers `404`, and a change their level does not allow - an owner-only field (`is_enabled`, `category_id`, `runs_per_hour`, `tokens_per_run`, `dedup_minutes`, `skip_while_active`), switching, deleting, publishing or sharing - answers `403` naming it | [AI Workflows](AI-Workflows#the-api) |
+| AI suggestions | `status` takes several values separated by commas, and `review` (the open ones and, for somebody who builds workflows, the dry runs); new filters `about` (`case` or `alert`), `workflow_id`, `severity` and `mine=1`; the list's reply carries `manager`; `GET .../<id>` answers a dry run's suggestion to somebody who builds workflows and can open what it is about and cites; `POST .../<id>/accept {edits, skip}` - `skip`, the places of the actions to leave out (0 = the first; at least one left), each `skipped` in the results and in the `ai_suggestion.accepted` webhook body. **Changed:** `status=test` answers `403` to anybody who does not build workflows (`400` before), and a wrong `about`, `workflow_id`, `severity` or `mine` answers `400` | [AI Workflows](AI-Workflows#the-api) |
+
 ## Added in IRIS-NG-v2.49.0
 
 One migration, `f2c7a9e4b6d1`. New routes and fields only: every existing call answers as before.

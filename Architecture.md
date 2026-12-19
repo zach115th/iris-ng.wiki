@@ -110,7 +110,11 @@ delays and questions whose time is up, takes up what a stopped worker left - an 
 may have gone out is marked interrupted, never sent twice - and deletes finished runs after 90 days and decided
 suggestions after 365. A workflow writes nothing to a case or an alert: an accepted suggestion runs as the analyst who
 accepts it, through the business functions the pages call (`business/ai_suggestion_actions.py`; the alerts' changes in
-`business/alert_actions.py`, which the alert routes call too).
+`business/alert_actions.py`, which the alert routes call too). Since `IRIS-NG-v2.50.0` who may open, change or
+manage a workflow is decided per workflow (`business/ai_workflow_access.py`: its owner, what every builder may do,
+the groups it is shared with); the list leaves out by that level the workflows nobody shared with a builder, and the
+Runs page and the category counts leave them out in SQL by the same rule. What a workflow does by itself does not
+depend on it.
 
 ## Database migrations
 

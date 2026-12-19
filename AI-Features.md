@@ -731,6 +731,8 @@ holding the fields the step lists; a reply without them leaves by the step's *er
 goes in marked as untrusted input, so text in an alert or a note that reads like an instruction is not followed. A
 workflow only suggests: what it proposes is done when an analyst accepts it, with that analyst's own access. AI steps
 run on the AI queue at the lowest priority, after analysts' own AI requests, within a token budget per run and per day.
+Since `IRIS-NG-v2.50.0` the switch for every workflow and their daily token budget are the *Workflows* card of
+Settings → AI backends ([AI Workflows](AI-Workflows#the-switch-and-the-daily-budget)).
 
 ## Manual override
 
