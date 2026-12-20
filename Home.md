@@ -46,7 +46,7 @@ Everything documented in this wiki is the **Community Edition** — free and ope
 | The Overview page: filters, stages, idle time | [Case Queue](Case-Queue) |
 | The Search page: finding a value across cases, narrowed to the cases you pick | [Search](Search) |
 | The case page's header: outcome, linked alerts, war rooms, your tasks, AI suggestions | [Case Header](Case-Header) |
-| AI workflows: steps that read a case or an alert, ask the AI and leave suggestions an analyst accepts or dismisses | [AI Workflows](AI-Workflows) |
+| AI workflows: steps that read a case or an alert, ask the AI and leave suggestions an analyst accepts or dismisses; a keystore for the API keys they and webhooks use | [AI Workflows](AI-Workflows) |
 | Case states, closing and reopening, the reviewer requirement | [Case Lifecycle](Case-Lifecycle) |
 | Who created an object, and its recorded lifecycle | [Object History](Object-History) |
 | Per-case updates bell, read watermarks | [Case Notifications](Case-Notifications) |

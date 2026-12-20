@@ -78,7 +78,8 @@ read each step, then **Save**.
 
 **Publish** (on a row: the owner or a server administrator) puts the workflow as saved into the library, under a name,
 a description and one of those categories; publishing it again replaces its entry with the workflow as saved then. An
-entry never carries an HTTP request's password or secret header values: whoever adds it enters them again. Every
+entry never carries an HTTP request's password or secret header values: whoever adds it enters them again (a
+[keystore](#the-keystore) reference stays: it names an entry, never holds a value). Every
 builder reads every entry, whether the workflow itself is shared with them or not. An entry is replaced or removed
 (**Unpublish**, **Remove from the library**) by its publisher or a server administrator, and stays after its workflow
 is deleted. Two entries never share a name, nor an entry and a built-in template; the library holds up to 200.
@@ -100,7 +101,8 @@ group without the permission opens nothing. A new workflow is its owner's alone 
 
 A workflow nobody shared with you is left out of the list, the Runs page and the category counts. What a workflow
 does by itself - started by an event, a schedule or another workflow - and a run an analyst starts from a case or an
-alert do not depend on any of this.
+alert do not depend on any of this. Since `IRIS-NG-v2.51.0` the keystore entries a workflow reads are its
+owner's, and only its owner adds one to it ([The keystore](#the-keystore)).
 
 ## The editor
 
@@ -125,8 +127,9 @@ server administrator's); and **Settings**, **Canvas**, **Versions**, **Runs**, *
   new version.
 - **JSON:** the workflow as text - its name, settings and graph - to copy, or to change and **Apply**: IRIS checks it
   first, Undo takes an Apply back, and nothing is saved until **Save**. A saved secret shows as its mask, which keeps it.
-- **Export / Import:** a workflow as a file. Secrets are never exported, and an imported workflow opens unsaved and
-  switched off.
+- **Export / Import:** a workflow as a file. Secrets are never exported - a password or secret header that holds
+  a `{{ key('NAME') }}` reference is left empty too, while one in the address, a plain header or the body is kept
+  -, and an imported workflow opens unsaved and switched off.
 
 A graph holds up to 200 steps and 400 connections, and has no cycles, so every run ends. There is no step that runs
 code of your own.
@@ -143,14 +146,15 @@ code of your own.
 | Set variables | Up to 30 named values (text, number or JSON) from templates, read later as `vars.<name>` | next |
 | Suggest | Leaves a suggestion: a title, a reason, a confidence, a severity and up to 10 [actions](#what-a-suggestion-can-do), optionally only when a condition holds. It tells the owner (the default), the owner and the assigned analysts, or nobody | next |
 | Ask an analyst | Puts a question with a form of up to 30 fields (text, one of a list, yes / no, number) on the case or alert and waits - 24 hours by default, 1 hour to 7 days | answered / timed out |
-| HTTP request | Calls a web address of yours, for example a lookup service, with up to 20 headers and a body; later steps read `nodes.<id>.output.status`, `.json` and `.reply`. Redirects are not followed, link-local addresses and cloud metadata services are refused, and it waits 30 seconds at most. A password, token or secret header is stored sealed and never shown again | ok / failed |
+| HTTP request | Calls a web address of yours, for example a lookup service, with up to 20 headers and a body; later steps read `nodes.<id>.output.status`, `.json` and `.reply`. Redirects are not followed, link-local addresses and cloud metadata services are refused, and it waits 30 seconds at most. A password, token or secret header is stored sealed and never shown again; it may name a [keystore](#the-keystore) entry instead, `{{ key('NAME') }}`, as may the address, a header or the body | ok / failed |
 | Notify | A message about the case or alert on the bell, and by email as each person chose, to its owner, its assigned analysts or up to 20 people you name - only those who can open it. It changes no record | next |
 | Delay | Waits 1 minute to 7 days | next |
 | Run workflow | Starts another workflow on the same case or alert, at most two deep; that workflow must allow it (*Another workflow can run it*) and be switched on | next |
 | Stop | Ends the run, as succeeded or as failed | - |
 | Note | A comment on the canvas; never run | - |
 
-Text in a step is a template over `trigger`, `entity`, `nodes.<id>.output` and `vars`. An AI step's reply that does not
+Text in a step is a template over `trigger`, `entity`, `nodes.<id>.output` and `vars`; `{{ key('NAME') }}`
+reads a plain [keystore](#the-keystore) entry. An AI step's reply that does not
 hold the fields it lists, and an HTTP request answered other than 2xx, leave by *error* / *failed*; a run whose graph
 connects nothing there fails at that step.
 
@@ -183,6 +187,56 @@ token budget. A start they refuse writes no run: it adds to the workflow's *Skip
 
 Every run also stops at 50 steps run, 10 AI steps and one hour of work (waits do not count), and leaves at most 5
 suggestions and questions.
+
+## The keystore
+
+*Since `IRIS-NG-v2.51.0`.* **Settings → AI → Keystore** (`/manage/ai-keystore`) keeps API keys and other values
+that workflows and [webhooks](Webhooks#secrets) read by name: write `{{ key('NAME') }}` where the value goes, and
+IRIS fills it in when the step runs. The page is open to everybody who builds workflows and to server
+administrators.
+
+- **An entry** has a name (A-Z, 0-9 and _, up to 64 characters), a value (up to 8,192 characters), a description
+  and a *Secret* switch. A secret's value is stored encrypted and never shown again: the list says only that it is
+  set, and an edit that leaves the value empty keeps it. A plain entry may be made secret, never the other way
+  round; the name and the scope stay as they were made. **Copy key()** copies the reference, and the list shows
+  when a step or a webhook last used each entry. The keystore holds up to 2,000 entries.
+- **Personal entries** are their maker's: only the workflows they own read them, and only they or a server
+  administrator change or delete them.
+- **Shared entries** are a server administrator's: every webhook reads them, and every workflow (*Every workflow*)
+  or only the workflows whose owner is in one of the groups the entry names (up to 50). A shared secret must name
+  the hosts it may be sent to.
+- **Allowed hosts** (up to 50, one per line): `example.org`, or `*.example.org` for every host below it (not
+  `example.org` itself). An entry that names hosts is sent to no other.
+- **Who sees what:** a server administrator sees every entry; anybody else sees their own entries and the shared
+  ones their workflows may read. When their own entry and a shared one have the same name, their workflows read
+  their own, and the list marks the shared one. A secret's value reaches nobody, through the API either.
+
+**Where `{{ key('NAME') }}` works** - written as the whole of a `{{ }}`, nothing else inside it:
+
+- A **secret** entry only in an HTTP request step: as the whole of its password, token or a secret header, or
+  inside its address, a header or its body.
+- A **plain** entry in any template of any step.
+
+When you save, a step naming a missing entry, or an HTTP request to a host its entry does not allow, is marked, and
+the workflow cannot be switched on until that is fixed; a secret anywhere but an HTTP request is refused. Each
+request checks again before it is sent: when the check fails, the step fails, says why, and nothing is sent. The
+value is masked in the run's steps, in the address too. A secret shorter than four characters is sent but not
+masked.
+
+**Whose keystore a workflow reads:** its owner's, once the owner has saved it or switched it on - the owner's
+personal entry first, then a shared one the owner's groups allow. So:
+
+- Anybody else who may edit it, a server administrator too, cannot add a `key()` reference to it, send an HTTP
+  request that reads one to another scheme or host, or stop such a request checking its receiver's certificate:
+  the save answers `403`.
+- A workflow handed to a new owner (**Share**) reads no entry until that owner saves it or switches it on, and one
+  that was switched on and reads entries is switched off as it changes hands.
+- The library keeps a `key()` reference - a name, never a value -, in a password or secret header too, so a
+  workflow added from it reads the keystore of whoever adds it. Export and **Duplicate** keep one in an address, a
+  plain header or a body, but leave a password or secret header that holds one empty, as they leave every secret: type
+  `{{ key('NAME') }}` there again. A copy reads the keystore of whoever owns the copy.
+- A server administrator can change a shared entry's allowed hosts: whoever holds that role decides where a shared
+  secret may go.
 
 ## Running one from the page
 
@@ -314,7 +368,7 @@ answers `404`, and a change your level does not allow answers `403` naming it.
 | `POST .../<id>/test {entity_type, entity_id, allow_http, allow_notify}` | A test run | view |
 | `GET .../<id>/runs?status=&before=&limit=`, `GET .../runs?workflow_id=&status=&entity_type=&entity_id=&before=&limit=`, `GET .../runs/<run>` | Its runs; every run of the workflows you may open; one run | view |
 | `POST .../runs/<run>/cancel` | Cancels a run | edit |
-| `GET` / `PUT .../<id>/sharing {owner_id, builders, groups}` | Who may open it: `builders` is `none`, `view` or `edit`, `groups` at most 50 `{id, can_edit}`; `owner_id` only a server administrator changes, to an active user who builds workflows | owner |
+| `GET` / `PUT .../<id>/sharing {owner_id, builders, groups}` | Who may open it: `builders` is `none`, `view` or `edit`, `groups` at most 50 `{id, can_edit}`; `owner_id` only a server administrator changes, to an active user who builds workflows (`switched_off` in the reply: the change switched off a workflow that reads the keystore) | owner |
 | `GET` / `POST .../categories {name}`, `PUT` / `DELETE .../categories/<id>` | The categories | any builder |
 | `PUT .../<id>/category {category_id}` | Files it (`null` = uncategorised) | owner |
 | `GET .../library`, `GET .../library/<id>` | The library; one entry's file, without HTTP secrets | any builder |
@@ -326,6 +380,18 @@ answers `404`, and a change your level does not allow answers `403` naming it.
 
 *Owner* is the workflow's owner or a server administrator. A workflow in a reply carries `owner_id`, `owner`,
 `builders_access`, `shares`, `category_id`, `published_id` and your `access` (`view`, `edit` or `manage`).
+
+The keystore (*AI workflows manage* or server administrator; [The keystore](#the-keystore)):
+
+| Route | What |
+|---|---|
+| `GET /api/v2/manage/ai-keystore` | The entries you may see, `{entries, can_share, groups, limits}` |
+| `POST /api/v2/manage/ai-keystore {name, value, is_secret, description, scope, every_workflow, groups, allowed_hosts}` | A new entry (`201`); `scope` `shared`, `every_workflow` and `groups` a server administrator's |
+| `GET` / `PUT` / `DELETE /api/v2/manage/ai-keystore/<id>` | One entry; a change (`name` and `scope` stay, an empty `value` keeps a secret); deleting it - its owner's or a server administrator's, a shared one a server administrator's |
+
+An entry in a reply carries `is_secret`, `value` (`null` for a secret, with `value_set`), `scope`, `owner`,
+`every_workflow`, `groups`, `allowed_hosts`, `last_used_at`, `can_edit` and `shadowed` (a shared entry your own
+entry of the same name is read before).
 
 Running one by hand needs access to the case or alert: `GET /api/v2/ai-workflows/manual?entity_type=&entity_id=` lists
 the workflows that run by hand there, and `POST /api/v2/ai-workflows/<id>/run {entity_type, entity_id}` starts one.
@@ -365,3 +431,15 @@ Each suggestion in a reply carries `run_open`: `true` when you may open the run 
   `IRIS-NG-v2.50.1` a builder sees a dry run and a Why? link only for the workflows they may open, and the filter
   offers those workflows besides the workflows of the suggestions listed - its owner shares it ([Who may do
   what](#who-may-do-what)).
+- **"No keystore entry NAME that this workflow may use":** the workflow's owner has no personal entry of that
+  name and no shared entry allows them - add one, or ask a server administrator to share it with one of the
+  owner's groups ([The keystore](#the-keystore)).
+- **"The keystore entry NAME may not be sent to" a host:** the entry's allowed hosts leave the request's host
+  out; its owner (a shared entry: a server administrator) adds the host to the entry.
+- **A workflow reads no keystore entry after it changed hands, or was switched off:** its new owner saves it or
+  switches it on again - from then on it reads their keystore.
+- **A save answers `403` naming key():** only the workflow's owner adds a keystore reference, sends a request that
+  reads one to another address or stops it checking the certificate.
+- **A duplicated or imported workflow lost `{{ key('NAME') }}` from a password or secret header:** Export and
+  Duplicate leave every password and secret header empty, a keystore reference too - type it again (a workflow
+  added from the library keeps it).

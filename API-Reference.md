@@ -62,6 +62,15 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.51.0
+
+One migration, `e4c7b1d9f3a8`. New routes and one new field; every existing call answers as before.
+
+| Family | Notes | Page |
+|---|---|---|
+| AI keystore | `GET` / `POST /api/v2/manage/ai-keystore`: the entries the caller may see, with `can_share`, `groups` and `limits` / a new entry (`201`) `{name, value, is_secret, description, scope, every_workflow, groups, allowed_hosts}`; `GET`, `PUT` and `DELETE /api/v2/manage/ai-keystore/<id>`. *AI workflows manage* or server administrator; a shared entry (`scope` `shared`, with `every_workflow` and `groups`) is a server administrator's (`403` for anybody else), an entry the caller may not see answers `404`, a name taken `409`. A secret's `value` is never in a reply (`null`, with `value_set`); a `PUT` without a value keeps it, and `name` and `scope` stay as made | [AI Workflows](AI-Workflows#the-keystore) |
+| AI workflows: sharing | The reply of `PUT /api/v2/manage/ai-workflows/<id>/sharing` carries `switched_off`: `true` when a change of owner switched off a workflow that reads the keystore. A `PUT .../<id>` by anybody but the owner that adds a `key()` reference, sends a request that reads one to another scheme or host, or stops it checking the receiver's certificate answers `403` (no workflow could read the keystore before) | [AI Workflows](AI-Workflows#the-keystore) |
+
 ## Added in IRIS-NG-v2.50.1
 
 No migration. One new field; the row marked **Changed** lists what answers differently.

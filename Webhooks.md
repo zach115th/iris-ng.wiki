@@ -180,6 +180,14 @@ secret's field empty to keep what is stored, or type to replace it. If `SECRET_K
 secrets any more and the page asks for them again. Where IRIS generated `SECRET_KEY` itself (see
 [Security](Security#secure-by-default)), the key is in the database too, so a full database dump holds both.
 
+Since `IRIS-NG-v2.51.0` a secret field - the password or token, a header or query value ticked *Secret*, the
+signing secret - may hold `{{ key('NAME') }}` instead: a shared entry of the [keystore](AI-Workflows#the-keystore),
+read when each request is made and shown in the editor as written. The address's path, the query values, the
+headers and the body may use `{{ key('NAME') }}` too. A webhook reads shared entries only (a server
+administrator's), and each must allow the webhook's host: saving refuses a missing entry or a host the entry does
+not allow, and the preview and the log mask the value. A delivery whose entry is missing, unreadable or no longer
+allowed for its host waits and is tried again, as one whose own secret cannot be read does.
+
 ## Deliveries and retries
 
 An event is stored first and sent by the background worker, so saving a case never waits for a receiver.
@@ -253,3 +261,5 @@ Every change is in the activity log, which names the webhook only - never its ad
 | A delivery *failed* at once with a `4xx` | The receiver refused the request; it is not tried again - correct the webhook and *Resend* |
 | An event sends nothing | The event is not chosen, a condition leaves it out, or the webhook is off; the preview says whether the conditions hold |
 | Several deliveries wait | The receiver is down and the webhook waits for it; *Try now* sends them at once |
+| Saving says *No shared keystore entry NAME* | The webhook names an entry the keystore does not hold, or a personal one: webhooks read shared entries only ([Secrets](#secrets)) |
+| Saving or a delivery says an entry *may not be sent to* the host | The keystore entry's allowed hosts leave the webhook's host out: a server administrator adds it to the entry |
