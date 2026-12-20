@@ -38,6 +38,9 @@ pop-up forms it stays usable.
 | Run your first investigation | Everyone | 14 | Opens a case, adds two IOCs at once, puts a raw log date on the timeline, adds a task |
 | Triage alerts from the keyboard | Everyone | 11 | Creates a practice alert, walks the queue with **j** / **k**, selects with **x**, escalates with **e** into a case |
 | Hand over: report and close a case | Everyone | 9 | Opens a case, generates its report, requests a review, records the outcome and closes it |
+| Shortcuts for power users | Everyone | 8 | Nothing: **Ctrl + K** into a case you pick, **Ctrl + /** into the top bar's Search box (shown to holders of `search_across_cases`; without it, skip that step), the button at the top of each case section, the date wand, the keys of the editors and of the alert queue (since `IRIS-NG-v2.52.0`) |
+| Automate IRIS with the API | Everyone | 8 | Nothing: where your API key is, that it acts as you, a service account for scripts, a first `curl` call, renewing the key, the [API Reference](API-Reference) and webhooks; no step shows the key (since `IRIS-NG-v2.52.0`) |
+| Build your first AI workflow | Administrators | 21 | Builds an [AI workflow](AI-Workflows) run by hand from the case menu that gathers the case and notifies its owner, checks and saves it, tries it in a test run on a case you pick (no message sent) and switches it on (since `IRIS-NG-v2.52.0`) |
 | Track a vulnerability across a crisis | Everyone | 14 | Records a private catalogue vulnerability, opens a case with an affected asset and a finding, opens a war room, attaches the case and follows the vulnerability from the room's Scope (opening the room needs `war_rooms_create` since `IRIS-NG-v2.39.0`) |
 | Write a tutorial for your team | Administrators | 9 | Writes a short tutorial under Settings → Tutorials and publishes it |
 
@@ -49,10 +52,12 @@ bootstrap customer kept for testing that [Metrics](Dashboard-Analytics#metrics) 
 figure.
 
 The last step offers to delete what the tutorial created: **Delete case #N**, **Delete war room #N**,
-and, for a server administrator, **Delete catalogue vulnerability #N**. The offer stands only for
-something you created after the tutorial started, and only with the right you already have to delete
-it: full access to the case and (since `IRIS-NG-v2.16.10`) the `standard_user` permission the case delete
-routes need, lead of the war room, server administrator for the catalogue. Otherwise
+**Delete AI workflow #N** (since `IRIS-NG-v2.52.0`) and, for a server administrator, **Delete catalogue
+vulnerability #N**. The offer stands only for something you created after the tutorial started, and only with
+the right you already have to delete it: full access to the case and (since `IRIS-NG-v2.16.10`) the
+`standard_user` permission the case delete routes need, lead of the war room, server administrator for the
+catalogue, and for an AI workflow *AI workflows manage* (or server administrator) and the workflow itself - its
+owner or a server administrator. Otherwise
 the step says why (for example "Case #N was not opened by you during this tutorial."). Case #1 is
 never offered. A practice alert stays in the queue, escalated.
 
@@ -83,7 +88,7 @@ steps, added with **+ Add a step**, reordered with the arrows and deleted with t
 | "Take me there" link | A path on this server, such as `/case/ioc?cid={caseId}`; offered while the learner is on another page |
 | Done when | See below |
 | Fill buttons | A label, the field (a `data-tour` name or a CSS selector) and the value; up to 4 per step |
-| Clean-up | Offer to delete the case, war room or catalogue vulnerability whose id an earlier step captured |
+| Clean-up | Offer to delete the case, war room, catalogue vulnerability or (since `IRIS-NG-v2.52.0`) AI workflow whose id an earlier step captured |
 
 **Done when** decides when the panel moves on:
 
@@ -118,6 +123,8 @@ These controls carry a `data-tour` name, which a tutorial can point at (the buil
 | `case-tab-summary`, `case-tab-notes`, `case-tab-assets`, `case-tab-iocs`, `case-tab-timeline`, `case-tab-graph`, `case-tab-tasks`, `case-tab-evidence` | The case tabs |
 | `case-menu`, `case-report`, `case-edit`, `case-request-review`, `case-state` | The case's actions menu, its Generate report, Edit Case Details and Request review entries, and the state chip |
 | `ioc-form`, `event-form`, `task-form`, `event-date-parse` | The add-IOC, add-event and add-task forms, and the button that parses a pasted date |
+| `switch-case` | The case switcher: the top bar's **Switch case**, and **Jump to a case** on Ctrl + K (since `IRIS-NG-v2.52.0`) |
+| `profile-api-key`, `profile-api-renew` | Your API key on the profile page and its **Renew** button (since `IRIS-NG-v2.52.0`) |
 
 Any other control is reached by a CSS selector, usually its `id`.
 
@@ -147,7 +154,8 @@ A tutorial file is JSON in the format `iris-ng-tutorial/1`:
 ```
 
 `audience` is `everyone` or `admins`; `waitFor.kind` is `element`, `page` or `request` (no `waitFor`
-= Next); `cleanup` kinds are `case`, `war_room` and `vulnerability`.
+= Next); `cleanup` kinds are `case`, `war_room`, `vulnerability` and, since `IRIS-NG-v2.52.0`,
+`ai_workflow` (which earlier releases refuse).
 
 ## Access
 

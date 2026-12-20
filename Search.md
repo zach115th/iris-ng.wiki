@@ -55,6 +55,17 @@ on a screen narrower than 992 pixels). **Ctrl + /** (**Cmd + /** on a Mac) jumps
 - Each search writes one activity line, as this page does. A kind that takes too long to search says so and offers
   **All results** on this page; the other kinds still show.
 
+## Jump to a case
+
+*Since `IRIS-NG-v2.52.0`.* **Ctrl + K** (**Cmd + K** on a Mac) opens the case switcher from any page as **Jump to
+a case**, its search box ready: type part of a case's name, its number or its customer, pick the case with a click
+or with the arrow keys and Enter, and it opens on its Summary (**Save** does the same). The list offers the cases
+you can open, 100 at most. Inside a code editor the key stays the editor's - in the Markdown editors (notes, the
+case summary) it makes a link -, so click outside the editor first.
+
+The top bar's **Switch case** icon opens the same list and works as before: it changes your current case and keeps
+you on the page you are on.
+
 ## The API
 
 `POST /search` (legacy envelope; a browser adds `csrf_token` to the body):
