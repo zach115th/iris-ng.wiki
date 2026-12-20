@@ -55,7 +55,7 @@ Each row shows:
 - its version;
 - its runs in the last 24 hours with the failed ones, the starts it skipped with the last reason, and its last run;
 - its buttons: **Run**, **Edit** (**View** when it is shared with you to view), **Export**, **Duplicate** (an unsaved
-  copy of your own, without its HTTP secrets) and, for its owner and the server administrators, **Share**, **Move**,
+  copy of your own, without its HTTP secrets; a keystore reference stays) and, for its owner and the server administrators, **Share**, **Move**,
   **Publish** and **Delete**. On a narrow screen they wrap onto two rows.
 
 The search box reads names, descriptions, owners, categories and what starts each workflow.
@@ -127,9 +127,10 @@ server administrator's); and **Settings**, **Canvas**, **Versions**, **Runs**, *
   new version.
 - **JSON:** the workflow as text - its name, settings and graph - to copy, or to change and **Apply**: IRIS checks it
   first, Undo takes an Apply back, and nothing is saved until **Save**. A saved secret shows as its mask, which keeps it.
-- **Export / Import:** a workflow as a file. Secrets are never exported - a password or secret header that holds
-  a `{{ key('NAME') }}` reference is left empty too, while one in the address, a plain header or the body is kept
-  -, and an imported workflow opens unsaved and switched off.
+- **Export / Import:** a workflow as a file. Secrets are never exported, while a `{{ key('NAME') }}` reference is
+  kept wherever it is written - it names a [keystore](#the-keystore) entry, never holds its value (since
+  `IRIS-NG-v2.51.1`; 2.51.0 left one in a password or secret header empty) -, and an imported workflow opens
+  unsaved and switched off.
 
 A graph holds up to 200 steps and 400 connections, and has no cycles, so every run ends. There is no step that runs
 code of your own.
@@ -231,10 +232,10 @@ personal entry first, then a shared one the owner's groups allow. So:
   the save answers `403`.
 - A workflow handed to a new owner (**Share**) reads no entry until that owner saves it or switches it on, and one
   that was switched on and reads entries is switched off as it changes hands.
-- The library keeps a `key()` reference - a name, never a value -, in a password or secret header too, so a
-  workflow added from it reads the keystore of whoever adds it. Export and **Duplicate** keep one in an address, a
-  plain header or a body, but leave a password or secret header that holds one empty, as they leave every secret: type
-  `{{ key('NAME') }}` there again. A copy reads the keystore of whoever owns the copy.
+- The library, Export and **Duplicate** keep a `key()` reference - a name, never a value -, in a password or secret
+  header too (Export and Duplicate since `IRIS-NG-v2.51.1`; 2.51.0 left one there empty, as they leave every typed
+  secret). A copy, an imported file and a workflow added from the library read the keystore of whoever owns them:
+  a name that owner's keystore lacks is marked when they save.
 - A server administrator can change a shared entry's allowed hosts: whoever holds that role decides where a shared
   secret may go.
 
@@ -440,6 +441,7 @@ Each suggestion in a reply carries `run_open`: `true` when you may open the run 
   switches it on again - from then on it reads their keystore.
 - **A save answers `403` naming key():** only the workflow's owner adds a keystore reference, sends a request that
   reads one to another address or stops it checking the certificate.
-- **A duplicated or imported workflow lost `{{ key('NAME') }}` from a password or secret header:** Export and
-  Duplicate leave every password and secret header empty, a keystore reference too - type it again (a workflow
-  added from the library keeps it).
+- **A duplicated or imported workflow lost `{{ key('NAME') }}` from a password or secret header:** before
+  `IRIS-NG-v2.51.1` Export and Duplicate left every password and secret header empty, a keystore reference too;
+  since then they keep a reference. A file exported by 2.51.0 still holds the empty value: type the reference
+  again after importing it.
