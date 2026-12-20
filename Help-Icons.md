@@ -18,6 +18,14 @@ changes when you set it.
 Clicking an (i) never triggers what it sits in: a column header does not re-sort, a
 collapsible section does not fold, a menu stays open.
 
+Since `IRIS-NG-v2.51.2` **Learn more** is also on the definitions of [AI workflows](AI-Workflows) and their
+[keystore](AI-Workflows#the-keystore), [webhooks](Webhooks), [vulnerabilities](Vulnerabilities),
+[asset flags](Asset-Flags), [tutorials](Tutorials), war-room [decisions](War-Rooms#decisions) and
+[scope](War-Rooms#scope), the [alert queue](Alerts), the [case queue](Case-Queue),
+[dashboards](Custom-Dashboards) and [search](Search). The same release adds an (i) to each field of the
+keystore's entry dialog, to the Suggestions page's tabs and *Addressed to me*, beside **Import** and on
+**Versions** on the workflows page, and on a webhook's **Deliveries** tab.
+
 ## What a chosen value means
 
 Where a field takes its value from a list kept in the database — severity, alert status,
@@ -28,7 +36,7 @@ one (the IOC types, for example) names only the chosen value.
 
 These meanings are the descriptions stored with each value. Administrators edit the
 descriptions of IOC types, asset types, evidence types, case classifications and case
-states under **Manage**, and the definitions show the change at once. The severity,
+states under **Settings → Case objects** (**Manage** before `IRIS-NG-v2.41.0`), and the definitions show the change at once. The severity,
 alert-status and task-status descriptions come with IRIS-NG: since `IRIS-NG-v2.9.0` they
 describe each value instead of repeating its name (a description an administrator had
 already changed is kept).

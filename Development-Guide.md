@@ -1515,7 +1515,8 @@ names the field whose chosen value a `values` term describes, `cls=` adds classe
 label's spacing class onto the icon) — or `IrisHelp.icon('area.term', {target, cls})` /
 `IrisHelp.el(...)` in JavaScript (`ui/public/assets/js/iris/help_tips.js`, loaded in the
 `<head>` of every layout; both return nothing while the icons are off). Both emit the same
-markup. Put the icon **after** a label, never inside it — a button inside a `<label>` is
+markup. Call `IrisHelp.icon` with the key written out, not through a helper of the page's own, so a search
+of the tree for a key finds every place its icon is drawn (the workflows page since `IRIS-NG-v2.51.2`). Put the icon **after** a label, never inside it — a button inside a `<label>` is
 invalid HTML and becomes part of the field's accessible name — and never inside a link or
 a button; inside a table header or a heading is fine. The button holds no text (the
 stylesheet draws the "i"), so DataTables exports and column pickers read headers unchanged.
