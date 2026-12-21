@@ -40,7 +40,7 @@ pop-up forms it stays usable.
 | Hand over: report and close a case | Everyone | 9 | Opens a case, generates its report, requests a review, records the outcome and closes it |
 | Shortcuts for power users | Everyone | 8 | Nothing: **Ctrl + K** into a case you pick, **Ctrl + /** into the top bar's Search box (shown to holders of `search_across_cases`; without it, skip that step), the button at the top of each case section, the date wand, the keys of the editors and of the alert queue (since `IRIS-NG-v2.52.0`) |
 | Automate IRIS with the API | Everyone | 8 | Nothing: where your API key is, that it acts as you, a service account for scripts, a first `curl` call, renewing the key, the [API Reference](API-Reference) and webhooks; no step shows the key (since `IRIS-NG-v2.52.0`) |
-| Build your first AI workflow | Administrators | 21 | Builds an [AI workflow](AI-Workflows) run by hand from the case menu that gathers the case and notifies its owner, checks and saves it, tries it in a test run on a case you pick (no message sent) and switches it on (since `IRIS-NG-v2.52.0`) |
+| Build your first AI workflow | Administrators | 21 | Builds an [AI workflow](AI-Workflows) run by hand from a case's **Run** menu (the case menu in `IRIS-NG-v2.52.0`) that gathers the case and notifies its owner, checks and saves it, tries it in a test run on a case you pick (no message sent) and switches it on (since `IRIS-NG-v2.52.0`) |
 | Track a vulnerability across a crisis | Everyone | 14 | Records a private catalogue vulnerability, opens a case with an affected asset and a finding, opens a war room, attaches the case and follows the vulnerability from the room's Scope (opening the room needs `war_rooms_create` since `IRIS-NG-v2.39.0`) |
 | Write a tutorial for your team | Administrators | 9 | Writes a short tutorial under Settings → Tutorials and publishes it |
 
@@ -122,6 +122,7 @@ These controls carry a `data-tour` name, which a tutorial can point at (the buil
 | `case-quick-add` | The button that adds an item in a case tab (Add IOC, Add event, Add task…) |
 | `case-tab-summary`, `case-tab-notes`, `case-tab-assets`, `case-tab-iocs`, `case-tab-timeline`, `case-tab-graph`, `case-tab-tasks`, `case-tab-evidence` | The case tabs |
 | `case-menu`, `case-report`, `case-edit`, `case-request-review`, `case-state` | The case's actions menu, its Generate report, Edit Case Details and Request review entries, and the state chip |
+| `case-run` | **Run**, the lightning bolt in the case's header (since `IRIS-NG-v2.53.0`) |
 | `ioc-form`, `event-form`, `task-form`, `event-date-parse` | The add-IOC, add-event and add-task forms, and the button that parses a pasted date |
 | `switch-case` | The case switcher: the top bar's **Switch case**, and **Jump to a case** on Ctrl + K (since `IRIS-NG-v2.52.0`) |
 | `profile-api-key`, `profile-api-renew` | Your API key on the profile page and its **Renew** button (since `IRIS-NG-v2.52.0`) |

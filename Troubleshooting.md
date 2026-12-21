@@ -69,6 +69,16 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### Processors, a note's menu or an AI workflow moved after IRIS-NG-v2.53.0
+
+Since `IRIS-NG-v2.53.0` what runs by hand on a case and its items is in the **Run** menus, a lightning bolt
+([AI Workflows](AI-Workflows#run-menus)): the modules' case actions (*Processors*) left the case's *Case actions*
+menu, and a note's three-dot menu is gone. **Run** sits in the case header, beside **Edit** on an asset, IOC, task
+or evidence item, and in a note's toolbar; a timeline event's entries stay in its dialog's menu. Its entries are
+greyed out without full access to the case, which running them needs. An AI workflow shows in the menus its
+trigger ticks (*Run menus*): one saved before the update shows in the case's and the alert's, as before - tick
+more in its trigger. An alert's IOC menu on the Alerts page offers no AI workflow any more.
+
 ### Dry runs or workflows are missing from the Suggestions page after IRIS-NG-v2.50.1
 
 Since `IRIS-NG-v2.50.1` the [Suggestions page](AI-Workflows#suggestions-and-questions) follows workflow sharing:

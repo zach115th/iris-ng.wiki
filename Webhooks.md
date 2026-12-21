@@ -81,10 +81,13 @@ to TLP GREEN and CLEAR.
 ### Item menus
 
 A webhook can add an entry to the menus of cases, alerts, IOCs, assets, notes, timeline events, tasks, evidence and
-global tasks, beside the modules' entries, so an analyst can send one item by hand. It goes out as the event
-`manual.<kind>` (`manual.ioc`, `manual.event` for a timeline event) and shows in the log as sent by hand. The entry shows
-while the webhook is on; whoever can open the item can send it, and conditions are not asked. *Menu text* names the
-entry (the webhook's name when empty).
+global tasks, beside the modules' entries, so an analyst can send one item by hand. Since `IRIS-NG-v2.53.0` a
+case's and its items' entries are in the [Run menus](AI-Workflows#run-menus) - the lightning bolt in the case
+header, beside **Edit** on an asset, IOC, task or evidence item, in a note's toolbar -, while a timeline event's
+stay in its dialog's menu. It goes out as the event `manual.<kind>` (`manual.ioc`, `manual.event` for a timeline
+event) and shows in the log as sent by hand. The entry shows while the webhook is on; sending an item of a case
+needs full access to the case, and conditions are not asked. *Menu text* names the entry (the webhook's name when
+empty).
 
 ## The event body
 

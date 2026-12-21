@@ -18,6 +18,10 @@ The right pane is the open note: its title (click to rename), its id and UUID, t
 the toolbar, the Markdown editor on the left and the rendered preview on the right. The
 preview follows the editor; the *expand* toggle hides the editor to read the note full width.
 
+Since `IRIS-NG-v2.53.0` the toolbar's **Run**, with a lightning bolt, lists what can run on the note - the
+[AI workflows](AI-Workflows#run-menus) whose Notes menu is ticked, the [webhooks](Webhooks#item-menus) with a note
+entry and the modules' note actions - in place of the three-dot menu; running needs full access to the case.
+
 ## Writing
 
 The editor is a Markdown editor with a toolbar and shortcuts: `CTRL-S` save, `CTRL-B` bold,

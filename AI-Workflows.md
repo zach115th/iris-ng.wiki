@@ -170,12 +170,48 @@ A Trigger step starts a run by any of four ways, together:
 - **A schedule:** every 15 minutes to 12 hours (counted from midnight UTC), or every day at a time in UTC, once for
   each open case or open alert that matches a condition - cases idle longest and alerts oldest first, 10 a time by
   default and 50 at most. A run reads the matching values as `trigger.record` (for example `trigger.record.idle_days`).
-- **By hand:** **Run workflow…** in the Suggestions panel, the item menus of cases and alerts, and a run for real from
-  the [Run dialog](#running-one-from-the-page). Anybody who can open the case or alert may start it.
+- **By hand:** the [Run menus](#run-menus) its trigger ticks - a case's, an alert's, or those of a case's items -,
+  **Run workflow…** in the Suggestions panel, and a run for real from the [Run dialog](#running-one-from-the-page).
+  Anybody who can open the case or alert may start it from the Suggestions panel; a case's Run menus ask full access
+  to the case.
 - **Another workflow:** its Run workflow step.
 
 Before a run starts IRIS checks that AI workflows and the workflow are switched on, the [limits](#limits) and the day's
 token budget. A start they refuse writes no run: it adds to the workflow's *Skipped* count with the reason.
+
+### Run menus
+
+*Since `IRIS-NG-v2.53.0`.* Under *Somebody can run it by hand* and its **Menu label**, the trigger lists **Run
+menus**: where analysts find the workflow. A trigger saved before (and a workflow file without `manual_menus`)
+keeps Cases and Alerts; *Run by hand* with none ticked leaves the workflow incomplete, so it cannot be switched on.
+
+| Menu | Where | The run |
+|---|---|---|
+| Cases | **Run**, the lightning bolt in a case's header (on every case tab) | On the case |
+| Alerts | An alert's menus on the Alerts page | On the alert |
+| Assets, IOCs, Tasks, Evidence | **Run** beside **Edit** on the item's pane | On the item's case |
+| Notes | **Run** in the note's toolbar | On the note's case |
+| Timeline events | The menu of the event's dialog | On the event's case |
+
+A **Run** menu lists, in three groups, the AI workflows offered there, the [webhooks](Webhooks#item-menus) with an
+entry for that kind of item and the modules' manual actions; a long menu gets a filter, and every name is shown as
+text. Running needs full access to the case: with less, the entries are greyed out and a line says why. An empty
+menu names the Settings pages that add to it - AI workflows, Webhooks, Modules - among those you can open; a list
+that could not be read offers **Try again**. Run on several rows of a legacy table (behind *Show legacy*), a
+workflow starts one run each, for 50 rows at most.
+
+Run from an item of a case, the workflow runs on that case - the case the page is on; an item of another case is
+refused - and reads the item in `trigger`: `trigger.object_type` (`asset`, `ioc`, `note`, `task`, `evidence` or
+`timeline_event`), `trigger.object_id`, `trigger.object_name`, and the item's fields as `trigger.data`, for example
+`trigger.data.ioc_value` - the body a [webhook](Webhooks#item-menus) sends by hand. The case's activity line names
+the item.
+
+**Run workflow…** in a case's or an alert's Suggestions panel offers a workflow only when its Cases or Alerts menu
+is ticked. The case's *Case actions* menu no longer lists the modules' actions (*Processors*), and a note's
+three-dot menu is gone: both are in the Run menus; the IOC intel panel's *Run enrichment* and the menus of the
+legacy tables stay. An alert's IOC menu on the Alerts page offers no AI workflow: a workflow runs on the case of what
+it is run on, and an alert's IOC has none. A workflow file imported into `IRIS-NG-v2.52.0` or earlier loses
+`manual_menus` and is offered in the case's and the alert's menus.
 
 ### Limits
 
@@ -395,7 +431,11 @@ An entry in a reply carries `is_secret`, `value` (`null` for a secret, with `val
 entry of the same name is read before).
 
 Running one by hand needs access to the case or alert: `GET /api/v2/ai-workflows/manual?entity_type=&entity_id=` lists
-the workflows that run by hand there, and `POST /api/v2/ai-workflows/<id>/run {entity_type, entity_id}` starts one.
+the workflows that run by hand there (since `IRIS-NG-v2.53.0` those whose Cases or Alerts [Run menu](#run-menus) is
+ticked), and `POST /api/v2/ai-workflows/<id>/run {entity_type, entity_id}` starts one. The Run menus read
+`GET /dim/hooks/options/<type>/list`, where an AI workflow's entry has `module_name` `aiwf:<id>`, and start it with
+`POST /dim/hooks/call?cid=<case>` (full access to the case; an item of another case is refused in the reply). A
+trigger names its menus in `manual_menus`, and `GET .../vocab` carries `menus` and `menus_default`.
 
 Suggestions - anybody signed in, each seeing those of the cases and alerts they can open:
 
@@ -427,6 +467,9 @@ Each suggestion in a reply carries `run_open`: `true` when you may open the run 
   server administrator's ([Who may do what](#who-may-do-what)).
 - **Run offers a test run only:** the dialog says why - workflows are switched off, the workflow is off, or its trigger
   does not let it be run by hand.
+- **A workflow is missing from a Run menu:** its trigger must tick *Somebody can run it by hand* and that [Run
+  menu](#run-menus), and it and AI workflows must be switched on; reload the page after a change.
+- **A Run menu's entries are greyed out:** running needs full access to the case.
 - **Nobody sees a suggestion:** it needs readers of its case or alert who can also open every object it cites.
 - **A dry run, a workflow in the filter or a Why? link is missing on the Suggestions page:** since
   `IRIS-NG-v2.50.1` a builder sees a dry run and a Why? link only for the workflows they may open, and the filter

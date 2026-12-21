@@ -3,7 +3,7 @@
 The header at the top of every case page carries the case's identity - its name, customer, owner, state and severity.
 Since `IRIS-NG-v2.48.0` it also shows the case's **outcome**, its **linked alerts**, the **war rooms** it is attached to
 and **your open tasks** on it, and since `IRIS-NG-v2.49.0` the **suggestions** AI workflows left on it. Each shows
-only what you may see.
+only what you may see. Since `IRIS-NG-v2.53.0` it also holds a [Run](#run) menu.
 
 ## Outcome
 
@@ -50,6 +50,16 @@ AI workflows are switched on with at least one workflow on, and refreshes every 
 workflow…** on this case ([AI Workflows](AI-Workflows#suggestions-and-questions)). Since `IRIS-NG-v2.50.0`
 **Accept** asks first, listing what will run with a tick box for each action of a bundle, and **Dismiss** asks for
 an optional reason.
+
+## Run
+
+*Since `IRIS-NG-v2.53.0`.* **Run**, with a lightning bolt, lists what can run on the case in three groups: the
+[AI workflows](AI-Workflows#run-menus) whose Cases menu is ticked, the [webhooks](Webhooks#item-menus) with a case
+entry and the modules' case actions. A long menu gets a filter. Running needs full access to the case: with less,
+the entries are greyed out and a line says why. An empty menu says how to add something, naming only the Settings
+pages you can open; a list that could not be read offers **Try again**. The modules' case actions (*Processors*)
+left the *Case actions* menu for it. The same button sits beside **Edit** on an asset, an IOC, a task and an
+evidence item, and in a note's toolbar.
 
 ## The API
 

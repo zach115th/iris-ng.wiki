@@ -62,6 +62,16 @@ Guest-authored rows carry `guest_id` / `is_guest` and a `user_name` of the form
 `open_date`, `note`, `accessible: true`, `guest_view: true` — and the timeline, tasks, notes
 and stream payloads include every attached case's rows.
 
+## Added in IRIS-NG-v2.53.0
+
+No migration. New entries and fields; the row marked **Changed** lists what answers differently.
+
+| Family | Notes | Page |
+|---|---|---|
+| Item menus | `GET /dim/hooks/options/<type>/list` lists the switched-on AI workflows whose trigger ticks that menu, each with `module_name` `aiwf:<id>` - for `asset`, `ioc`, `note`, `task`, `evidence` and `event` too (`case` and `alert` only before); `POST /dim/hooks/call?cid=<case>` runs such an entry on the case the request names, the item as the run's trigger (`trigger.object_type`, `object_id`, `object_name`, `data`), and refuses an item of another case in the reply. Full access to the case, as for every entry. Webhook deliveries sent by hand are unchanged | [AI Workflows](AI-Workflows#run-menus) |
+| AI workflows | A trigger's `manual_menus`: a list of `case`, `alert`, `asset`, `ioc`, `note`, `task`, `evidence` and `event`. A trigger without it keeps `case` and `alert`; a value that is not a list or an unknown name is refused; *Run by hand* with an empty list leaves the workflow incomplete (it cannot be switched on). `GET /api/v2/manage/ai-workflows/vocab` gains `menus` and `menus_default` | [AI Workflows](AI-Workflows#run-menus) |
+| AI workflows by hand | **Changed:** `GET /api/v2/ai-workflows/manual?entity_type=&entity_id=` lists a workflow only when its trigger ticks the menu `entity_type` names, `case` or `alert` (every workflow saved before has both) | [AI Workflows](AI-Workflows#starting-a-run) |
+
 ## Added in IRIS-NG-v2.51.0
 
 One migration, `e4c7b1d9f3a8`. New routes and one new field; every existing call answers as before.
