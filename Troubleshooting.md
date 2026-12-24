@@ -69,6 +69,18 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### Live updates stop behind an HTTPS proxy: `/socket.io/` answers 400
+
+The Alerts page's *new alerts* badge no longer rises when an alert arrives, and the browser's developer tools show
+`400` answers for `/socket.io/?EIO=4&transport=polling...` (the reply's text: *Not an accepted origin.*). The app
+image was built from source on or after 2026-12-24 - `scripts/update.sh` builds one - with a version before
+`IRIS-NG-v2.53.1`. Such a build takes python-engineio 4.16.0, which IRIS does not pin: it no longer reads
+`X-Forwarded-Proto` by itself, and before 2.53.1 IRIS applied the proxy's headers only after the socket.io layer, so
+the browser's https address was compared with the plain http between nginx (or an Ingress) and the app and refused.
+Update to `IRIS-NG-v2.53.1` or later (`scripts/update.sh --ref IRIS-NG-v2.53.1`), or run its published images; the
+published 2.53.0 images carry python-engineio 4.15.3 and are not affected. The pages keep working without the
+connection: Refresh still shows new alerts.
+
 ### Processors, a note's menu or an AI workflow moved after IRIS-NG-v2.53.0
 
 Since `IRIS-NG-v2.53.0` what runs by hand on a case and its items is in the **Run** menus, a lightning bolt
@@ -1844,11 +1856,20 @@ Cloudflare's edge on port 7844, first over QUIC (UDP) and, when QUIC does not ge
 about two and a half minutes. From `IRIS-NG-v2.16.0` to `IRIS-NG-v2.17.0` the agent's cloudflared (2026.11.0)
 tried QUIC only for a quick tunnel, so a network that drops outbound UDP left the portal unreachable: update to
 `IRIS-NG-v2.17.1` or later with `scripts/update.sh`, which rebuilds the agent with cloudflared 2026.11.1 or later
-(2026.12.0 since `IRIS-NG-v2.44.4`) while the
+(2026.12.2 since `IRIS-NG-v2.53.1`) while the
 portal is enabled, or rebuild the agent alone (see
 [Guest Portal](Guest-Portal#keeping-cloudflared-current)). The tunnel's own log shows each attempt and the switch to
 HTTP/2: `docker exec iriswebapp_tunnel tail -n 40 /tmp/cloudflared.log`. If the HTTP/2 attempts time out as well,
 the network blocks port 7844 over TCP too: allow outbound 7844, UDP and TCP, to Cloudflare's edge.
+
+### The tunnel never connects: "Bootstrap request failed; retrying"
+
+Since cloudflared 2026.12.2 (`IRIS-NG-v2.53.1`) the agent's cloudflared first fetches its settings from
+`api.cftunnel.com` on port 443 (TCP), once Cloudflare has turned that step on for the account. A host whose outbound
+traffic is filtered and does not allow that name never connects: the tunnel stays *not connected* and its log
+repeats `Bootstrap request failed; retrying` (at most every 32 seconds):
+`docker exec iriswebapp_tunnel tail -n 40 /tmp/cloudflared.log`. Allow outbound HTTPS to `api.cftunnel.com`, besides
+port 7844 to Cloudflare's edge ([Guest Portal](Guest-Portal#keeping-cloudflared-current)).
 
 ### Named tunnel: "not connected" with "Provided Tunnel token is not valid."
 

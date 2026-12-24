@@ -79,8 +79,8 @@ by page, element by element.
 
 ### Node
 
-The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.15.0-alpine3.24` since
-`IRIS-NG-v2.49.1` (26.14.0 from `IRIS-NG-v2.42.0`, 26.13.1 before), named by
+The user interface is built with Node 26 since `IRIS-NG-v2.37.0` (24 before): `node:26.15.1-alpine3.24` since
+`IRIS-NG-v2.53.1` (26.15.0 from `IRIS-NG-v2.49.1`, 26.14.0 from `IRIS-NG-v2.42.0`, 26.13.1 before), named by
 its **patch release** on a named Alpine, as the Python stages are - a floating tag such as `node:26-alpine` drifts
 (a build keeps whatever it pulled first). Minor and patch releases still arrive as updates; a major is moved by
 hand, together with the development compose's `new-ui` service, the end-to-end CI job's `node-version` and the
@@ -90,8 +90,8 @@ Node is **build-time only** here: it compiles the UI bundle, and the runtime ima
 from 24 to 26 produced a byte-identical bundle - the same 689 files on Node 24.22.3, 24.23.0 and 26.13.1, and for
 arm64 on 24.23.0 and 26.13.1 - so tracking Current buys nothing. The project moves to the next LTS line
 deliberately. A minor or patch release is checked like any update: 26.13.1 -> 26.14.0 (`IRIS-NG-v2.42.0`) and
-26.14.0 -> 26.15.0 (`IRIS-NG-v2.49.1`, a security release) each built the same interface, file for
-file, for amd64 and arm64.
+26.14.0 -> 26.15.0 (`IRIS-NG-v2.49.1`, a security release) and 26.15.0 -> 26.15.1 (`IRIS-NG-v2.53.1`) each built
+the same interface, file for file, for amd64 and arm64.
 
 Odd-numbered majors up to 25 were "Current" for about six months and reached end of life without ever becoming
 LTS - Node 25 was already past end of life when an automated bump first proposed it. Node's release schedule gives
@@ -443,7 +443,7 @@ cannot propose anything for it. The guest-portal tunnel agent was built that way
 `cloudflare/cloudflared:latest` until `IRIS-NG-v2.8.5`; when cloudflared releases before
 2026.10.2 turned out to trust compromised eMudhra intermediate certificates, installs that had
 built the agent in September were still running a September cloudflared. It is now pinned
-(2026.12.0 since `IRIS-NG-v2.44.4`), and Dependabot watches that Dockerfile as well (it
+(2026.12.2 since `IRIS-NG-v2.53.1`), and Dependabot watches that Dockerfile as well (it
 promptly proposed the move off Alpine 3.20, end of life since April 2026). Changing the pinned tag is also what makes the next
 `up --build` download the new image.
 
@@ -472,7 +472,13 @@ requirement (`cvss`), so its release build installed afresh and three unpinned p
 with it: click 8.5.1 (Flask, celery), graphql-core 3.2.14 (graphene) and pycryptodomex 3.24.2
 (oic, pyjwkest), each imported from the published image. `IRIS-NG-v2.41.0` changed no requirement and still picked
 up wcwidth 0.9.6, published an hour after 2.40.1's build (prompt_toolkit's, behind celery's `click-repl`: only
-celery's interactive shell reaches it). Describe the package list of the published image, not of a local build.
+celery's interactive shell reaches it). `IRIS-NG-v2.53.1` met a rider that needed code: python-engineio 4.16.0,
+released that day under Flask-SocketIO, stopped reading `X-Forwarded-Proto` for the socket.io address check, and
+with IRIS's proxy handling inside the socket.io layer every earlier version built from source refused the
+browser's socket.io connection behind its proxy; 2.53.1 moved that handling outside it, which works with 4.15.3 and
+4.16.0 alike. 2.53.1's own published image still carries 4.15.3, while a build from source since that day takes
+4.16.0 - its CHANGELOG, written from a local build, names 4.16.0. Describe the package list of the published image,
+not of a local build.
 
 ### SQLAlchemy
 

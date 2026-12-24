@@ -1657,6 +1657,7 @@ what to change before exposing an instance, and the review history.
 | pyotp: pass `provisioning_uri(name=...)`; `TOTP(secret)` refuses a secret under 80 bits (112 before `IRIS-NG-v2.44.4`) | `login_routes.py`, `mfa_attempts.py` |
 | OIDC: name the ID token's issuer and audience in `claims_options`; Authlib's default checks the audience through `azp` only | `oidc_handler.py` |
 | A `proxy_set_header` in an nginx `location` drops every inherited one - restate `Host`, `X-Real-IP`, `X-Forwarded-For` | `nginx.conf` |
+| A WSGI middleware the socket.io layer must see (ProxyFix) wraps `app.wsgi_app` after `SocketIO(app)`, which installs its own there | `app/__init__.py` |
 
 ### `add_header` without `always` is invisible on error responses
 
@@ -1699,6 +1700,18 @@ itself. `location /` gained the guest-portal marker and two forwarding headers i
 that sets one header restates `Host`, `X-Real-IP` and `X-Forwarded-For`; a nested `location`
 that sets none inherits its parent's. `nginx-newui.conf`'s `/api/v2/` block restates them too
 since `IRIS-NG-v2.27.1`, and its nested blocks set none.
+
+### ProxyFix goes outside the socket.io middleware
+
+`SocketIO(app)` replaces `app.wsgi_app` with Flask-SocketIO's middleware, which answers `/socket.io/` itself and
+hands every other request to the app it wrapped. A middleware applied to `app.wsgi_app` before that line ends up
+inside it, and engine.io never sees what it changes. Until `IRIS-NG-v2.53.1` `ProxyFix` sat there, so engine.io
+judged the browser's `Origin` against the plain http between nginx and the app; it worked only while engine.io read
+`X-Forwarded-Proto` by itself, which python-engineio 4.16.0 stopped doing - behind every https proxy the socket.io
+connection was refused. `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)` is applied after `SocketIO(app)` since 2.53.1,
+so ordinary requests and the socket.io layer both see the proxy's scheme and the client's address. Leave
+`cors_allowed_origins` at `None` unless `IRIS_CORS_ALLOWED_ORIGINS` names origins: engine.io then accepts the
+request's own origin only.
 
 ### Never hand-roll `is_submitted()` + `validate()`
 

@@ -176,7 +176,7 @@ script keeps the agent rebuilt alongside the rest (see
 ### Keeping cloudflared current
 
 The agent copies `cloudflared` out of Cloudflare's official image at a pinned version —
-2026.12.0 since `IRIS-NG-v2.44.4` — and Dependabot proposes newer ones; `scripts/update.sh`
+2026.12.2 since `IRIS-NG-v2.53.1` (2026.12.0 from `IRIS-NG-v2.44.4`) — and Dependabot proposes newer ones; `scripts/update.sh`
 rebuilds the agent on each update while the portal is enabled. Before 2.8.5 it was
 built from `cloudflared:latest`, and `docker compose up --build` never re-downloads a `latest`
 image it already has, so an agent kept the cloudflared it was first built with. That matters:
@@ -205,6 +205,12 @@ not apply to it.
 Since cloudflared 2026.12.0 (`IRIS-NG-v2.44.4`) a named tunnel that Cloudflare refuses because it is at its connection
 limit ends cloudflared instead of being retried inside it; the agent starts it again and shows the reason in the tunnel
 status.
+
+Since cloudflared 2026.12.2 (`IRIS-NG-v2.53.1`) its connections to Cloudflare's edge use TLS 1.3 only, and it has a
+"tunnel bootstrap" step: once Cloudflare turns it on for an account, cloudflared first fetches its settings from
+`api.cftunnel.com` on port 443 (TCP) and does not connect until that succeeds - on a host whose outbound traffic is
+filtered, allow that name before updating
+([Troubleshooting](Troubleshooting#the-tunnel-never-connects-bootstrap-request-failed-retrying)).
 
 A quick tunnel reaches Cloudflare's edge on port 7844 over QUIC (UDP), and falls back to HTTP/2 (TCP) when QUIC
 does not get through, after about two and a half minutes. The cloudflared of 2.16.0 to 2.17.0 (2026.11.0) tried
