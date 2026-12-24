@@ -1711,7 +1711,10 @@ judged the browser's `Origin` against the plain http between nginx and the app; 
 connection was refused. `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)` is applied after `SocketIO(app)` since 2.53.1,
 so ordinary requests and the socket.io layer both see the proxy's scheme and the client's address. Leave
 `cors_allowed_origins` at `None` unless `IRIS_CORS_ALLOWED_ORIGINS` names origins: engine.io then accepts the
-request's own origin only.
+request's own origin only. python-engineio is pinned since `IRIS-NG-v2.53.2` (4.16.0): that check reads
+`X-Forwarded-Proto` and `X-Forwarded-Host` only with `cors_trust_forwarded_headers=True`, which IRIS does not set -
+the scheme comes from `ProxyFix`, the host from the `Host` header nginx passes on (`proxy_set_header Host
+$http_host`). Setting it would accept again any origin a request names in `X-Forwarded-Host`, as 4.15.3 did.
 
 ### Never hand-roll `is_submitted()` + `validate()`
 

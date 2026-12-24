@@ -478,7 +478,9 @@ with IRIS's proxy handling inside the socket.io layer every earlier version buil
 browser's socket.io connection behind its proxy; 2.53.1 moved that handling outside it, which works with 4.15.3 and
 4.16.0 alike. 2.53.1's own published image still carries 4.15.3, while a build from source since that day takes
 4.16.0 - its CHANGELOG, written from a local build, names 4.16.0. Describe the package list of the published image,
-not of a local build.
+not of a local build. Since `IRIS-NG-v2.53.2` python-engineio is pinned in `requirements.txt` (4.16.0) and kept
+current like the other pins, so the published image and a build from source carry the same version; 4.16.0 also
+stopped trusting `X-Forwarded-Host` for that check, which 4.15.3 still read.
 
 ### SQLAlchemy
 

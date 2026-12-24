@@ -69,16 +69,28 @@ notes: [Getting Started](Getting-Started#on-windows).
 
 ## Upgrading
 
+### Live updates stop after IRIS-NG-v2.53.2 behind a proxy that rewrites `Host`
+
+After the update to `IRIS-NG-v2.53.2` the Alerts page's *new alerts* badge no longer rises when an alert arrives,
+and the browser's developer tools show `400` answers for `/socket.io/?EIO=4&transport=polling...` (the reply's
+text: *Not an accepted origin.*). A proxy in front of IRIS - a load balancer before IRIS's nginx, or an Ingress -
+sends IRIS a `Host` header other than the address in the browser, and names that address in `X-Forwarded-Host`.
+The socket.io layer accepts a connection only from IRIS's own address, built from the `Host` header and the
+proxy's `X-Forwarded-Proto`; since 2.53.2 (python-engineio 4.16.0, pinned) it no longer takes the address from
+`X-Forwarded-Host`, which 2.53.1's published images still did. Make the proxy pass the browser's own `Host` header
+on to IRIS; IRIS's own nginx passes it unchanged. An install built from 2.53.1's source behaves the same already.
+The pages keep working without the connection: Refresh still shows new alerts.
+
 ### Live updates stop behind an HTTPS proxy: `/socket.io/` answers 400
 
 The Alerts page's *new alerts* badge no longer rises when an alert arrives, and the browser's developer tools show
 `400` answers for `/socket.io/?EIO=4&transport=polling...` (the reply's text: *Not an accepted origin.*). The app
 image was built from source on or after 2026-12-24 - `scripts/update.sh` builds one - with a version before
-`IRIS-NG-v2.53.1`. Such a build takes python-engineio 4.16.0, which IRIS does not pin: it no longer reads
+`IRIS-NG-v2.53.1`. Such a build takes python-engineio 4.16.0, which those versions do not pin: it no longer reads
 `X-Forwarded-Proto` by itself, and before 2.53.1 IRIS applied the proxy's headers only after the socket.io layer, so
 the browser's https address was compared with the plain http between nginx (or an Ingress) and the app and refused.
-Update to `IRIS-NG-v2.53.1` or later (`scripts/update.sh --ref IRIS-NG-v2.53.1`), or run its published images; the
-published 2.53.0 images carry python-engineio 4.15.3 and are not affected. The pages keep working without the
+Update to `IRIS-NG-v2.53.1` or later (`scripts/update.sh --ref IRIS-NG-v2.53.2`), or run its published images; the
+published 2.53.0 images carry python-engineio 4.15.3 and are not affected. 2.53.2 pins python-engineio 4.16.0. The pages keep working without the
 connection: Refresh still shows new alerts.
 
 ### Processors, a note's menu or an AI workflow moved after IRIS-NG-v2.53.0

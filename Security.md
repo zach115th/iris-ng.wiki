@@ -69,7 +69,9 @@ Either way a link keeps only a safe address - see [A link shows as plain text](T
 and [A link in a note or a description reloads the page](Troubleshooting#a-link-in-a-note-or-a-description-reloads-the-page).
 
 **CORS is off.** No cross-origin headers are sent at all, and the websocket accepts
-same-origin connections only.
+same-origin connections only: IRIS's own address, taken from the `Host` header and the proxy's scheme. Since
+`IRIS-NG-v2.53.2` an address a request names in `X-Forwarded-Host` is not accepted (python-engineio 4.16.0,
+pinned; 2.53.1's published images, with 4.15.3, accepted it).
 
 **Sign-in comes before the request body** (since `IRIS-NG-v2.15.5`). A request that is not
 signed in is answered `401 Authentication required` before anything reads its body - the
